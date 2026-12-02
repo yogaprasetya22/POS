@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { lastMenu } from '@shared/lib/last-menu'
 
-const APP_NAME = import.meta.env.VITE_APP_NAME || 'POS'
+const APP_NAME = import.meta.env.VITE_APP_NAME || 'Rasco'
 const CONTACT = import.meta.env.VITE_CONTACT_EMAIL || ''
 
 function Page({ title, children }: { title: string; children: React.ReactNode }) {

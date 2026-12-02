@@ -3,7 +3,7 @@ import { ArrowLeft, Boxes, ChefHat, Check, QrCode, Receipt } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 
-const APP_NAME = import.meta.env.VITE_APP_NAME || 'POS'
+const APP_NAME = import.meta.env.VITE_APP_NAME || 'Rasco'
 
 const POINTS = [
   { icon: Receipt, text: 'Kasir cepat dengan shift dan laci kas' },

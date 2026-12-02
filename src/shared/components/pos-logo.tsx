@@ -1,5 +1,7 @@
 import { cn } from '@shared/lib/utils'
 
+const APP_NAME = import.meta.env.VITE_APP_NAME || 'Rasco'
+
 interface PosLogoProps {
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
   showText?: boolean
@@ -98,7 +100,7 @@ export function PosLogo({
               textClassName
             )}
           >
-            Resto<span className="text-primary">POS</span>
+            {APP_NAME}
           </span>
           {subtitle && (
             <span

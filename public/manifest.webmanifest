@@ -1,6 +1,6 @@
 {
-  "name": "POS Warkop, Resto & Kafe",
-  "short_name": "POS",
+  "name": "Rasco — Kasir Warkop, Resto & Kafe",
+  "short_name": "Rasco",
   "description": "Kasir, dapur, dan pemesanan mandiri untuk warkop, resto, dan kafe.",
   "start_url": "/cashier",
   "scope": "/",

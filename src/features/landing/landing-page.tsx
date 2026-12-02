@@ -39,8 +39,8 @@ import { buttonVariants } from '@shared/components/ui/button'
 import { fetchStores } from '@shared/lib/api'
 import { landingMedia } from './landing-media'
 
-const APP_NAME = import.meta.env.VITE_APP_NAME || 'POS Resto'
-const WA_SALES_LINK = 'https://wa.me/6281234567890?text=Halo%20Admin%2C%20saya%20tertarik%20konsultasi%20sewa%20sistem%20POS%20untuk%20restoran%2Fkafe%20saya.'
+const APP_NAME = import.meta.env.VITE_APP_NAME || 'Rasco'
+const WA_SALES_LINK = 'https://wa.me/6281234567890?text=Halo%20Admin%2C%20saya%20tertarik%20konsultasi%20sewa%20Rasco%20untuk%20restoran%2Fkafe%20saya.'
 
 const QUICK = [
   { icon: Smartphone, text: 'Bisa pakai HP, tablet, atau laptop yang ada' },
@@ -1078,7 +1078,7 @@ export function LandingPage() {
               Tanya Jawab Sewa
             </span>
             <h2 className="mt-3 sm:mt-4 text-2xl font-extrabold tracking-tight sm:text-3xl lg:text-4xl">
-              Pertanyaan Seputar Sewa POS
+              Pertanyaan Seputar Sewa {APP_NAME}
             </h2>
             <p className="mt-2.5 sm:mt-3 text-sm sm:text-base text-muted-foreground">
               Semua hal penting mengenai biaya sewa, perangkat keras, keamanan data, dan dukungan teknis.

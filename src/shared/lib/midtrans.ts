@@ -1,5 +1,5 @@
 /**
- * Integrasi Midtrans Snap untuk Pembayaran Dinamis POS Resto
+ * Integrasi Midtrans Snap untuk Pembayaran Dinamis Rasco
  */
 
 export type MidtransSnapResult = {
