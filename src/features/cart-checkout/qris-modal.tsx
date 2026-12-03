@@ -169,8 +169,8 @@ export function QrisModal({
           </button>
 
           <div className="flex items-center justify-center gap-2">
-            <span className="font-extrabold tracking-wider text-primary text-base font-mono">QRIS</span>
-            <span className="rounded bg-rose-600 px-1.5 py-0.5 text-[9px] font-black text-white uppercase tracking-wider">
+            <span className="font-semiboldr text-primary text-base font-mono">QRIS</span>
+            <span className="rounded bg-rose-600 px-1.5 py-0.5 text-[9px] font-semibold text-whiter">
               GPN
             </span>
           </div>
@@ -183,8 +183,8 @@ export function QrisModal({
         <div className="p-5 text-center">
           {isPaid ? (
             <div className="py-10 space-y-3">
-              <CheckCircle2 className="mx-auto size-16 text-emerald-500 animate-bounce" />
-              <h3 className="text-xl font-extrabold text-foreground">Pembayaran Berhasil!</h3>
+              <CheckCircle2 className="mx-auto size-16 text-emerald-500" />
+              <h3 className="text-xl font-semibold text-foreground">Pembayaran berhasil</h3>
               <p className="text-xs text-muted-foreground">
                 Pesanan <span className="font-mono font-bold text-foreground">{queueCode}</span> lunas dan langsung masuk ke layar dapur.
               </p>
@@ -195,7 +195,7 @@ export function QrisModal({
               <div className="mb-4">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400"> Nominal Otomatis Terisi
                 </span>
-                <p className="mt-2 text-2xl font-black tabular-nums tracking-tight text-foreground">
+                <p className="mt-2 text-2xl font-semibold tabular-nums tracking-tight text-foreground">
                   {rupiah(total)}
                 </p>
                 <p className="text-[11px] text-muted-foreground">

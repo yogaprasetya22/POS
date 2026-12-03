@@ -47,52 +47,52 @@ export function MemberPage() {
 
   return (
     <main className="mx-auto min-h-dvh max-w-md space-y-5 bg-muted/30 p-4 pb-10">
-      <h1 className="pt-2 text-2xl font-extrabold tracking-tight">Kartu member</h1>
+      <h1 className="pt-2 text-[1.75rem] font-medium leading-tight">Kartu member</h1>
 
-      {error && <p className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">{error}</p>}
+      {error && <p className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">{error}</p>}
       {justLinked && !error && (
-        <p className="rounded-2xl border-2 border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-900">
-          <strong>Berhasil!</strong> HP ini sudah terhubung. Lain kali cukup buka halaman ini, tanpa login lagi.
+        <p className="rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-900">
+          HP ini sudah terhubung. Lain kali cukup buka halaman ini, tanpa login lagi
         </p>
       )}
 
       {cards === null ? (
-        <div className="h-48 animate-pulse rounded-3xl bg-muted" />
+        <div className="h-48 animate-pulse rounded-2xl bg-muted" />
       ) : cards.length === 0 ? (
-        <div className="space-y-3 rounded-3xl border-2 border-dashed bg-card p-6 text-center">
+        <div className="space-y-3 rounded-2xl border border-dashed bg-card p-6 text-center">
           <QrCode className="mx-auto size-12 text-muted-foreground" />
-          <p className="text-lg font-bold">Belum terhubung ke member</p>
-          <p className="text-muted-foreground">Saat bayar di kasir, sebutkan nomor HP-mu lalu minta <strong>QR member</strong>. Scan QR itu dengan kamera HP ini.</p>
+          <p className="text-lg font-medium">Belum terhubung ke member</p>
+          <p className="text-muted-foreground">Saat bayar di kasir, sebutkan nomor HP-mu lalu minta <strong>QR member</strong>. Pindai QR itu dengan kamera HP ini</p>
         </div>
       ) : (
         cards.map((c) => (
           <section key={c.member_id} className="space-y-4">
-            <div className="overflow-hidden rounded-3xl bg-gradient-to-br from-primary to-primary/70 p-5 text-primary-foreground shadow-lg">
+            <div className="overflow-hidden rounded-2xl bg-primary p-5 text-primary-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_8px_24px_rgba(28,26,23,0.10)]">
               <p className="flex items-center gap-1.5 text-sm font-semibold opacity-90"><Store className="size-4" /> {c.store_name}</p>
               <p className="mt-4 text-sm opacity-80">Poin kamu</p>
-              <p className="text-5xl font-black tabular-nums">{c.points.toLocaleString('id-ID')}</p>
+              <p className="mt-1 font-mono text-5xl font-medium tabular-nums">{c.points.toLocaleString('id-ID')}</p>
               {c.points_value > 0 && c.points > 0 && <p className="text-sm opacity-90">Bisa ditukar potongan {rupiah(c.points * c.points_value)}</p>}
               <div className="mt-5 flex items-end justify-between">
                 <div>
                   <p className="text-sm opacity-80">Nomor member</p>
-                  <p className="font-mono text-lg font-bold tracking-wider">•••• {c.phone_tail}</p>
+                  <p className="font-mono text-lg font-medium">•••• {c.phone_tail}</p>
                 </div>
                 <p className="text-right text-xs opacity-80">Member sejak<br />{date(c.since)}</p>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-2xl border-2 bg-card p-3">
+              <div className="rounded-2xl border bg-card p-3">
                 <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><CalendarDays className="size-3.5" /> Kunjungan</p>
-                <p className="text-xl font-bold tabular-nums">{c.visits}×</p>
+                <p className="font-mono text-xl font-medium tabular-nums">{c.visits}×</p>
               </div>
-              <div className="rounded-2xl border-2 bg-card p-3">
+              <div className="rounded-2xl border bg-card p-3">
                 <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><ShoppingBag className="size-3.5" /> Total belanja</p>
-                <p className="text-xl font-bold tabular-nums">{rupiah(c.total_spent)}</p>
+                <p className="font-mono text-xl font-medium tabular-nums">{rupiah(c.total_spent)}</p>
               </div>
             </div>
 
-            <div className="rounded-2xl border-2 bg-card">
+            <div className="rounded-2xl border bg-card">
               <p className="border-b px-4 py-3 font-bold">Belanja terakhir</p>
               {c.orders.length === 0 ? (
                 <p className="px-4 py-4 text-sm text-muted-foreground">Belum ada belanja.</p>

@@ -5,7 +5,7 @@ import { Button, buttonVariants } from '@shared/components/ui/button'
 import { Input } from '@shared/components/ui/input'
 import { supabase } from '@shared/lib/supabase'
 import { RegisterSchema } from '@shared/types/contracts'
-import { AuthShell } from './auth-shell'
+import { AuthShell, Field } from './auth-shell'
 
 export function RegisterPage() {
   const navigate = useNavigate()
@@ -31,26 +31,32 @@ export function RegisterPage() {
   if (sent)
     return (
       <AuthShell>
-        <h2 className="text-2xl font-bold tracking-tight">Cek email kamu</h2>
-        <p className="mt-2 text-sm text-muted-foreground">Klik link konfirmasi di email, lalu masuk. Akun baru perlu dihubungkan ke toko oleh owner sebelum bisa dipakai.</p>
-        <Link to="/login" className={buttonVariants({ variant: "link", className: "mt-6 px-0" })}>Ke halaman masuk</Link>
+        <h1 className="text-[1.75rem] font-medium leading-tight">Cek email kamu</h1>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Klik link konfirmasi di email, lalu masuk. Akun baru perlu dihubungkan ke toko oleh owner sebelum bisa dipakai.</p>
+        <Link to="/login" className={buttonVariants({ variant: "link", className: "mt-4 h-10 px-0" })}>Ke halaman masuk</Link>
       </AuthShell>
     )
 
   return (
     <AuthShell>
       <form onSubmit={submit} className="grid gap-4">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight">Buat akun</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Setelah mendaftar, kamu bisa membuat toko dengan uji coba gratis 14 hari, atau minta owner menambahkan emailmu sebagai staf.</p>
+        <div className="mb-2">
+          <h1 className="text-[1.75rem] font-medium leading-tight">Buat akun</h1>
+          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Setelah daftar, buat toko dengan uji coba gratis 14 hari, atau minta owner menambahkan emailmu sebagai staf</p>
         </div>
-        <Input name="email" type="email" required placeholder="Email" aria-label="Email" autoComplete="email" />
-        <Input name="password" type="password" required placeholder="Kata sandi (min. 8 karakter)" aria-label="Kata sandi" autoComplete="new-password" />
-        <Input name="confirm" type="password" required placeholder="Ulangi kata sandi" aria-label="Ulangi kata sandi" autoComplete="new-password" />
+        <Field label="Email">
+          <Input name="email" type="email" inputMode="email" required autoComplete="email" className="h-12" />
+        </Field>
+        <Field label="Kata sandi, minimal 8 karakter">
+          <Input name="password" type="password" required minLength={8} autoComplete="new-password" className="h-12" />
+        </Field>
+        <Field label="Ulangi kata sandi">
+          <Input name="confirm" type="password" required autoComplete="new-password" className="h-12" />
+        </Field>
         <ErrorAlert message={error} />
-        <Button size="lg" disabled={busy} className="w-full">{busy ? 'Memproses…' : 'Daftar'}</Button>
+        <Button size="lg" disabled={busy} className="mt-2 h-12 w-full text-base">{busy ? 'Memproses…' : 'Daftar'}</Button>
         <p className="text-center text-sm text-muted-foreground">
-          Sudah punya akun? <Link to="/login" className="font-semibold text-primary">Masuk</Link>
+          Sudah punya akun? <Link to="/login" className="font-medium text-primary hover:underline">Masuk</Link>
         </p>
       </form>
     </AuthShell>

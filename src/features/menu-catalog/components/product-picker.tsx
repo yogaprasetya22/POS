@@ -58,14 +58,14 @@ export function ProductPicker({ product, onAdd, onClose }: Props) {
         />
       }
       footer={
-        <Button size="lg" disabled={missing} onClick={add} className="w-full h-13 sm:h-14 rounded-2xl text-base sm:text-lg font-black tracking-wide shadow-sm">
+        <Button size="lg" disabled={missing} onClick={add} className="w-full h-13 sm:h-14 rounded-2xl text-base sm:text-lg font-semibold shadow-sm">
           {missing ? 'Pilih opsi wajib dulu' : `Tambah ke keranjang · ${rupiah(unit * qty)}`}
         </Button>
       }
     >
       {product.modifiers.map((g) => (
         <fieldset key={g.name} className="space-y-2.5">
-          <legend className="mb-2.5 flex w-full items-center justify-between font-black text-sm sm:text-base text-foreground">
+          <legend className="mb-2.5 flex w-full items-center justify-between font-semibold text-sm sm:text-base text-foreground">
             {g.name}
             <span className="text-xs sm:text-sm font-semibold text-muted-foreground">{g.required ? 'Wajib' : 'Opsional'}{g.multiple && ' · boleh lebih dari satu'}</span>
           </legend>
@@ -83,7 +83,7 @@ export function ProductPicker({ product, onAdd, onClose }: Props) {
         </fieldset>
       ))}
 
-      <Label className="flex-col items-start gap-2.5 font-black text-sm sm:text-base text-foreground">
+      <Label className="flex-col items-start gap-2.5 font-semibold text-sm sm:text-base text-foreground">
         Catatan <span className="font-normal text-muted-foreground">(opsional)</span>
         <Textarea
           value={note}

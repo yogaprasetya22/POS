@@ -456,7 +456,7 @@ export function CheckoutPanel({
                   if (codeFeedback) setCodeFeedback(null)
                 }}
                 placeholder="Opsional"
-                className="h-11 flex-1 font-mono uppercase placeholder:font-sans placeholder:normal-case"
+                className="h-11 flex-1 font-mono placeholder:font-sans placeholder:normal-case"
                 maxLength={20}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
@@ -490,7 +490,7 @@ export function CheckoutPanel({
                   <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
                     <QrCode className="size-3.5 text-primary" /> QRIS Dinamis
                   </span>
-                  <span className="rounded bg-primary/15 px-1.5 py-0.5 text-[9px] font-extrabold text-primary uppercase tracking-tight">
+                  <span className="rounded bg-primary/15 px-1.5 py-0.5 text-[9px] font-semibold text-primary tracking-tight">
                     Otomatis
                   </span>
                 </div>

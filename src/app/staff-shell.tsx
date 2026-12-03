@@ -65,7 +65,7 @@ export function StaffShell() {
     if (home && home.path !== pathname) return <Navigate to={home.path} replace />
     return (
       <AuthShell>
-        <h2 className="text-2xl font-bold tracking-tight">{staff.role ? 'Halaman ini bukan untuk akunmu' : 'Selamat datang'}</h2>
+        <h2 className="text-[1.75rem] font-medium leading-tight">{staff.role ? 'Halaman ini bukan untuk akunmu' : 'Hubungkan akun ke toko'}</h2>
         {staff.role ? (
           <p className="mt-2 text-sm text-muted-foreground">Minta pemilik toko membuka halaman ini, atau tekan tombol menu di bawah untuk kembali.</p>
         ) : (

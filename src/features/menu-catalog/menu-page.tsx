@@ -59,12 +59,12 @@ export function MenuPage() {
     return (
       <div className="grid min-h-dvh place-items-center p-6 text-center">
         <div className="max-w-md">
-          <h1 className="mt-4 text-xl font-bold">
+          <h1 className="text-xl font-medium">
             {error === 'Toko tidak ditemukan' ? 'Toko tidak ditemukan' : 'Gagal memuat menu'}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {error === 'Toko tidak ditemukan'
-              ? 'Periksa kembali link atau QR yang Anda scan.'
+              ? 'Periksa lagi link atau QR yang Anda pindai'
               : error}
           </p>
         </div>
@@ -77,9 +77,9 @@ export function MenuPage() {
     return (
       <div className="grid min-h-dvh place-items-center p-6 text-center">
         <div className="max-w-md">
-          <h1 className="mt-4 text-xl font-bold">{data.store.name}</h1>
+          <h1 className="text-xl font-medium">{data.store.name}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Toko sedang tutup. Silakan coba lagi nanti.
+            Toko sedang tutup, coba lagi nanti
           </p>
         </div>
       </div>
@@ -109,12 +109,12 @@ export function MenuPage() {
       <header className={`sticky top-0 z-20 border-b ${glowBg ? 'bg-background/60 backdrop-blur-xl' : 'bg-background'}`}>
         <div className="mx-auto max-w-6xl px-4 pt-2.5">
           <div className="flex items-center gap-2.5">
-            {data.store.logo_url && <img src={data.store.logo_url} alt="" className="size-9 shrink-0 rounded-xl border bg-white object-cover" />}
+            {data.store.logo_url && <img src={data.store.logo_url} alt="" className="size-9 shrink-0 rounded-lg border bg-white object-cover" />}
             <div className="min-w-0 flex-1">
-              <h1 className="truncate text-base font-extrabold leading-tight">{data.store.name}</h1>
+              <h1 className="truncate text-base font-semibold leading-tight">{data.store.name}</h1>
               {data.store.tagline && <p className="truncate text-xs text-muted-foreground">{data.store.tagline}</p>}
             </div>
-            <span className="shrink-0 rounded-full bg-primary/12 px-2.5 py-1 text-xs font-bold text-primary">{table ? `Meja ${table}` : 'Bawa pulang'}</span>
+            <span className="shrink-0 rounded-md border bg-card px-2 py-1 text-xs text-foreground">{table ? `Meja ${table}` : 'Bawa pulang'}</span>
           </div>
           <div className="relative mt-2.5">
             <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
@@ -123,10 +123,10 @@ export function MenuPage() {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari menu"
               aria-label="Cari menu"
-              className="h-10 rounded-full border-border/60 bg-card/85 pl-9 pr-10 shadow-xs placeholder:text-muted-foreground/80 focus-visible:border-primary/50 focus-visible:ring-primary/20"
+              className="h-11 rounded-lg bg-card pl-9 pr-10 placeholder:text-muted-foreground"
             />
             {search && (
-              <button type="button" onClick={() => setSearch('')} aria-label="Hapus pencarian" className="absolute right-1 top-1/2 grid size-9 -translate-y-1/2 place-items-center text-muted-foreground">
+              <button type="button" onClick={() => setSearch('')} aria-label="Hapus pencarian" className="absolute right-1 top-1/2 grid size-10 -translate-y-1/2 place-items-center text-muted-foreground">
                 <X className="size-4" />
               </button>
             )}
@@ -146,7 +146,7 @@ export function MenuPage() {
                 <ToggleGroupItem
                   key={c.id ?? 'all'}
                   value={c.id ?? 'all'}
-                  className="relative h-8 rounded-full border bg-card px-3.5 text-sm aria-pressed:border-foreground aria-pressed:bg-transparent aria-pressed:text-background"
+                  className="relative h-9 rounded-lg border bg-card px-3 text-sm aria-pressed:border-foreground aria-pressed:bg-transparent aria-pressed:text-background"
                 >
                   {category === c.id && <LiquidPill id="menu-cat" />}
                   <span className="relative">{c.name}</span>
@@ -160,7 +160,7 @@ export function MenuPage() {
       <main className="mx-auto max-w-6xl px-4 pt-4">
         <MyOrders storeId={data.store.id} currentTable={table} />
         {shown.length === 0 ? (
-          <p className="rounded-lg border border-dashed py-14 text-center text-muted-foreground">Menu tidak ditemukan.</p>
+          <p className="rounded-lg border border-dashed py-14 text-center text-muted-foreground">Menu tidak ditemukan</p>
         ) : (
           <div className={GRID[template]}>
             <Progressive items={shown} resetKey={`${category}|${q}`}>
@@ -182,10 +182,10 @@ export function MenuPage() {
                 <m.div
                   key={p.id}
                   layout="position"
-                  initial={{ opacity: 0, y: 12 }}
+                  initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ ...liquid, delay: Math.min(idx, 12) * 0.025 }}
+                  transition={{ ...liquid, delay: Math.min(idx, 6) * 0.04 }}
                   className={hero ? 'col-span-full' : ''}
                 >
                   <MenuCard
@@ -215,14 +215,15 @@ export function MenuPage() {
           initial={{ y: '100%' }}
           animate={{ y: 0 }}
           exit={{ y: '100%' }}
-          className="fixed inset-x-0 bottom-0 z-30 border-t bg-popover/90 px-4 backdrop-blur-xl pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+          transition={liquid}
+          className="fixed inset-x-0 bottom-0 z-30 border-t bg-popover px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
         >
           <div className="mx-auto flex max-w-6xl items-center gap-3">
             <div className="min-w-0 flex-1">
               <p className="text-sm text-muted-foreground">
                 {count} item{promo.bonusItem ? ` + ${promo.bonusItem.qty} gratis` : ''}
               </p>
-              <p className="text-lg font-bold tabular-nums">
+              <p className="font-mono text-lg font-medium tabular-nums">
                 <AnimatedRupiah value={discountedTotal} />
                 {promo.discount > 0 && <span className="ml-2 text-sm font-normal text-muted-foreground line-through">{rupiah(totalPrice)}</span>}
               </p>

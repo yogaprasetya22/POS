@@ -6,7 +6,7 @@ import { Button } from '@shared/components/ui/button'
 import { Input } from '@shared/components/ui/input'
 import { getDevice } from '@shared/lib/device-binding'
 import { supabase } from '@shared/lib/supabase'
-import { AuthShell } from './auth-shell'
+import { AuthShell, Field } from './auth-shell'
 
 /**
  * Masuk dengan email & kata sandi. Ganti kasir cepat pakai PIN ada di perangkat kasir (/kunci),
@@ -44,22 +44,24 @@ export function LoginPage() {
   return (
     <AuthShell>
       <m.form initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} onSubmit={submit} className="grid gap-4">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight">Masuk</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Masuk dengan akun owner atau staf tokomu.</p>
+        <div className="mb-2">
+          <h1 className="text-[1.75rem] font-medium leading-tight">Masuk</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Pakai akun owner atau staf tokomu</p>
         </div>
-        <Input name="email" type="email" required placeholder="Email" aria-label="Email" autoComplete="username" />
-        <Input name="password" type="password" required placeholder="Kata sandi" aria-label="Password" autoComplete="current-password" />
+        <Field label="Email">
+          <Input name="email" type="email" inputMode="email" required autoComplete="username" className="h-12" />
+        </Field>
+        <Field label="Kata sandi">
+          <Input name="password" type="password" required autoComplete="current-password" className="h-12" />
+        </Field>
         <ErrorAlert message={error} />
-        <Button size="lg" disabled={busy} className="w-full">{busy ? 'Memproses…' : 'Masuk'}</Button>
+        <Button size="lg" disabled={busy} className="mt-2 h-12 w-full text-base">{busy ? 'Memproses…' : 'Masuk'}</Button>
         <p className="text-center text-sm text-muted-foreground">
-          Belum punya akun? <Link to="/register" className="font-semibold text-primary">Daftar</Link>
+          Belum punya akun? <Link to="/register" className="font-medium text-primary hover:underline">Daftar</Link>
         </p>
-        <div className="rounded-xl bg-muted/50 p-3 text-center text-sm text-muted-foreground">
-          Mau kasir masuk cukup pakai PIN di tablet ini?
-          <br />
-          Masuk sebagai <strong className="text-foreground">owner/manager</strong>, lalu buka menu akun → <strong className="text-foreground">Jadikan perangkat kasir</strong>.
-        </div>
+        <p className="mt-4 border-t pt-4 text-sm leading-relaxed text-muted-foreground">
+          Kasir ingin masuk cukup dengan PIN di tablet ini? Masuk sebagai owner atau manager, lalu buka menu akun dan pilih <span className="text-foreground">Jadikan perangkat kasir</span>.
+        </p>
       </m.form>
     </AuthShell>
   )

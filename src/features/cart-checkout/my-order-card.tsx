@@ -31,9 +31,9 @@ function viewOf(status: string | undefined, payMethod?: 'QRIS' | 'CASHIER', seco
     case 'IN_KITCHEN':
       return { tone: 'paid', title: 'Sedang disiapkan', text: 'Sudah dibayar. Tunggu sebentar ya' }
     case 'READY':
-      return { tone: 'ready', title: 'Siap diambil!', text: 'Ambil di kasir, sebut kodenya' }
+      return { tone: 'ready', title: 'Siap diambil', text: 'Ambil di kasir, sebut kodenya' }
     case 'COMPLETED':
-      return { tone: 'done', title: 'Selesai', text: 'Selamat menikmati!' }
+      return { tone: 'done', title: 'Selesai', text: 'Selamat menikmati' }
     case 'CANCELLED':
     case 'EXPIRED':
     case 'VOID':
@@ -244,7 +244,7 @@ function OrderStatusCard({
           <Icon className="size-4 sm:size-5" strokeWidth={2.5} aria-hidden />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[15px] sm:text-[17px] font-extrabold leading-snug">
+          <span className="block truncate text-[15px] sm:text-[17px] font-semibold leading-snug">
             <span className="font-mono">{saved.queue_code}</span> · {v.title}
           </span>
           <span className={`block truncate text-xs sm:text-[14px] ${t.sub}`}>
@@ -256,7 +256,7 @@ function OrderStatusCard({
           </span>
         </span>
         <span className="flex shrink-0 flex-col items-end pl-1">
-          <span className="text-sm sm:text-base font-extrabold tabular-nums">{rupiah(info?.total ?? saved.total)}</span>
+          <span className="text-sm sm:text-base font-semibold tabular-nums">{rupiah(info?.total ?? saved.total)}</span>
           <span className={`flex items-center text-xs sm:text-sm font-semibold ${t.sub}`}>
             {open ? 'Tutup' : 'Rincian'} <ChevronDown className={`size-3.5 sm:size-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
           </span>
@@ -284,7 +284,7 @@ function OrderStatusCard({
                 <span className={`font-bold flex items-center gap-1.5 ${
                   secondsLeft > 0 ? 'text-amber-900 dark:text-amber-200' : 'text-destructive font-bold'
                 }`}>
-                  <Clock className={`size-3.5 ${secondsLeft > 0 ? 'text-amber-600 animate-pulse' : 'text-destructive'}`} />
+                  <Clock className={`size-3.5 ${secondsLeft > 0 ? 'text-amber-600' : 'text-destructive'}`} />
                   {secondsLeft > 0 ? 'Belum Dibayar' : 'Batas Waktu Pembayaran Habis'}
                 </span>
                 {secondsLeft > 0 ? (

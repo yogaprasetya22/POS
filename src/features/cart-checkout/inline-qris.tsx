@@ -172,7 +172,7 @@ export function InlineQris({
       const res = await simulateSandboxPayment(orderId, storeId)
       if (res.success && res.paid) {
         setIsPaid(true)
-        toast.success('Simulasi pembayaran Sandbox berhasil! Pesanan lunas.')
+        toast.success('Simulasi pembayaran sandbox berhasil, pesanan lunas')
         setTimeout(() => {
           onSuccess()
         }, 1200)
@@ -232,7 +232,7 @@ export function InlineQris({
     return (
       <div className="py-10 text-center space-y-4">
         <Clock className="mx-auto size-16 text-destructive/80" />
-        <h3 className="text-xl font-extrabold text-foreground">Batas Waktu Pembayaran Habis</h3>
+        <h3 className="text-xl font-semibold text-foreground">Batas Waktu Pembayaran Habis</h3>
         <p className="text-sm text-muted-foreground max-w-xs mx-auto">
           Batas waktu pembayaran 5 menit untuk pesanan <span className="font-mono font-bold text-foreground">{queueCode}</span> telah berakhir.
         </p>
@@ -246,8 +246,8 @@ export function InlineQris({
   if (isPaid) {
     return (
       <div className="py-12 text-center space-y-4">
-        <CheckCircle2 className="mx-auto size-16 text-emerald-500 animate-bounce" />
-        <h3 className="text-xl font-extrabold text-foreground">Pembayaran Berhasil!</h3>
+        <CheckCircle2 className="mx-auto size-16 text-emerald-500" />
+        <h3 className="text-xl font-semibold text-foreground">Pembayaran berhasil</h3>
         <p className="text-sm text-muted-foreground">
           Pesanan <span className="font-mono font-bold text-foreground">{queueCode}</span> lunas via QRIS Dinamis dan langsung diproses dapur.
         </p>
@@ -267,7 +267,7 @@ export function InlineQris({
                 <AlertCircle className="size-3 text-amber-600 dark:text-amber-400" />
                 Simulasi Sandbox
               </span>
-              <span className="text-[9px] font-bold uppercase text-amber-700 bg-amber-200/70 px-1 py-0.5 rounded">
+              <span className="text-[9px] font-bold text-amber-700 bg-amber-200/70 px-1 py-0.5 rounded">
                 Sandbox
               </span>
             </div>
@@ -279,7 +279,7 @@ export function InlineQris({
               className="h-9 w-full text-xs font-bold gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs"
             >
               {simulating ? <Loader2 className="size-3.5 animate-spin" /> : null}
-              <span>{simulating ? 'Memproses Simulasi…' : '⚡ Simulasikan Bayar Lunas (Instan)'}</span>
+              <span>{simulating ? 'Memproses simulasi…' : 'Simulasikan bayar lunas'}</span>
             </Button>
           </div>
         )}
@@ -309,8 +309,8 @@ export function InlineQris({
     <div className="flex flex-col items-center text-center space-y-4">
       {/* Header QRIS GPN Nasional */}
       <div className="flex items-center gap-2">
-        <span className="font-extrabold tracking-wider text-primary text-base font-mono">QRIS</span>
-        <span className="rounded bg-rose-600 px-1.5 py-0.5 text-[9px] font-black text-white uppercase tracking-wider">
+        <span className="font-semiboldr text-primary text-base font-mono">QRIS</span>
+        <span className="rounded bg-rose-600 px-1.5 py-0.5 text-[9px] font-semibold text-whiter">
           GPN
         </span>
       </div>
@@ -319,7 +319,7 @@ export function InlineQris({
       <div className="space-y-1">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400"> Nominal Otomatis Terisi
         </span>
-        <p className="text-3xl font-black tabular-nums tracking-tight text-foreground pt-1">
+        <p className="text-3xl font-semibold tabular-nums tracking-tight text-foreground pt-1">
           {rupiah(total)}
         </p>
         <p className="text-xs text-muted-foreground">
@@ -362,7 +362,7 @@ export function InlineQris({
               <AlertCircle className="size-3.5 text-amber-600 dark:text-amber-400" />
               Simulasi QRIS (Midtrans Sandbox)
             </span>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 bg-amber-200/70 dark:bg-amber-900/50 px-1.5 py-0.5 rounded">
+            <span className="text-[10px] font-boldr text-amber-700 dark:text-amber-300 bg-amber-200/70 dark:bg-amber-900/50 px-1.5 py-0.5 rounded">
               Sandbox
             </span>
           </div>
@@ -381,7 +381,7 @@ export function InlineQris({
               className="h-10 w-full text-xs font-bold gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs"
             >
               {simulating ? <Loader2 className="size-3.5 animate-spin" /> : null}
-              <span>{simulating ? 'Memproses Simulasi…' : '⚡ Simulasikan Bayar Lunas (Instan)'}</span>
+              <span>{simulating ? 'Memproses simulasi…' : 'Simulasikan bayar lunas'}</span>
             </Button>
 
             <Button
@@ -394,7 +394,7 @@ export function InlineQris({
               }`}
             >
               {copiedUrl ? <Check className="size-3 text-emerald-600" /> : <Copy className="size-3" />}
-              {copiedUrl ? 'URL QR Berhasil Disalin!' : 'Salin URL QR Simulator'}
+              {copiedUrl ? 'URL QR disalin' : 'Salin URL QR simulator'}
             </Button>
 
             <div className="grid grid-cols-2 gap-1.5">
