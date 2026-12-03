@@ -50,5 +50,8 @@ export const LANDING_MEDIA: Record<string, { id: string; url: string }> = {
   }
 } as const
 
-/** Alamat Google Drive untuk file /landing/... (fallback ke path lokal). */
-export const landingMedia = (path: string) => LANDING_MEDIA[path]?.url ?? path
+/**
+ * Video landing disajikan langsung dari CDN Vercel (public/landing), bukan lewat /api/media:
+ * perantara Drive membuat tiap potongan video menunggu ±1,5–2 detik. Manifest Drive di atas hanya cadangan.
+ */
+export const landingMedia = (path: string) => path

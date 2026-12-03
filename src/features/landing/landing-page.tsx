@@ -99,8 +99,8 @@ const SHOWCASE_TABS = [
   },
   {
     id: 'laporan',
-    label: 'Laporan',
-    tag: 'Laporan keuangan',
+    label: 'Ringkasan hari ini',
+    tag: 'Dashboard pemilik',
     title: 'Pantau omzet dan laba bersih dari HP di mana saja',
     text: 'Owner bisa cek omzet hari ini, menu terlaris, dan riwayat tutup kasir langsung dari HP tanpa harus standby seharian di outlet.',
     points: [
@@ -129,6 +129,192 @@ const SHOWCASE_TABS = [
     video: landingMedia('/landing/video-stok.webm'),
     alt: 'Manajemen resep dan bahan baku stok inventori',
   },
+  {
+    id: 'antrean',
+    label: 'Antrean',
+    tag: 'Papan antrean',
+    title: 'Semua pesanan terlihat, tidak ada tamu yang terlupa',
+    text: 'Pesanan dari kasir dan dari QR meja masuk ke satu papan: menunggu bayar, sedang disiapkan, dan siap diambil.',
+    points: [
+      'Ketuk satu kolom untuk menyaring pesanan',
+      'Pesanan yang lewat 5 menit ditandai otomatis',
+      'Terima bayar atau batalkan langsung dari papan',
+      'Tampilan papan atau daftar, sesuai kebiasaan tim',
+    ],
+    img: '/landing/antrean.webp',
+    video: landingMedia('/landing/video-antrean.webm'),
+    alt: 'Papan antrean pesanan dengan kolom menunggu bayar, disiapkan, dan siap diambil',
+  },
+  {
+    id: 'meja',
+    label: 'Meja & QR',
+    tag: 'Meja dan kode QR',
+    title: 'Satu QR untuk tiap meja, siap dicetak',
+    text: 'Atur meja dan area duduk, lalu cetak QR akrilik. Tamu memindai, dan pesanan tercatat lengkap dengan nomor mejanya.',
+    points: [
+      'Nomor meja dan area bebas diatur',
+      'Cetak akrilik A4 dengan beberapa ukuran',
+      'Pilihan warna: krem, hitam emas, putih bersih',
+      'Meja bisa dinonaktifkan tanpa menghapus QR-nya',
+    ],
+    img: '/landing/meja.webp',
+    video: landingMedia('/landing/video-meja.webm'),
+    alt: 'Daftar meja dengan kode QR dan pilihan cetak akrilik',
+  },
+  {
+    id: 'menu',
+    label: 'Kelola menu',
+    tag: 'Katalog menu',
+    title: 'Menu, harga, dan foto diatur dari satu tempat',
+    text: 'Tambah menu lengkap dengan foto, varian, dan resep bahan. Tandai menu andalan atau yang sedang habis, dan perubahan langsung tampil di kasir dan menu QR.',
+    points: [
+      'Kategori menu bebas diatur',
+      'Varian dan tambahan dengan harga sendiri',
+      'Tanda andalan dan stok habis sekali ketuk',
+      'Resep bahan untuk memotong stok otomatis',
+    ],
+    img: '/landing/menu.webp',
+    video: landingMedia('/landing/video-menu.webm'),
+    alt: 'Katalog menu dengan foto, harga, dan kategori',
+  },
+  {
+    id: 'promo',
+    label: 'Promo',
+    tag: 'Potongan harga',
+    title: 'Promo untuk jam sepi, terpotong otomatis',
+    text: 'Buat diskon persen, potongan rupiah, atau beli dua gratis satu. Atur masa berlaku dan menu yang ikut.',
+    points: [
+      'Diskon persen, potongan rupiah, atau beli X gratis Y',
+      'Berlaku untuk menu tertentu atau satu kategori',
+      'Tanggal mulai dan selesai diatur otomatis',
+      'Terpotong sendiri di kasir dan di menu QR meja',
+    ],
+    img: '/landing/promo.webp',
+    video: landingMedia('/landing/video-promo.webm'),
+    alt: 'Daftar promo dan formulir membuat promo baru',
+  },
+  {
+    id: 'member',
+    label: 'Member & poin',
+    tag: 'Pelanggan tetap',
+    title: 'Pelanggan tetap kumpulkan poin dari nomor HP',
+    text: 'Daftarkan pelanggan cukup dengan nomor HP. Setiap belanja menambah poin yang bisa ditukar potongan, dan pelanggan bisa melihat poinnya sendiri.',
+    points: [
+      'Daftar member hanya dengan nomor HP',
+      'Nilai poin dan penukarannya bisa diatur',
+      'QR member untuk menghubungkan HP pelanggan',
+      'Kode voucher untuk promo khusus member',
+    ],
+    img: '/landing/member.webp',
+    video: landingMedia('/landing/video-member.webm'),
+    alt: 'Daftar member dengan poin dan QR member',
+  },
+  {
+    id: 'pembelian',
+    label: 'Pembelian',
+    tag: 'Belanja bahan',
+    title: 'Belanja ke pemasok tercatat, stok ikut bertambah',
+    text: 'Catat belanja bahan langsung atau lewat daftar belanja. Saat barang datang, stok bahan bertambah sendiri, dan utang ke pemasok tidak terlupa.',
+    points: [
+      'Daftar belanja, terima barang, lalu bayar',
+      'Utang ke pemasok terlihat jelas',
+      'Riwayat pembelian lengkap dengan harga',
+      'Kontak pemasok bisa langsung di-WhatsApp',
+    ],
+    img: '/landing/pembelian.webp',
+    video: landingMedia('/landing/video-pembelian.webm'),
+    alt: 'Halaman pembelian bahan dengan tab daftar belanja, utang, riwayat, dan pemasok',
+  },
+  {
+    id: 'keuangan',
+    label: 'Keuangan',
+    tag: 'Keuangan dan penarikan',
+    title: 'Laba, isi laci, dan saldo QRIS dalam satu halaman',
+    text: 'Lihat laba bersih, laba kotor, dan uang di laci kasir. Saldo QRIS tersinkron otomatis dan bisa ditarik ke rekening toko.',
+    points: [
+      'Laba bersih dan laba kotor hari ini',
+      'Isi laci kasir dan saldo QRIS terpisah',
+      'Potongan biaya QRIS dihitung otomatis',
+      'Riwayat penarikan ke rekening toko',
+    ],
+    img: '/landing/keuangan.webp',
+    video: landingMedia('/landing/video-keuangan.webm'),
+    alt: 'Halaman keuangan dengan laba, saldo laci, dan saldo QRIS',
+  },
+  {
+    id: 'laporan-lengkap',
+    label: 'Laporan lengkap',
+    tag: 'Laporan penjualan',
+    title: 'Penjualan per hari sampai per bulan, siap diunduh',
+    text: 'Bandingkan penjualan dengan periode sebelumnya, lihat setiap transaksi, dan cari tahu menu mana yang paling untung.',
+    points: [
+      'Hari ini, 7 hari, 30 hari, bulan ini, atau tanggal pilihan',
+      'Perbandingan dengan periode sebelumnya',
+      'Untung per menu dari harga jual dan HPP',
+      'Unduh ringkasan dan transaksi untuk pembukuan',
+    ],
+    img: '/landing/laporan.webp',
+    video: landingMedia('/landing/video-laporan.webm'),
+    alt: 'Laporan penjualan dengan grafik dan perbandingan periode',
+  },
+  {
+    id: 'shift',
+    label: 'Catatan shift',
+    tag: 'Laci kasir',
+    title: 'Setiap shift tercatat, selisih laci langsung ketahuan',
+    text: 'Siapa yang buka kasir, berapa modal awalnya, dan berapa setorannya saat tutup. Setiap pembatalan dan buka laci juga tersimpan.',
+    points: [
+      'Riwayat shift dengan modal awal dan setoran',
+      'Selisih uang laci per kasir',
+      'Catatan tindakan: void, batal, dan buka laci',
+      'Unduh catatan shift untuk diperiksa',
+    ],
+    img: '/landing/shift.webp',
+    video: landingMedia('/landing/video-shift.webm'),
+    alt: 'Riwayat shift kasir dengan selisih uang laci',
+  },
+  {
+    id: 'tim',
+    label: 'Karyawan',
+    tag: 'Tim dan hak akses',
+    title: 'Setiap karyawan punya PIN dan tugasnya sendiri',
+    text: 'Tambahkan kasir, dapur, pelayan, atau manager. Masing-masing hanya melihat menu yang sesuai tugasnya.',
+    points: [
+      'Peran owner, manager, kasir, dapur, dan pelayan',
+      'Masuk cepat dengan PIN 4 digit',
+      'Pemilik bisa mengatur ulang PIN dengan sekali ketuk',
+      'Kasir tidak bisa melihat laba atau HPP',
+    ],
+    img: '/landing/tim.webp',
+    video: landingMedia('/landing/video-tim.webm'),
+    alt: 'Daftar karyawan dengan peran dan tombol atur ulang PIN',
+  },
+  {
+    id: 'bahasa',
+    label: 'Bahasa',
+    tag: 'Bahasa dan pesan',
+    title: 'Indonesia, santai ala Jaksel, atau English',
+    text: 'Pilih bahasa aplikasi sesuai suasana tempatmu. Kalimat peringatan di layar ikut menyesuaikan dan bisa diubah sendiri.',
+    points: [
+      'Tiga gaya bahasa siap pakai',
+      'Kalimat peringatan bisa ditulis ulang',
+      'Tiap staf bisa memilih bahasanya sendiri',
+      'Ramah untuk tamu wisatawan',
+    ],
+    img: '/landing/bahasa.webp',
+    video: landingMedia('/landing/video-bahasa.webm'),
+    alt: 'Pilihan bahasa aplikasi dan contoh kalimat peringatan',
+  },
+]
+
+/** Fitur dikelompokkan supaya pilihan tetap ringkas di layar HP. */
+const SHOWCASE_GROUPS: { id: string; label: string; items: string[] }[] = [
+  { id: 'jualan', label: 'Jualan', items: ['kasir', 'qr', 'antrean', 'meja'] },
+  { id: 'dapur', label: 'Dapur', items: ['dapur'] },
+  { id: 'menu', label: 'Menu & pelanggan', items: ['menu', 'promo', 'member'] },
+  { id: 'stok', label: 'Stok & belanja', items: ['stok', 'pembelian'] },
+  { id: 'uang', label: 'Uang & laporan', items: ['laporan', 'laporan-lengkap', 'keuangan', 'shift'] },
+  { id: 'tim', label: 'Tim & toko', items: ['tim', 'bahasa'] },
 ]
 
 const SETTINGS_FEATURES = [
@@ -438,7 +624,8 @@ function ShowcaseMedia({
     )
     io.observe(v)
     return () => io.disconnect()
-  }, [mode])
+    // elemen video berganti saat pindah antara bingkai HP dan browser, dan sumbernya berganti tiap fitur
+  }, [mode, videoSrc, phone])
 
   const togglePlay = () => {
     const v = videoRef.current
@@ -633,6 +820,7 @@ export function LandingPage() {
   }, [])
 
   const currentShowcase = SHOWCASE_TABS.find((t) => t.id === activeTab) || SHOWCASE_TABS[0]
+  const group = SHOWCASE_GROUPS.find((g) => g.items.includes(currentShowcase.id)) ?? SHOWCASE_GROUPS[0]
 
   return (
     <div className="min-h-screen overflow-x-clip bg-background font-sans text-foreground selection:bg-primary/20">
@@ -708,24 +896,52 @@ export function LandingPage() {
         {/* Pratinjau produk per layar */}
         <section id="fitur" className="scroll-mt-16 px-4 pb-16 sm:pb-24">
           <Reveal delay={0.2} className="mx-auto max-w-6xl">
-            <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <div role="tablist" aria-label="Pilih layar" className="flex w-max gap-1 border-b">
-                {SHOWCASE_TABS.map((tab) => (
+            <SectionHead
+              title={`${SHOWCASE_TABS.length} fitur, satu aplikasi`}
+              text="Pilih bagian usaha yang ingin dilihat. Setiap fitur punya video singkat dari aplikasi aslinya."
+            />
+            {/* Baris 1: kelompok fitur */}
+            <div className="-mx-4 mt-6 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <div role="tablist" aria-label="Kelompok fitur" className="flex w-max gap-1 border-b">
+                {SHOWCASE_GROUPS.map((g) => (
                   <button
-                    key={tab.id}
+                    key={g.id}
                     type="button"
                     role="tab"
-                    aria-selected={activeTab === tab.id}
-                    onClick={() => setActiveTab(tab.id)}
+                    aria-selected={group.id === g.id}
+                    onClick={() => setActiveTab(g.items[0])}
                     className={`-mb-px h-11 shrink-0 border-b-2 px-3 text-sm transition-colors ${
-                      activeTab === tab.id ? 'border-primary font-medium text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'
+                      group.id === g.id ? 'border-primary font-medium text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'
                     }`}
                   >
-                    {tab.label}
+                    {g.label}
                   </button>
                 ))}
               </div>
             </div>
+            {/* Baris 2: fitur di dalam kelompok */}
+            {group.items.length > 1 && (
+              <div className="-mx-4 mt-3 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <div aria-label="Fitur" className="flex w-max gap-2">
+                  {group.items.map((id) => {
+                    const t = SHOWCASE_TABS.find((x) => x.id === id)!
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        aria-pressed={activeTab === id}
+                        onClick={() => setActiveTab(id)}
+                        className={`h-9 shrink-0 rounded-lg border px-3 text-sm transition-colors ${
+                          activeTab === id ? 'border-foreground bg-foreground text-background' : 'bg-card text-muted-foreground hover:text-foreground'
+                        }`}
+                      >
+                        {t.label}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
 
             <div className="mt-6 grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
               <div className="lg:order-2 lg:col-span-7">

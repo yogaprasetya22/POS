@@ -372,7 +372,7 @@ async function prewarmCaches(browser) {
     const page = await ctx.newPage();
     await page.goto(`${BASE}/login`);
     await page.getByLabel('Email').fill('kasir@pos.test');
-    await page.getByLabel('Password').fill('kasir12345');
+    await page.getByLabel('Kata sandi').fill('kasir12345');
     await page.getByRole('button', { name: 'Masuk' }).click();
     await page.waitForURL(/\/cashier/, { timeout: 15000 });
     await page.waitForSelector('button:has-text("Rp")', { timeout: 15000 });
@@ -394,7 +394,7 @@ async function prewarmCaches(browser) {
     const page = await ctx.newPage();
     await page.goto(`${BASE}/login`);
     await page.getByLabel('Email').fill('admin@pos.test');
-    await page.getByLabel('Password').fill('admin12345');
+    await page.getByLabel('Kata sandi').fill('admin12345');
     await page.getByRole('button', { name: 'Masuk' }).click();
     await page.waitForURL(/\/(cashier|kitchen|admin)/, { timeout: 15000 });
     // Pastikan shift kasir terbuka agar adegan kasir benar-benar membayar
