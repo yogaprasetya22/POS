@@ -58,6 +58,8 @@ const ok = (c, name, extra = '') => { c ? pass++ : fail++; console.log(`  ${c ? 
 const storeRow = (await sql(`select id, name from stores where slug = '${SLUG}'`))[0]
 if (!storeRow) throw new Error(`toko ${SLUG} tidak ditemukan`)
 const SID = storeRow.id
+// modal laci tetap (migrasi 027): modal shift berikutnya = min(uang dihitung, modal laci); sisanya disetor ke owner
+const FLOAT = Number((await sql(`select cash_float from stores where id = '${SID}'`))[0]?.cash_float ?? 100000)
 console.log(`Toko: ${storeRow.name} (${SLUG})  ·  rentang reset: ${D0} s/d sekarang  ·  simulasi: ${DAYS} hari (${simStart} → ${today})`)
 
 // ---------- 1. Reset transaksi ----------
@@ -199,7 +201,7 @@ async function main() {
       if (r.ok) { t.voided = true; stats.voids++ } else note(new Error('void: ' + r.error))
     }
     if (plan.refund) {
-      const t = plan.refund.find((o) => o.method === 'CASH' && !o.voided)
+      const t = plan.refund.find((o) => o.method === 'CASH' && !o.voided && o.total <= carry) // refund tunai tidak boleh melebihi uang di laci
       if (t) {
         const r = await rpc(staff, 'reverse_order', { p_order_id: t.id, p_kind: 'REFUND', p_reason: 'Pelanggan komplain (simulasi)', p_pin: null })
         if (r.ok) { t.voided = true; reversed += t.total; stats.refunds++ } else note(new Error('refund: ' + r.error))
@@ -221,7 +223,7 @@ async function main() {
     if (diff > 0) stats.over++
     const closed = await rpc(staff, 'close_shift', { p_counted_cash: expected + diff, p_note: diff ? 'Selisih hitung (simulasi)' : '' })
     ok(closed.difference === diff, `${label}: selisih tercatat ${rp(diff)}`, `db ${closed.difference}`)
-    carry = closed.counted_cash
+    carry = Math.min(closed.counted_cash, FLOAT)
     stats.shifts++
     stats.revenue += mine.filter((o) => !o.voided).reduce((a, o) => a + o.total, 0)
     return { sh, mine, extra }
@@ -256,7 +258,7 @@ async function audit(manager, _owner, ing0, mem0) {
   ok((await bad(`select 1 from orders where ${win} and paid_at is not null and shift_id is null`)) === 0, 'semua pesanan terbayar terikat ke shift')
   ok((await bad(`select 1 from orders where ${win} and payment_method = 'CASH' and paid_at is not null and coalesce(cash_received,0) < total`)) === 0, 'uang tunai diterima ≥ total di semua pesanan tunai')
   ok((await bad(`select 1 from orders where ${win} and subtotal > 0 and total <> subtotal - discount_amount - voucher_discount - points_discount + service_amount + tax_amount + rounding_amount`)) === 0, 'total = subtotal − diskon + service + pajak + pembulatan (semua pesanan)')
-  ok((await bad(`select 1 from (select opening_cash, lag(counted_cash) over (order by opened_at) prev from shifts where store_id='${SID}' and opened_at >= '${simStart}') s where prev is not null and opening_cash <> prev`)) === 0, 'rantai serah terima: modal shift = hasil hitung shift sebelumnya')
+  ok((await bad(`select 1 from (select opening_cash, lag(counted_cash) over (order by opened_at) prev from shifts where store_id='${SID}' and opened_at >= '${simStart}') s where prev is not null and opening_cash <> least(prev, ${FLOAT})`)) === 0, 'rantai serah terima: modal shift = min(hasil hitung sebelumnya, modal laci)')
   ok((await bad(`select 1 from shifts where store_id='${SID}' and opened_at >= '${simStart}' and closed_at is not null and difference <> counted_cash - expected_cash`)) === 0, 'selisih = hasil hitung − seharusnya (semua shift)')
   ok((await bad(`select 1 from shifts s where s.store_id='${SID}' and s.opened_at >= '${simStart}' and s.closed_at is not null and s.expected_cash <> (select expected from shift_totals(s.id))`)) === 0, 'kas seharusnya yang tersimpan = hitung ulang dari transaksi')
   ok((await bad(`select 1 from orders where ${win} group by store_id, business_day, queue_code having count(*) > 1`)) === 0, 'kode antrean unik per hari')

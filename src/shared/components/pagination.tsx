@@ -31,7 +31,7 @@ export function Pagination({ page, pageCount, total, pageSize, onPage, loading }
       </p>
       {pageCount > 1 && (
         <div className="flex items-center gap-2">
-          <Button variant="outline" className="h-12 border-2 px-4 text-base" disabled={page <= 1} onClick={() => onPage(page - 1)}>
+          <Button variant="outline" className="h-12 border px-4 text-base" disabled={page <= 1} onClick={() => onPage(page - 1)}>
             <ChevronLeft /> Sebelumnya
           </Button>
           <div className="hidden items-center gap-1 lg:flex">
@@ -45,7 +45,7 @@ export function Pagination({ page, pageCount, total, pageSize, onPage, loading }
               ),
             )}
           </div>
-          <Button variant="outline" className="h-12 border-2 px-4 text-base" disabled={page >= pageCount} onClick={() => onPage(page + 1)}>
+          <Button variant="outline" className="h-12 border px-4 text-base" disabled={page >= pageCount} onClick={() => onPage(page + 1)}>
             Berikutnya <ChevronRight />
           </Button>
         </div>
@@ -67,7 +67,7 @@ export function LoadMore({ shown, total, pageSize, onMore, loading, noun = 'data
         {left > 0 ? `Menampilkan ${shown.toLocaleString('id-ID')} dari ${total.toLocaleString('id-ID')} ${noun}` : `Semua ${total.toLocaleString('id-ID')} ${noun} sudah tampil`}
       </p>
       {left > 0 && (
-        <Button variant="outline" disabled={loading} className="h-12 w-full border-2 text-base font-bold sm:w-auto sm:px-10" onClick={onMore}>
+        <Button variant="outline" disabled={loading} className="h-12 w-full border text-base font-medium sm:w-auto sm:px-10" onClick={onMore}>
           <ChevronDown /> {loading ? 'Memuat…' : `Tampilkan ${Math.min(pageSize, left).toLocaleString('id-ID')} ${noun} lagi`}
         </Button>
       )}

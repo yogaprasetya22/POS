@@ -102,57 +102,108 @@ export default async function handler(req, res) {
 
   const isWebhookPayload = Boolean(req.body?.order_id && req.body?.status_code && req.body?.signature_key)
   const action = req.query?.action || req.body?.action || (isWebhookPayload ? 'webhook' : 'token')
-  const sb = supabaseFor(req)
 
-  // ─── 1. TEST KONEKSI KEY MIDTRANS ───
+  // ─── 1. TEST KONEKSI KEY MIDTRANS (SNAP + CORE API QRIS) ───
   if (action === 'test') {
     if (!allow(req, res, 'POST')) return
     const env = getFreshEnv()
     const { serverKey, isProduction } = req.body || {}
-    const isProd = isProduction !== undefined
-      ? Boolean(isProduction)
-      : String(env.MIDTRANS_IS_PRODUCTION ?? env.VITE_MIDTRANS_IS_PRODUCTION).toLowerCase() === 'true'
-    const keyToTest = serverKey || env.MIDTRANS_SERVER_KEY
+    const keyToTest = String(serverKey || env.MIDTRANS_SERVER_KEY || '').trim()
     if (!keyToTest) {
       return res.status(400).json({ success: false, error: 'Server Key Midtrans belum diisi' })
     }
 
+    let isProd = isProduction !== undefined
+      ? Boolean(isProduction)
+      : String(env.MIDTRANS_IS_PRODUCTION ?? env.VITE_MIDTRANS_IS_PRODUCTION).toLowerCase() === 'true'
+    if (keyToTest.startsWith('SB-')) isProd = false
+    else if (keyToTest.startsWith('Mid-')) isProd = true
+
     const snapUrl = getSnapUrl(isProd)
+    const coreUrl = getCoreApiUrl(isProd)
     const authHeader = 'Basic ' + Buffer.from(`${keyToTest}:`).toString('base64')
+    const headers = {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+      Authorization: authHeader,
+    }
 
     try {
-      const response = await fetch(snapUrl, {
-        method: 'POST',
-        headers: {
-          Accept: 'application/json',
-          'Content-Type': 'application/json',
-          Authorization: authHeader,
-        },
-        body: JSON.stringify({
-          transaction_details: {
-            order_id: `TEST-CONN-${Date.now()}`,
-            gross_amount: 10000,
-          },
-          customer_details: {
-            first_name: 'Test Midtrans Antigravity',
-          },
+      const stamp = Date.now()
+      const coreOrderId = `TEST-QRIS-${stamp}`
+      const [snapRes, coreRes] = await Promise.all([
+        fetch(snapUrl, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            transaction_details: { order_id: `TEST-SNAP-${stamp}`, gross_amount: 10000 },
+            enabled_payments: ['other_qris'],
+            customer_details: { first_name: 'Tes Koneksi Rasco' },
+          }),
         }),
-      })
+        fetch(`${coreUrl}/v2/charge`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            payment_type: 'qris',
+            transaction_details: { order_id: coreOrderId, gross_amount: 10000 },
+            qris: { acquirer: isProd ? 'gopay' : 'airpay shopee' },
+            customer_details: { first_name: 'Tes Core QRIS Rasco' },
+          }),
+        }),
+      ])
 
-      const data = await response.json()
-      if (response.ok && data?.token) {
+      const [snapData, coreData] = await Promise.all([snapRes.json(), coreRes.json()])
+      const snapOk = Boolean(snapRes.ok && snapData?.token)
+      const snapMessage = snapOk
+        ? 'Snap QRIS Dinamis siap dipakai (token berhasil dibuat).'
+        : (snapData?.error_messages?.join(', ') || snapData?.message || 'Snap ditolak oleh Midtrans.')
+
+      const coreQrisOk = Boolean(coreRes.ok && coreData?.qr_string)
+      const coreQrisCode = String(coreData?.status_code || coreRes.status)
+      let coreQrisMessage = ''
+
+      if (coreQrisOk) {
+        coreQrisMessage = `Core API QRIS aktif (berhasil generate qr_string ${isProd ? 'Production' : 'Sandbox'}).`
+        // Batalkan transaksi uji coba agar tidak meninggalkan tagihan pending di dashboard Midtrans
+        await fetch(`${coreUrl}/v2/${coreOrderId}/cancel`, { method: 'POST', headers }).catch(() => {})
+      } else {
+        const rawCoreErr = (Array.isArray(coreData?.error_messages) ? coreData.error_messages.join(', ') : null)
+          || coreData?.status_message
+          || coreData?.message
+          || 'Channel Core API QRIS belum aktif.'
+        coreQrisMessage = coreQrisCode === '402' || rawCoreErr.toLowerCase().includes('payment channel is not activated')
+          ? `Core API QRIS belum aktif (${coreQrisCode}: channel belum dibuka Midtrans). Hubungi support Midtrans atau pakai jalur Snap QRIS.`
+          : `Core API QRIS gagal (${coreQrisCode}): ${rawCoreErr}`
+      }
+
+      if (snapOk || coreQrisOk) {
+        const mode = isProd ? 'Production' : 'Sandbox'
+        const message = coreQrisOk
+          ? `Koneksi Midtrans ${mode} berhasil! Snap QRIS & Core API QRIS sama-sama aktif.`
+          : `Koneksi Snap Midtrans ${mode} aktif, namun Core API QRIS belum aktif (${coreQrisCode}).`
         return res.status(200).json({
           success: true,
-          message: 'Koneksi ke Midtrans berhasil! Server Key valid.',
-          mode: isProd ? 'Production' : 'Sandbox',
-        })
-      } else {
-        const errMessage = data?.error_messages ? data.error_messages.join(', ') : (data?.message || 'Koneksi ditolak oleh Midtrans')
-        return res.status(400).json({
-          success: false,
-          error: `Midtrans Error: ${errMessage}`,
+          mode,
+          message,
+          snapOk,
+          snapMessage,
+          coreQrisOk,
+          coreQrisCode,
+          coreQrisMessage,
         })
       }
+
+      return res.status(400).json({
+        success: false,
+        mode: isProd ? 'Production' : 'Sandbox',
+        snapOk,
+        snapMessage,
+        coreQrisOk,
+        coreQrisCode,
+        coreQrisMessage,
+        error: `Midtrans Error: ${snapMessage}`,
+      })
     } catch (err) {
       return res.status(500).json({
         success: false,
@@ -160,6 +211,8 @@ export default async function handler(req, res) {
       })
     }
   }
+
+  const sb = supabaseFor(req)
 
   // ─── 2. DAPATKAN CONFIG PUBLIK (CLIENT KEY) UNTUK FRONTEND ───
   if (action === 'config') {

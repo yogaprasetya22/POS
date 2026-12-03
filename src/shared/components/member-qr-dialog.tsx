@@ -44,10 +44,10 @@ export function MemberQrDialog({ memberId, memberName, onClose }: { memberId: st
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="gap-4 p-6 text-center sm:max-w-sm">
-        <DialogTitle className="text-xl font-bold">QR member {memberName}</DialogTitle>
+        <DialogTitle className="text-xl font-medium">QR member {memberName}</DialogTitle>
         <DialogDescription>Minta pelanggan scan pakai kamera HP-nya. Setelah itu poinnya bisa dilihat kapan saja tanpa login lagi.</DialogDescription>
 
-        <div className="mx-auto grid size-64 place-items-center rounded-2xl border-2 bg-white p-2">
+        <div className="mx-auto grid size-64 place-items-center rounded-lg border bg-white p-2">
           {error ? (
             <p className="text-sm text-destructive">{error}</p>
           ) : expired ? (
@@ -65,7 +65,7 @@ export function MemberQrDialog({ memberId, memberName, onClose }: { memberId: st
           </p>
         )}
 
-        <ul className="space-y-1.5 rounded-xl bg-muted/50 p-3 text-left text-sm">
+        <ul className="space-y-1.5 rounded-lg bg-muted/50 p-3 text-left text-sm">
           <li className="flex gap-2"><Smartphone className="mt-0.5 size-4 shrink-0 text-primary" /> Buka kamera HP pelanggan, arahkan ke QR.</li>
           <li className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" /> Ganti HP? Tampilkan QR ini lagi.</li>
         </ul>

@@ -69,16 +69,16 @@ export function StockDialog({
       >
         <DrawerHeader className="p-4 sm:p-5 border-b text-left bg-muted/20 shrink-0">
           <div className="flex items-center justify-between gap-2">
-            <DrawerTitle className="text-base sm:text-xl font-black">
+            <DrawerTitle className="text-base sm:text-xl font-medium">
               Kelola Stok Menu (Quick 86)
             </DrawerTitle>
             <div className="flex items-center gap-2">
               {soldOutCount > 0 ? (
-                <Badge variant="outline" className="text-xs px-2.5 py-1 font-bold rounded-lg bg-amber-500/15 text-amber-700 border-amber-500/30">
+                <Badge variant="outline" className="text-xs px-2.5 py-1 font-medium rounded-lg bg-amber-500/15 text-amber-700 border-amber-500/30">
                   {soldOutCount} Menu Habis
                 </Badge>
               ) : (
-                <Badge variant="outline" className="text-xs px-2.5 py-1 font-bold rounded-lg bg-emerald-500/15 text-emerald-700 border-emerald-500/30">
+                <Badge variant="outline" className="text-xs px-2.5 py-1 font-medium rounded-lg bg-emerald-500/15 text-emerald-700 border-emerald-500/30">
                   Semua Tersedia
                 </Badge>
               )}
@@ -104,7 +104,7 @@ export function StockDialog({
               placeholder="Cari nama menu..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-10 h-11 sm:h-12 text-sm rounded-2xl"
+              className="pl-10 h-11 sm:h-12 text-sm rounded-lg"
             />
             {search && (
               <button
@@ -123,7 +123,7 @@ export function StockDialog({
               variant={filter === 'all' ? 'default' : 'outline'}
               size="sm"
               onClick={() => setFilter('all')}
-              className="h-9 sm:h-10 px-4 text-xs sm:text-sm font-bold rounded-xl"
+              className="h-9 sm:h-10 px-4 text-xs sm:text-sm font-medium rounded-lg"
             >
               Semua ({products.length})
             </Button>
@@ -132,7 +132,7 @@ export function StockDialog({
               variant={filter === 'sold_out' ? 'default' : 'outline'}
               size="sm"
               onClick={() => setFilter('sold_out')}
-              className={`h-9 sm:h-10 px-4 text-xs sm:text-sm font-bold rounded-xl ${
+              className={`h-9 sm:h-10 px-4 text-xs sm:text-sm font-medium rounded-lg ${
                 filter === 'sold_out' ? 'bg-amber-600 hover:bg-amber-700 text-white' : ''
               }`}
             >
@@ -143,7 +143,7 @@ export function StockDialog({
               variant={filter === 'available' ? 'default' : 'outline'}
               size="sm"
               onClick={() => setFilter('available')}
-              className="h-9 sm:h-10 px-4 text-xs sm:text-sm font-bold rounded-xl"
+              className="h-9 sm:h-10 px-4 text-xs sm:text-sm font-medium rounded-lg"
             >
               Tersedia ({availableCount})
             </Button>
@@ -155,7 +155,7 @@ export function StockDialog({
           {filteredProducts.length === 0 ? (
             <div className="py-14 text-center text-muted-foreground space-y-1">
               <UtensilsCrossed className="mx-auto size-10 text-muted-foreground/40 mb-2" />
-              <p className="text-sm font-bold text-foreground">Tidak ada menu yang sesuai</p>
+              <p className="text-sm font-medium text-foreground">Tidak ada menu yang sesuai</p>
               <p className="text-xs text-muted-foreground">Coba ubah kata kunci pencarian atau filter.</p>
             </div>
           ) : (
@@ -164,12 +164,12 @@ export function StockDialog({
               return (
                 <div
                   key={p.id}
-                  className={`p-3 sm:p-3.5 rounded-2xl border bg-card/60 flex items-center justify-between gap-3 shadow-2xs hover:bg-muted/30 transition-all ${
+                  className={`p-3 sm:p-3.5 rounded-lg border bg-card/60 flex items-center justify-between gap-3 shadow-2xs hover:bg-muted/30 transition ${
                     isUpdating ? 'opacity-50 pointer-events-none' : ''
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="relative size-12 sm:size-13 rounded-xl overflow-hidden bg-muted shrink-0 border">
+                    <div className="relative size-12 sm:size-13 rounded-lg overflow-hidden bg-muted shrink-0 border">
                       {p.image_url ? (
                         <img
                           src={p.image_url}
@@ -184,10 +184,10 @@ export function StockDialog({
                       )}
                     </div>
                     <div className="min-w-0">
-                      <p className={`text-sm sm:text-base font-bold truncate ${p.is_available ? 'text-foreground' : 'line-through text-muted-foreground'}`}>
+                      <p className={`text-sm sm:text-base font-medium truncate ${p.is_available ? 'text-foreground' : 'line-through text-muted-foreground'}`}>
                         {p.name}
                       </p>
-                      <p className="text-xs sm:text-sm font-bold text-primary mt-0.5">
+                      <p className="text-xs sm:text-sm font-medium text-primary mt-0.5">
                         {rupiah(p.price)}
                       </p>
                     </div>
@@ -198,7 +198,7 @@ export function StockDialog({
                     type="button"
                     onClick={() => handleToggle(p)}
                     disabled={isUpdating}
-                    className={`min-h-[46px] sm:min-h-[48px] px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all active:scale-95 cursor-pointer shrink-0 shadow-2xs ${
+                    className={`min-h-[46px] sm:min-h-[48px] px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition active:scale-[0.97] cursor-pointer shrink-0 shadow-2xs ${
                       p.is_available
                         ? 'bg-emerald-500/15 text-emerald-700 border border-emerald-500/30 hover:bg-emerald-500/25'
                         : 'bg-muted/80 text-muted-foreground border border-border hover:bg-muted'
@@ -215,7 +215,7 @@ export function StockDialog({
 
         {/* Footer */}
         <DrawerFooter className="border-t p-3 sm:p-4 flex-row justify-end bg-muted/10 shrink-0">
-          <DrawerClose render={<Button variant="outline" className="rounded-xl h-11 px-5 font-bold">Tutup</Button>} />
+          <DrawerClose render={<Button variant="outline" className="rounded-lg h-11 px-5 font-medium">Tutup</Button>} />
         </DrawerFooter>
       </DrawerContent>
     </Drawer>

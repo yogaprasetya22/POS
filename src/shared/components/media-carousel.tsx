@@ -168,7 +168,7 @@ export function MediaCarousel({ images = [], imageUrl, videoUrl, alt = '', class
               scrollToIndex(idx)
             }}
             aria-label={`Slide ${idx + 1}`}
-            className={`pointer-events-auto h-1.5 transition-all rounded-full ${
+            className={`pointer-events-auto h-1.5 transition rounded-full ${
               activeIndex === idx
                 ? 'w-4 bg-white shadow-xs'
                 : 'w-1.5 bg-white/50 hover:bg-white/80'

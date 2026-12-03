@@ -226,7 +226,7 @@ export function MenuTab({
           <button
             type="button"
             onClick={() => setAvailabilityFilter('all')}
-            className={`rounded-lg px-2.5 py-1 transition-all ${
+            className={`rounded-lg px-2.5 py-1 transition ${
               availabilityFilter === 'all'
                 ? 'bg-primary text-primary-foreground font-semibold shadow-xs'
                 : 'text-muted-foreground hover:text-foreground'
@@ -237,7 +237,7 @@ export function MenuTab({
           <button
             type="button"
             onClick={() => setAvailabilityFilter('available')}
-            className={`rounded-lg px-2.5 py-1 transition-all ${
+            className={`rounded-lg px-2.5 py-1 transition ${
               availabilityFilter === 'available'
                 ? 'bg-emerald-600 text-white font-semibold shadow-xs'
                 : 'text-muted-foreground hover:text-foreground'
@@ -248,7 +248,7 @@ export function MenuTab({
           <button
             type="button"
             onClick={() => setAvailabilityFilter('soldout')}
-            className={`rounded-lg px-2.5 py-1 transition-all ${
+            className={`rounded-lg px-2.5 py-1 transition ${
               availabilityFilter === 'soldout'
                 ? 'bg-destructive text-white font-semibold shadow-xs'
                 : 'text-muted-foreground hover:text-foreground'
@@ -283,7 +283,7 @@ export function MenuTab({
                     whileTap={{ scale: 0.985 }}
                     key={p.id}
                     onClick={() => setEditing(p)}
-                    className="group relative cursor-pointer overflow-hidden rounded-2xl border transition-all hover:border-primary/40 hover:shadow-md"
+                    className="group relative cursor-pointer overflow-hidden rounded-2xl border transition hover:border-primary/40 hover:shadow-md"
                   >
                     {/* Food Photo Container */}
                     <div className="relative aspect-4/3 w-full overflow-hidden bg-muted">
@@ -291,7 +291,7 @@ export function MenuTab({
                         src={p.image_url}
                         width={300}
                         alt={p.name}
-                        className={`transition-transform duration-300 group-hover:scale-105 ${
+                        className={`${
                           p.is_available ? '' : 'grayscale opacity-60'
                         }`}
                       />

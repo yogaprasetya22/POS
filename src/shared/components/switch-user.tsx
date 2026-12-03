@@ -28,17 +28,17 @@ export function PinPad({ busy, onSubmit, length = 4 }: { busy: boolean; onSubmit
     <div className="mx-auto grid w-full max-w-72 gap-3">
       <div className="flex justify-center gap-3" aria-label={`${pin.length} angka dimasukkan`}>
         {Array.from({ length }, (_, i) => (
-          <span key={i} className={`size-4 rounded-full border-2 border-primary ${i < pin.length ? 'bg-primary' : ''}`} />
+          <span key={i} className={`size-4 rounded-full border border-primary ${i < pin.length ? 'bg-primary' : ''}`} />
         ))}
       </div>
       <div className="grid grid-cols-3 gap-2">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
-          <Button key={d} type="button" variant="outline" disabled={busy} className="h-16 border-2 text-2xl font-bold" onClick={() => press(d)}>
+          <Button key={d} type="button" variant="outline" disabled={busy} className="h-16 border text-2xl font-medium" onClick={() => press(d)}>
             {d}
           </Button>
         ))}
         <span />
-        <Button type="button" variant="outline" disabled={busy} className="h-16 border-2 text-2xl font-bold" onClick={() => press('0')}>
+        <Button type="button" variant="outline" disabled={busy} className="h-16 border text-2xl font-medium" onClick={() => press('0')}>
           0
         </Button>
         <Button type="button" variant="ghost" disabled={busy || !pin} className="h-16" aria-label="Hapus satu angka" onClick={() => setPin(pin.slice(0, -1))}>
@@ -65,7 +65,7 @@ export function AccountSwitcher({ exclude, onDone }: { exclude?: string; onDone:
     return (
       <div className="grid gap-4">
         <div className="text-center">
-          <p className="text-lg font-bold">{picked.name || picked.email}</p>
+          <p className="text-lg font-medium">{picked.name || picked.email}</p>
           <p className="text-base text-foreground/75">Masukkan PIN kamu</p>
         </div>
         <PinPad
@@ -95,13 +95,13 @@ export function AccountSwitcher({ exclude, onDone }: { exclude?: string; onDone:
             key={a.userId}
             type="button"
             onClick={() => setPicked(a)}
-            className="flex min-h-16 items-center gap-3 rounded-2xl border-2 bg-background p-3 text-left transition hover:border-primary"
+            className="flex min-h-16 items-center gap-3 rounded-lg border bg-background p-3 text-left transition hover:border-primary"
           >
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-lg font-bold text-primary">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-lg font-medium text-primary">
               {(a.name || a.email)[0]?.toUpperCase() ?? <UserRound />}
             </span>
             <span className="min-w-0">
-              <span className="block truncate text-base font-bold">{a.name || a.email}</span>
+              <span className="block truncate text-base font-medium">{a.name || a.email}</span>
               <span className="block text-sm text-foreground/70">{roleName(a.role)}</span>
             </span>
           </button>
@@ -123,13 +123,13 @@ export function SwitchUserDialog({ open, onOpenChange, staff }: { open: boolean;
         {others.length > 0 ? (
           <AccountSwitcher exclude={staff.userId} onDone={() => window.location.assign('/cashier')} />
         ) : (
-          <p className="rounded-xl bg-muted p-3 text-base">
+          <p className="rounded-lg bg-muted p-3 text-base">
             Belum ada akun lain di perangkat ini. Minta karyawan masuk sekali pakai email dan kata sandi di perangkat ini. Setelah itu, namanya muncul di sini dan cukup pakai PIN.
           </p>
         )}
         <Button
           variant="outline"
-          className="h-12 border-2 text-base"
+          className="h-12 border text-base"
           onClick={() => void leaveToLogin()}
         >
           Masuk pakai email lain
@@ -195,7 +195,7 @@ export function MyProfileDialog({ open, onOpenChange, staff }: { open: boolean; 
           </div>
           <ErrorAlert message={error} />
           {saved && <p role="status" className="text-base font-semibold text-emerald-700 dark:text-emerald-300">{saved}</p>}
-          <Button className="h-12 text-base font-bold" disabled={busy} onClick={save}>
+          <Button className="h-12 text-base font-medium" disabled={busy} onClick={save}>
             {busy ? 'Menyimpan…' : 'Simpan'}
           </Button>
         </div>

@@ -51,7 +51,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
       {hasNav && (
         <nav
           aria-label="Menu utama"
-          className="fixed inset-x-0 bottom-0 z-40 flex h-(--bottom-nav) border-t-2 bg-background print:hidden md:sticky md:top-0 md:h-dvh md:w-28 md:shrink-0 md:flex-col md:gap-2 md:border-t-0 md:border-r-2 md:p-2"
+          className="fixed inset-x-0 bottom-0 z-40 flex h-(--bottom-nav) border-t bg-background print:hidden md:sticky md:top-0 md:h-dvh md:w-28 md:shrink-0 md:flex-col md:gap-2 md:border-t-0 md:border-r md:p-2"
         >
           {items.map((item) => {
             const active = isActive(item, pathname, inMore)
@@ -61,21 +61,21 @@ export function AppLayout({ children }: { children: ReactNode }) {
                 key={item.to}
                 to={item.to}
                 aria-current={active ? 'page' : undefined}
-                className={`relative flex min-h-16 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-base transition-colors md:flex-none md:py-3 ${
-                  active ? 'font-extrabold text-primary' : 'font-semibold text-foreground/75 hover:bg-muted hover:text-foreground'
+                className={`relative flex min-h-16 flex-1 flex-col items-center justify-center gap-1 rounded-lg text-sm transition-colors md:flex-none md:py-3 ${
+                  active ? 'font-medium text-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                 }`}
               >
                 {/* penanda menu aktif yang meluncur antar tombol */}
-                {active && <LiquidPill id="main-nav" className="rounded-xl bg-primary/10" />}
-                <m.span className="relative" whileTap={{ scale: 0.88 }} transition={liquid}>
-                  <Icon className="size-7" aria-hidden />
+                {active && <LiquidPill id="main-nav" className="rounded-lg bg-muted" />}
+                <m.span className="relative" whileTap={{ scale: 0.96 }} transition={liquid}>
+                  <Icon className={`size-6 ${active ? 'text-primary' : ''}`} strokeWidth={1.75} aria-hidden />
                   {(() => {
                     // tanda angka: pesanan lewat waktu di Antrean, bahan hampir habis di Lainnya (tempat Stok bahan)
                     const n = item.to === '/antrean' ? overdue : item.to === '/admin/lainnya' && can.manage(staff.role) ? lowStock : 0
                     return (
                       <AnimatePresence initial={false}>
                         {n > 0 && (
-                          <m.span key="badge" {...pop} className="absolute -right-3.5 -top-2 grid h-6 min-w-6 place-items-center rounded-full bg-red-600 px-1.5 text-sm font-extrabold text-white tabular-nums">
+                          <m.span key="badge" {...pop} className="absolute -right-3.5 -top-2 grid h-6 min-w-6 place-items-center rounded-md bg-destructive px-1.5 font-mono text-xs font-medium text-white tabular-nums">
                             <SwapText value={n} />
                             <span className="sr-only">{item.to === '/antrean' ? ' pesanan belum diantar, lewat waktu' : ' bahan hampir habis'}</span>
                           </m.span>
@@ -94,15 +94,15 @@ export function AppLayout({ children }: { children: ReactNode }) {
       <div className="min-w-0 flex-1 pb-(--bottom-nav)">
         <header className={`sticky top-0 z-30 flex h-16 items-center gap-3 border-b bg-background px-3 transition-transform duration-200 print:hidden md:px-5 ${headerHidden ? '-translate-y-full' : ''}`}>
           {inMore ? (
-            <Link to="/admin/lainnya" className="-ml-1 inline-flex min-h-12 items-center gap-1 rounded-lg px-2 text-base font-bold hover:bg-muted">
+            <Link to="/admin/lainnya" className="-ml-1 inline-flex min-h-12 items-center gap-1 rounded-lg px-2 text-base font-medium hover:bg-muted">
               <ChevronLeft className="size-6" aria-hidden /> Kembali ke Lainnya
             </Link>
           ) : (
             <div className="flex min-w-0 items-center gap-2">
-              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
+              <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-foreground">
                 <Store className="size-5" aria-hidden />
               </span>
-              <span className="truncate text-base font-bold">{staff.storeName ?? 'Kelola toko'}</span>
+              <span className="truncate text-base font-medium">{staff.storeName ?? 'Kelola toko'}</span>
             </div>
           )}
           <div className="ml-auto flex items-center gap-2">

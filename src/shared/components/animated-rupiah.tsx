@@ -16,9 +16,8 @@ export function AnimatedRupiah({ value }: { value: number }) {
       return
     }
     const controls = animate(from, value, {
-      type: 'spring',
-      stiffness: 180,
-      damping: 24,
+      duration: 0.4,
+      ease: [0.22, 1, 0.36, 1],
       onUpdate: (v) => {
         if (ref.current) ref.current.textContent = rupiah(Math.round(v))
       },

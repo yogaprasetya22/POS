@@ -92,7 +92,7 @@ export function OpenShiftCard({ status, role, onOpened }: { status: ShiftStatus 
 
   return (
     <form
-      className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-card via-card to-primary/[0.04] p-4 sm:p-5 shadow-xs transition-all"
+      className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-card via-card to-primary/[0.04] p-4 sm:p-5 shadow-xs transition"
       onSubmit={(e) => {
         e.preventDefault()
         void open()
@@ -147,7 +147,7 @@ export function OpenShiftCard({ status, role, onOpened }: { status: ShiftStatus 
                       role="radio"
                       aria-checked={isSelected}
                       onClick={() => setShiftName(n.id)}
-                      className={`flex h-11 items-center justify-center gap-1.5 rounded-xl border px-3.5 text-sm font-bold transition-all ${
+                      className={`flex h-11 items-center justify-center gap-1.5 rounded-xl border px-3.5 text-sm font-bold transition ${
                         isSelected
                           ? 'border-primary bg-primary text-primary-foreground shadow-xs'
                           : 'border-border/80 bg-background/80 text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -200,7 +200,7 @@ export function OpenShiftCard({ status, role, onOpened }: { status: ShiftStatus 
             <Button
               type="submit"
               disabled={busy || (differs && note.trim().length < 3) || (shiftNames.length > 0 && !shiftName)}
-              className="h-11 w-full sm:w-auto px-6 rounded-xl font-bold shadow-sm transition-all hover:shadow-md active:scale-[0.98]"
+              className="h-11 w-full sm:w-auto px-6 rounded-xl font-bold shadow-sm transition hover:shadow-md active:scale-[0.98]"
             >
               <LockOpen className="mr-1.5 size-4" />
               <span>{busy ? 'Membuka Shift…' : 'Buka Shift Sekarang'}</span>

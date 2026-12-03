@@ -10,7 +10,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
   return (
     <m.div {...appear(0)} className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-2xl font-medium">{title}</h1>
         {description && <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -29,7 +29,7 @@ export type Tone = keyof typeof TONE
 
 /** Label status lembut (tidak berteriak): hijau = baik, merah = perlu perhatian. */
 export function Chip({ tone = 'neutral', children, className }: { tone?: Tone; children: ReactNode; className?: string }) {
-  return <span className={cn('inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-xs font-medium', TONE[tone], className)}>{children}</span>
+  return <span className={cn('inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-md px-2 text-xs font-medium', TONE[tone], className)}>{children}</span>
 }
 
 /** Ubin angka ringkas di atas daftar. */
@@ -37,8 +37,8 @@ export function StatTile({ label, value, hint, tone, index = 0 }: { label: strin
   return (
     <m.div {...appear(index)} className="rounded-xl border bg-card p-4">
       <p className="text-sm text-muted-foreground">{label}</p>
-      <p className={cn('mt-1 text-2xl font-semibold tabular-nums tracking-tight', tone === 'bad' && 'text-destructive', tone === 'good' && 'text-emerald-700 dark:text-emerald-400')}>{value}</p>
-      {hint && <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>}
+      <p className={cn('mt-2 font-mono text-2xl font-medium tabular-nums', tone === 'bad' && 'text-destructive', tone === 'good' && 'text-emerald-700 dark:text-emerald-400')}>{value}</p>
+      {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
     </m.div>
   )
 }
@@ -49,7 +49,7 @@ export function FilterChips<T extends string>({ id, value, onChange, options, la
     <div className="-mx-1 overflow-x-auto px-1 pb-1 scrollbar-none">
       <ToggleGroup aria-label={label} className="w-max gap-1.5" value={[value]} onValueChange={(v) => v[0] !== undefined && onChange(v[0] as T)}>
         {options.map((o) => (
-          <ToggleGroupItem key={o.value} value={o.value} className="relative h-10 rounded-full border bg-card px-4 text-sm aria-pressed:border-foreground aria-pressed:bg-transparent aria-pressed:text-background">
+          <ToggleGroupItem key={o.value} value={o.value} className="relative h-9 rounded-lg border bg-card px-3 text-sm aria-pressed:border-foreground aria-pressed:bg-transparent aria-pressed:text-background">
             {value === o.value && <LiquidPill id={id} />}
             <span className="relative">{o.label}</span>
           </ToggleGroupItem>

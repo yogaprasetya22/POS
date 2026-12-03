@@ -81,12 +81,12 @@ export function AccountMenu({ staff }: { staff: Staff }) {
   return (
     <>
     {bound && (
-      <Button variant="outline" className="h-10 gap-1.5 rounded-full border-2 px-3 font-semibold" onClick={() => void lockDevice()} title="Kunci layar. Kasir berikutnya masuk dengan PIN.">
+      <Button variant="outline" className="h-10 gap-1.5 px-3" onClick={() => void lockDevice()} title="Kunci layar. Kasir berikutnya masuk dengan PIN.">
         <Lock className="size-4" /> <span className="hidden sm:inline">Kunci / Ganti kasir</span>
       </Button>
     )}
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="ghost" className="h-auto gap-2 rounded-full py-1 pr-3 pl-1" aria-label="Menu akun" />}>
+      <DropdownMenuTrigger render={<Button variant="ghost" className="h-auto gap-2 rounded-lg py-1 pr-3 pl-1" aria-label="Menu akun" />}>
         <Avatar className="size-8">
           <AvatarFallback className="bg-accent text-sm font-semibold text-accent-foreground">{(who[0] ?? '?').toUpperCase()}</AvatarFallback>
         </Avatar>

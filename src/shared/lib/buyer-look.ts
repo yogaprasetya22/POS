@@ -65,7 +65,7 @@ export const DARK_TEMPLATES: BuyerTemplate[] = ['malam', 'mewah']
  * Mengembalikan fungsi pembersih: tampilan staf di browser yang sama tidak ikut berubah.
  */
 export function applyBuyerLook(theme: string | null | undefined, template: BuyerTemplate) {
-  const key = (theme && theme in THEMES ? theme : 'biru') as ThemeKey
+  const key = (theme && theme in THEMES ? theme : 'terakota') as ThemeKey
   const { h, c } = THEMES[key]
   const root = document.documentElement
   const dark = DARK_TEMPLATES.includes(template)

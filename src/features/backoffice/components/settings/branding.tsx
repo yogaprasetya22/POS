@@ -20,7 +20,7 @@ export function LogoPicker({ config, onSaved }: { config: StoreConfig | null; on
 
   const apply = async (next: string, done: string) => {
     setBusy(true)
-    const { error } = await save(next, config?.theme ?? 'biru')
+    const { error } = await save(next, config?.theme ?? 'terakota')
     if (!error) await loadLogo(next)
     setBusy(false)
     if (error) return toast.error('Logo gagal disimpan', { description: `${error.message} Coba lagi.` })
@@ -60,7 +60,7 @@ export function LogoPicker({ config, onSaved }: { config: StoreConfig | null; on
 
 /** Warna utama aplikasi: ketuk satu warna → langsung berubah dan tersimpan untuk semua perangkat toko. */
 export function ThemePicker({ config, onSaved }: { config: StoreConfig | null; onSaved: () => void }) {
-  const current = (config?.theme ?? 'biru') as ThemeKey
+  const current = (config?.theme ?? 'terakota') as ThemeKey
   const [busy, setBusy] = useState<ThemeKey | null>(null)
 
   const choose = async (k: ThemeKey) => {
@@ -186,7 +186,7 @@ function Mock({ t, color }: { t: BuyerTemplate; color: string }) {
 /** Template halaman pembeli: ketuk satu → langsung tersimpan. "Lihat contoh" membuka halaman pembeli dengan template itu. */
 export function BuyerTemplatePicker({ config, onSaved }: { config: StoreConfig | null; onSaved: () => void }) {
   const current = asTemplate(config?.buyer_template)
-  const color = swatch((config?.theme && config.theme in THEMES ? config.theme : 'biru') as ThemeKey)
+  const color = swatch((config?.theme && config.theme in THEMES ? config.theme : 'terakota') as ThemeKey)
   const [busy, setBusy] = useState(false)
 
   const choose = async (k: BuyerTemplate) => {

@@ -11,22 +11,23 @@ import { parseWorkbook, type ImportResult } from './excel'
 
 /** Import Excel: pilih file → pratinjau (berapa baru/diperbarui, baris yang salah) → Simpan. Semua atau batal semua. */
 export function ImportPanel({ items, products, onClose, onDone }: { items: Ingredient[]; products: Product[]; onClose: () => void; onDone: () => void }) {
-  const [file, setFile] = useState<File | null>(null)
+  const [files, setFiles] = useState<File[]>([])
   const [result, setResult] = useState<ImportResult | null>(null)
   const [reading, setReading] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
-  const pick = async (f: File | undefined) => {
-    if (!f) return
-    setFile(f)
+  const pick = async (list: FileList | null) => {
+    const f = Array.from(list ?? [])
+    if (f.length === 0) return
+    setFiles(f)
     setResult(null)
     setError('')
     setReading(true)
     try {
       setResult(await parseWorkbook(f, items, products))
     } catch {
-      setError('File tidak bisa dibaca. Pastikan file berformat .xlsx dari tombol "Unduh template Excel".')
+      setError('File tidak bisa dibaca. Pakai file .xlsx atau .csv dari tombol "Unduh template".')
     }
     setReading(false)
   }
@@ -50,7 +51,7 @@ export function ImportPanel({ items, products, onClose, onDone }: { items: Ingre
   return (
     <Panel
       onClose={onClose}
-      title="Import Excel"
+      title="Import dari Excel / CSV"
       description="Tambah atau perbarui bahan dan resep sekaligus dari file template."
       maxWidth="sm:max-w-2xl"
       footer={
@@ -64,9 +65,9 @@ export function ImportPanel({ items, products, onClose, onDone }: { items: Ingre
     >
       <label className="flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed p-6 text-center hover:bg-muted">
         <FileSpreadsheet className="size-8 text-primary" aria-hidden />
-        <span className="text-base font-bold">{file ? file.name : 'Pilih file Excel (.xlsx)'}</span>
-        <span className="text-sm text-muted-foreground">{file ? 'Ketuk untuk ganti file' : 'Belum punya? Tutup ini lalu tekan “Unduh template Excel”.'}</span>
-        <input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="sr-only" onChange={(e) => void pick(e.target.files?.[0])} />
+        <span className="text-base font-bold">{files.length ? files.map((f) => f.name).join(', ') : 'Pilih file Excel (.xlsx) atau CSV'}</span>
+        <span className="text-sm text-muted-foreground">{files.length ? 'Ketuk untuk ganti file' : 'CSV: pilih bahan.csv dan resep.csv sekaligus. Belum punya file? Tutup ini lalu tekan “Unduh template”.'}</span>
+        <input type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple className="sr-only" onChange={(e) => void pick(e.target.files)} />
       </label>
 
       {reading && <p className="text-base text-muted-foreground">Membaca file…</p>}

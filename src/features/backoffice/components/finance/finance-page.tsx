@@ -754,7 +754,7 @@ function ChoiceCard({ active, onClick, icon, title, desc }: { active: boolean; o
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`flex flex-col items-start gap-1 rounded-xl border-2 p-3 text-left transition-all ${
+      className={`flex flex-col items-start gap-1 rounded-xl border-2 p-3 text-left transition ${
         active ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:border-primary/40'
       }`}
     >

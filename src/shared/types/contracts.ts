@@ -49,7 +49,7 @@ export const StoreSchema = z.object({
   wa_number: WaNumberSchema,
   is_active: z.boolean(),
   // tampilan halaman pembeli; default dipakai bila kolomnya belum ada
-  theme: z.string().default('biru'),
+  theme: z.string().default('terakota'),
   buyer_template: z.string().default('klasik'),
   logo_url: z.string().default(''),
   tagline: z.string().default(''),
@@ -70,7 +70,7 @@ export const StoreConfigSchema = z.object({
   plan: z.enum(['trial', 'basic', 'pro']),
   // Default dipakai bila migrasi 20261016000018 belum dijalankan
   logo: z.string().default(''),
-  theme: z.string().default('biru'),
+  theme: z.string().default('terakota'),
   buyer_template: z.string().default('klasik'),
   logo_url: z.string().default(''),
   tagline: z.string().default(''),

@@ -152,7 +152,13 @@ export async function createMidtransSnapToken(orderId: string, storeId?: string)
  */
 export async function testMidtransCredentials(serverKey: string, isProduction: boolean): Promise<{
   success: boolean
+  mode?: string
   message?: string
+  snapOk?: boolean
+  snapMessage?: string
+  coreQrisOk?: boolean
+  coreQrisCode?: string
+  coreQrisMessage?: string
   error?: string
 }> {
   try {

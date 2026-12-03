@@ -159,7 +159,7 @@ export function ProductForm({ product, categories, onDone }: Props) {
                   <button
                     type="button"
                     onClick={() => removeImage(idx)}
-                    className="absolute top-1 right-1 size-5 rounded-full bg-black/70 text-white flex items-center justify-center opacity-80 hover:opacity-100 hover:bg-destructive transition-all cursor-pointer"
+                    className="absolute top-1 right-1 size-5 rounded-full bg-black/70 text-white flex items-center justify-center opacity-80 hover:opacity-100 hover:bg-destructive transition cursor-pointer"
                     aria-label="Hapus foto"
                   >
                     <X className="size-3" />

@@ -2,6 +2,7 @@ import { ClipboardList, Download, FileSpreadsheet, History, PackagePlus, Upload,
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@shared/components/ui/button'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@shared/components/ui/dropdown-menu'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@shared/components/ui/tabs'
 import type { Product, Store } from '@shared/types/contracts'
 import { IngredientPanel, PurchasePanel, WastePanel } from './actions'
@@ -37,11 +38,11 @@ export function InventoryPage({ store, products, onCatalogChanged }: { store: St
     onCatalogChanged()
   }
 
-  const download = async () => {
+  const download = async (format: 'xlsx' | 'csv') => {
     setDownloading(true)
     try {
-      await downloadTemplate(store.name, inv.items, inv.recipes, inv.barcodes, products)
-      toast.success('Template Excel terunduh. Isi, simpan, lalu tekan “Import Excel”.')
+      await downloadTemplate(store.name, inv.items, inv.recipes, inv.barcodes, products, format)
+      toast.success(format === 'csv' ? 'Template CSV terunduh (2 file: bahan dan resep). Isi, simpan, lalu tekan “Import”.' : 'Template Excel terunduh. Isi, simpan, lalu tekan “Import”.')
     } catch {
       toast.error('Template gagal dibuat. Coba lagi.')
     }
@@ -56,11 +57,23 @@ export function InventoryPage({ store, products, onCatalogChanged }: { store: St
           <p className="mt-1 text-lg text-muted-foreground">Stok bahan & resep. Stok berkurang otomatis saat pesanan dibayar.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" className="h-12 border-2 px-4 text-base" disabled={downloading} onClick={() => void download()}>
-            <Download /> {downloading ? 'Menyiapkan…' : 'Unduh template Excel'}
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button variant="outline" className="h-12 border-2 px-4 text-base" disabled={downloading} />}>
+              <Download /> {downloading ? 'Menyiapkan…' : 'Unduh template'}
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-72">
+              <DropdownMenuItem className="flex-col items-start gap-0.5 py-2.5" onClick={() => void download('xlsx')}>
+                <span className="text-base font-bold">Excel (.xlsx)</span>
+                <span className="text-sm text-muted-foreground">Disarankan. Ada pilihan dropdown & petunjuk.</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem className="flex-col items-start gap-0.5 py-2.5" onClick={() => void download('csv')}>
+                <span className="text-base font-bold">CSV (.csv)</span>
+                <span className="text-sm text-muted-foreground">Polos, 2 file: bahan dan resep. Tanpa dropdown.</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
           <Button variant="outline" className="h-12 border-2 px-4 text-base" onClick={() => setImporting(true)}>
-            <Upload /> Import Excel
+            <Upload /> Import
           </Button>
           <Button className="h-12 px-5 text-base font-bold" disabled={inv.items.length === 0} onClick={() => setBuying({})}>
             <PackagePlus /> Barang masuk

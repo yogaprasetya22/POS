@@ -389,7 +389,7 @@ export function InlineQris({
               variant="outline"
               size="sm"
               onClick={handleCopyQrUrl}
-              className={`h-8 w-full text-[11px] font-semibold gap-1.5 transition-all border-amber-500/40 text-amber-900 dark:text-amber-200 hover:bg-amber-500/10 ${
+              className={`h-8 w-full text-[11px] font-semibold gap-1.5 transition border-amber-500/40 text-amber-900 dark:text-amber-200 hover:bg-amber-500/10 ${
                 copiedUrl ? 'bg-emerald-50 text-emerald-700 border-emerald-500/50' : ''
               }`}
             >

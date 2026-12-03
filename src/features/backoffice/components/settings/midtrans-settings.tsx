@@ -18,7 +18,14 @@ export function MidtransSettings({ storeId }: { storeId: string }) {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [testing, setTesting] = useState(false)
-  const [testResult, setTestResult] = useState<{ ok: boolean; msg: string } | null>(null)
+  const [testResult, setTestResult] = useState<{
+    ok: boolean
+    msg: string
+    snapOk?: boolean
+    snapMessage?: string
+    coreQrisOk?: boolean
+    coreQrisMessage?: string
+  } | null>(null)
   const [savedMsg, setSavedMsg] = useState('')
   const [errorMsg, setErrorMsg] = useState('')
 
@@ -59,11 +66,19 @@ export function MidtransSettings({ storeId }: { storeId: string }) {
         setTestResult({
           ok: true,
           msg: res.message || 'Koneksi ke Midtrans berhasil! Kunci API valid.',
+          snapOk: res.snapOk,
+          snapMessage: res.snapMessage,
+          coreQrisOk: res.coreQrisOk,
+          coreQrisMessage: res.coreQrisMessage,
         })
       } else {
         setTestResult({
           ok: false,
           msg: res.error || 'Gagal terhubung ke Midtrans. Periksa Server Key dan mode environment.',
+          snapOk: res.snapOk,
+          snapMessage: res.snapMessage,
+          coreQrisOk: res.coreQrisOk,
+          coreQrisMessage: res.coreQrisMessage,
         })
       }
     } catch (err) {
@@ -238,7 +253,19 @@ export function MidtransSettings({ storeId }: { storeId: string }) {
                 ) : (
                   <KeyRound className="size-4 shrink-0 text-rose-600 dark:text-rose-400" />
                 )}
-                <span>{testResult.msg}</span>
+                <div className="space-y-1.5">
+                  <p className="font-semibold">{testResult.msg}</p>
+                  {testResult.snapMessage && (
+                    <p className="opacity-90">
+                      <strong>Snap QRIS:</strong> {testResult.snapMessage}
+                    </p>
+                  )}
+                  {testResult.coreQrisMessage && (
+                    <p className="opacity-90">
+                      <strong>Core API QRIS (/v2/charge):</strong> {testResult.coreQrisMessage}
+                    </p>
+                  )}
+                </div>
               </div>
             </div>
           )}

@@ -335,7 +335,7 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
                 whileTap={{ scale: 0.985 }}
                 key={p.id}
                 onClick={() => openDetailDrawer(p)}
-                className={`group relative overflow-hidden rounded-3xl border transition-all cursor-pointer p-5 flex flex-col justify-between gap-4 ${
+                className={`group relative overflow-hidden rounded-3xl border transition cursor-pointer p-5 flex flex-col justify-between gap-4 ${
                   p.is_active
                     ? 'bg-card shadow-xs hover:border-primary/50 hover:shadow-md'
                     : 'bg-muted/30 border-dashed opacity-75 hover:opacity-100'
@@ -569,7 +569,7 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
                 <button
                   type="button"
                   onClick={() => setType('BUY_X_GET_Y')}
-                  className={`rounded-2xl border p-3 text-left transition-all cursor-pointer relative ${
+                  className={`rounded-2xl border p-3 text-left transition cursor-pointer relative ${
                     type === 'BUY_X_GET_Y'
                       ? 'border-violet-500/50 bg-violet-500/10 text-foreground ring-2 ring-violet-500/20 shadow-xs'
                       : 'border-border bg-card text-muted-foreground hover:bg-muted/60'
@@ -582,7 +582,7 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
                 <button
                   type="button"
                   onClick={() => setType('PERCENTAGE')}
-                  className={`rounded-2xl border p-3 text-left transition-all cursor-pointer relative ${
+                  className={`rounded-2xl border p-3 text-left transition cursor-pointer relative ${
                     type === 'PERCENTAGE'
                       ? 'border-amber-500 bg-amber-500/10 text-foreground ring-2 ring-amber-500/20 shadow-xs'
                       : 'border-border bg-card text-muted-foreground hover:bg-muted/60'
@@ -595,7 +595,7 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
                 <button
                   type="button"
                   onClick={() => setType('FIXED_AMOUNT')}
-                  className={`rounded-2xl border p-3 text-left transition-all cursor-pointer relative ${
+                  className={`rounded-2xl border p-3 text-left transition cursor-pointer relative ${
                     type === 'FIXED_AMOUNT'
                       ? 'border-emerald-600 bg-emerald-600/10 text-foreground ring-2 ring-emerald-600/20 shadow-xs'
                       : 'border-border bg-card text-muted-foreground hover:bg-muted/60'
@@ -680,7 +680,7 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
                     setScope('PRODUCT')
                     if (!targetId && products[0]) setTargetId(products[0].id)
                   }}
-                  className={`rounded-xl border p-2 text-center text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                  className={`rounded-xl border p-2 text-center text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1.5 ${
                     scope === 'PRODUCT'
                       ? 'border-primary bg-primary text-primary-foreground shadow-xs'
                       : 'border-border bg-card text-muted-foreground hover:bg-muted'
@@ -695,7 +695,7 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
                     setScope('CATEGORY')
                     if (categories[0]) setTargetId(categories[0].id)
                   }}
-                  className={`rounded-xl border p-2 text-center text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                  className={`rounded-xl border p-2 text-center text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1.5 ${
                     scope === 'CATEGORY'
                       ? 'border-primary bg-primary text-primary-foreground shadow-xs'
                       : 'border-border bg-card text-muted-foreground hover:bg-muted'
@@ -707,7 +707,7 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
                 <button
                   type="button"
                   onClick={() => setScope('CART_TOTAL')}
-                  className={`rounded-xl border p-2 text-center text-xs font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                  className={`rounded-xl border p-2 text-center text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1.5 ${
                     scope === 'CART_TOTAL'
                       ? 'border-primary bg-primary text-primary-foreground shadow-xs'
                       : 'border-border bg-card text-muted-foreground hover:bg-muted'
@@ -768,7 +768,7 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
                             key={p.id}
                             type="button"
                             onClick={() => setTargetId(p.id)}
-                            className={`relative flex items-center gap-2.5 rounded-xl border p-2 text-left transition-all cursor-pointer ${
+                            className={`relative flex items-center gap-2.5 rounded-xl border p-2 text-left transition cursor-pointer ${
                               isSelected
                                 ? 'border-primary bg-primary/10 ring-2 ring-primary/25 shadow-xs'
                                 : 'border-border bg-card hover:border-muted-foreground/30 hover:bg-muted/50'

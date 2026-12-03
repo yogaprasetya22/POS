@@ -480,7 +480,7 @@ export function CheckoutPanel({
               <button
                 type="button"
                 onClick={() => setPayMethod('QRIS')}
-                className={`relative flex flex-col items-start gap-1 rounded-xl border p-3 text-left transition-all ${
+                className={`relative flex flex-col items-start gap-1 rounded-xl border p-3 text-left transition ${
                   payMethod === 'QRIS'
                     ? 'border-primary bg-primary/5 ring-1.5 ring-primary'
                     : 'border-border/70 bg-card hover:border-primary/40'
@@ -502,7 +502,7 @@ export function CheckoutPanel({
               <button
                 type="button"
                 onClick={() => setPayMethod('CASHIER')}
-                className={`relative flex flex-col items-start gap-1 rounded-xl border p-3 text-left transition-all ${
+                className={`relative flex flex-col items-start gap-1 rounded-xl border p-3 text-left transition ${
                   payMethod === 'CASHIER'
                     ? 'border-primary bg-primary/5 ring-1.5 ring-primary'
                     : 'border-border/70 bg-card hover:border-primary/40'

@@ -4,13 +4,13 @@ import { useState, type ComponentProps, type ReactNode } from 'react'
 import { Card } from '@shared/components/ui/card'
 import { liquid, liquidSoft } from '@shared/lib/motion'
 
-/** Kartu yang muncul membal (pegas) dengan jeda bertahap menurut urutan; `index` dibatasi supaya daftar panjang tetap cepat. */
+/** Kartu yang muncul memudar dan naik sedikit dengan jeda bertahap menurut urutan; `index` dibatasi supaya daftar panjang tetap cepat. */
 export const MCard = m.create(Card)
 
 export const appear = (index = 0) => ({
-  initial: { opacity: 0, y: 14, scale: 0.98 },
-  animate: { opacity: 1, y: 0, scale: 1 },
-  transition: { ...liquid, delay: Math.min(index, 10) * 0.03 },
+  initial: { opacity: 0, y: 8 },
+  animate: { opacity: 1, y: 0 },
+  transition: { ...liquidSoft, delay: Math.min(index, 6) * 0.04 },
 })
 
 /** Pembungkus: isi naik halus dengan pegas saat tampil. */
@@ -41,7 +41,7 @@ export function Collapse({ open, children, className }: { open: boolean; childre
           key="collapse"
           initial={{ height: 0, opacity: 0 }}
           animate={{ height: 'auto', opacity: 1, transition: { height: liquidSoft, opacity: { duration: 0.18, delay: 0.04 } } }}
-          exit={{ height: 0, opacity: 0, transition: { height: { type: 'spring', stiffness: 400, damping: 40 }, opacity: { duration: 0.1 } } }}
+          exit={{ height: 0, opacity: 0, transition: { height: { ...liquid, duration: 0.22 }, opacity: { duration: 0.1 } } }}
           style={{ overflow: 'hidden' }}
           className={className}
         >
@@ -74,9 +74,9 @@ export function SwapText({ value, children, className }: { value: string | numbe
 
 /** Muncul/hilang dengan sedikit membesar (tombol aksi kecil, lencana). */
 export const pop = {
-  initial: { opacity: 0, scale: 0.85 },
+  initial: { opacity: 0, scale: 0.95 },
   animate: { opacity: 1, scale: 1 },
-  exit: { opacity: 0, scale: 0.85, transition: { duration: 0.12 } },
+  exit: { opacity: 0, scale: 0.95, transition: { duration: 0.12 } },
   transition: liquid,
 }
 

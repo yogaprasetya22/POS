@@ -31,14 +31,14 @@ export function ConfirmButton({ title, description, confirmLabel = 'Ya, lanjutka
       <AlertDialogTrigger render={<Button {...buttonProps} />}>{children}</AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle className="text-xl font-bold">{title}</AlertDialogTitle>
+          <AlertDialogTitle className="text-xl font-medium">{title}</AlertDialogTitle>
           {description && <AlertDialogDescription className="text-base text-foreground/80">{description}</AlertDialogDescription>}
         </AlertDialogHeader>
         <AlertDialogFooter className="gap-3">
-          <AlertDialogCancel variant="default" className="h-12 text-base font-bold">
+          <AlertDialogCancel variant="default" className="h-12 text-base font-medium">
             {cancelLabel}
           </AlertDialogCancel>
-          <AlertDialogAction variant="destructive" className="h-12 text-base font-bold" onClick={onConfirm}>
+          <AlertDialogAction variant="destructive" className="h-12 text-base font-medium" onClick={onConfirm}>
             {confirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>

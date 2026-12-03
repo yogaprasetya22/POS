@@ -1,4 +1,4 @@
-import { Check, Copy, Plus, Printer, QrCode, Trash2 } from 'lucide-react'
+import { Check, Copy, Plus, Printer, QrCode, Trash2, Wifi } from 'lucide-react'
 import { SkeletonContainer } from '@shared/components/ui/skeleton-container'
 import { CardGridSkeleton } from '@shared/components/skeletons'
 import { useCallback, useEffect, useState } from 'react'
@@ -12,6 +12,18 @@ import { Input } from '@shared/components/ui/input'
 import { Switch } from '@shared/components/ui/switch'
 import { supabase } from '@shared/lib/supabase'
 import type { Store } from '@shared/types/contracts'
+import { printAcrylicTableSheet, type AcrylicSize, type AcrylicTheme } from './table-acrylic-print'
+
+const APP_NAME = import.meta.env.VITE_APP_NAME || 'Rasco'
+const ACRYLIC_SIZES: { key: AcrylicSize; label: string }[] = [
+  { key: '10x5', label: '10 × 5 cm (6/hal)' },
+  { key: 'a6', label: 'A6 9,1 × 13,2 cm (4/hal)' },
+]
+const ACRYLIC_THEMES: { key: AcrylicTheme; label: string; dot: string }[] = [
+  { key: 'cream', label: 'Krem Rasco', dot: 'bg-[#FDFBF7] border-[#166534]' },
+  { key: 'dark', label: 'Hitam Emas', dot: 'bg-[#181512] border-[#E5C17B]' },
+  { key: 'clean', label: 'Putih Bersih', dot: 'bg-white border-zinc-800' },
+]
 
 const TableRowSchema = z.object({ id: z.uuid(), label: z.string(), sort: z.number(), is_active: z.boolean() })
 type TableRow = z.infer<typeof TableRowSchema>
@@ -24,7 +36,10 @@ export function TablesTab({ store }: { store: Store }) {
   const [error, setError] = useState('')
   const [qr, setQr] = useState<Record<string, string>>({})
   const [copied, setCopied] = useState('')
-  const [sheet, setSheet] = useState<{ label: string; src: string }[] | null>(null)
+  const [theme, setTheme] = useState<AcrylicTheme>('cream')
+  const [size, setSize] = useState<AcrylicSize>('10x5')
+  const [showNfc, setShowNfc] = useState(true)
+  const [printing, setPrinting] = useState(false)
 
   const linkOf = useCallback((l: string) => `${window.location.origin}/s/${store.slug}?meja=${encodeURIComponent(l)}`, [store.slug])
 
@@ -80,12 +95,28 @@ export function TablesTab({ store }: { store: Store }) {
     setTimeout(() => setCopied(''), 1500)
   }
 
-  const print = (list: TableRow[]) => {
-    setSheet(list.filter((t) => qr[t.label]).map((t) => ({ label: t.label, src: qr[t.label] })))
-    setTimeout(() => {
-      window.print()
-      setSheet(null)
-    }, 300)
+  const print = async (list: TableRow[]) => {
+    if (list.length === 0 || printing) return
+    setPrinting(true)
+    setError('')
+    try {
+      await printAcrylicTableSheet(
+        list.map((t) => t.label),
+        linkOf,
+        {
+          storeName: store.name,
+          storeSlug: store.slug,
+          theme,
+          size,
+          showNfc,
+          appName: APP_NAME,
+        },
+      )
+    } catch {
+      setError('Gagal menyiapkan lembar cetak akrilik QR meja.')
+    } finally {
+      setPrinting(false)
+    }
   }
 
   const active = tables.filter((t) => t.is_active)
@@ -96,8 +127,8 @@ export function TablesTab({ store }: { store: Store }) {
         title="Meja & QR"
         description="Tempel QR di meja; pelanggan scan lalu memesan tanpa mengetik nomor meja. Kalau ada meja terdaftar, pesanan hanya diterima dari meja itu."
         actions={
-          <Button variant="outline" className="h-11" disabled={active.length === 0} onClick={() => print(active)}>
-            <Printer /> Cetak semua QR
+          <Button variant="outline" className="h-11" disabled={active.length === 0 || printing} onClick={() => void print(active)}>
+            <Printer /> {printing ? 'Menyiapkan PDF…' : 'Cetak akrilik QR (A4)'}
           </Button>
         }
       />
@@ -116,6 +147,45 @@ export function TablesTab({ store }: { store: Store }) {
         </Button>
         {tables.length > 0 && <span className="ml-auto text-sm text-muted-foreground">{tables.length} meja · {active.length} aktif</span>}
       </form>
+
+      {tables.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-3.5 py-2.5 text-sm">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-medium text-muted-foreground">Desain cetak akrilik:</span>
+            {ACRYLIC_SIZES.map((s) => (
+              <button
+                key={s.key}
+                type="button"
+                onClick={() => setSize(s.key)}
+                className={`inline-flex h-8 items-center rounded-full border px-3 text-xs font-semibold transition-colors ${
+                  size === s.key ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-background text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {s.label}
+              </button>
+            ))}
+            <span className="mx-1 text-border">|</span>
+            {ACRYLIC_THEMES.map((t) => (
+              <button
+                key={t.key}
+                type="button"
+                onClick={() => setTheme(t.key)}
+                className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors ${
+                  theme === t.key ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-background text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                <span className={`size-3 rounded-full border-2 ${t.dot}`} aria-hidden />
+                {t.label}
+              </button>
+            ))}
+          </div>
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium">
+            <Switch checked={showNfc} onCheckedChange={setShowNfc} aria-label="Tampilkan badge Tap NFC di akrilik" />
+            <Wifi className="size-3.5 rotate-90 text-muted-foreground" aria-hidden />
+            <span>Badge Tap NFC</span>
+          </label>
+        </div>
+      )}
 
       {!loaded ? (
         <CardGridSkeleton count={8} tall />
@@ -147,7 +217,7 @@ export function TablesTab({ store }: { store: Store }) {
                 <Button variant="ghost" size="icon" className="size-11" aria-label={`Salin link meja ${t.label}`} title="Salin link" onClick={() => copy(t.label)}>
                   {copied === t.label ? <Check className="text-emerald-600" /> : <Copy />}
                 </Button>
-                <Button variant="ghost" size="icon" className="size-11" aria-label={`Cetak QR meja ${t.label}`} title="Cetak QR" disabled={!qr[t.label]} onClick={() => print([t])}>
+                <Button variant="ghost" size="icon" className="size-11" aria-label={`Cetak akrilik QR meja ${t.label}`} title="Cetak akrilik QR" disabled={printing} onClick={() => void print([t])}>
                   <Printer />
                 </Button>
                 <ConfirmButton
@@ -166,18 +236,6 @@ export function TablesTab({ store }: { store: Store }) {
             </li>
           ))}
         </ul>
-      )}
-
-      {sheet && (
-        <div id="qr-sheet" className="fixed inset-0 z-[100] grid grid-cols-3 content-start gap-6 bg-white p-8 text-black">
-          {sheet.map((q) => (
-            <div key={q.label} className="break-inside-avoid text-center">
-              <img src={q.src} alt={`QR meja ${q.label}`} className="mx-auto size-48" />
-              <p className="mt-1 text-2xl font-bold">Meja {q.label}</p>
-              <p className="text-sm">Scan untuk memesan</p>
-            </div>
-          ))}
-        </div>
       )}
     </div>
   )

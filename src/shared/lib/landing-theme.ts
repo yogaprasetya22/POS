@@ -15,7 +15,7 @@ const cached = () => {
 
 export async function fetchLandingTheme(): Promise<string> {
   const { data } = await supabase.from('platform_settings').select('landing_theme').eq('id', 1).maybeSingle()
-  const t = (data as { landing_theme?: string } | null)?.landing_theme ?? 'biru'
+  const t = (data as { landing_theme?: string } | null)?.landing_theme ?? 'terakota'
   try {
     localStorage.setItem(CACHE, t)
   } catch {
@@ -27,7 +27,7 @@ export async function fetchLandingTheme(): Promise<string> {
 /** Pasang warna landing di halaman publik. Warna toko tersimpan tidak ikut tertimpa. */
 export function useLandingTheme() {
   useEffect(() => {
-    applyTheme(cached() ?? 'biru', { persist: false }) // langsung, tanpa menunggu jaringan
+    applyTheme(cached() ?? 'terakota', { persist: false }) // langsung, tanpa menunggu jaringan
     void fetchLandingTheme().then((t) => applyTheme(t, { persist: false }))
   }, [])
 }

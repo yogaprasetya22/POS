@@ -37,9 +37,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
           toast: "cn-toast !text-base !gap-3 !p-4 !flex-wrap",
           content: "!min-w-[14rem] !flex-1",
           cancelButton: "!h-10 !px-4 !text-base",
-          title: "!text-base !font-bold",
+          title: "!text-base !font-medium",
           description: "!text-base",
-          actionButton: "!h-10 !px-4 !text-base !font-bold",
+          actionButton: "!h-10 !px-4 !text-base !font-medium",
         },
       }}
       {...props}

@@ -261,7 +261,7 @@ export function SuperPage() {
           <button
             type="button"
             onClick={() => setStatusFilter('all')}
-            className={`rounded-lg px-2.5 py-1 transition-all ${
+            className={`rounded-lg px-2.5 py-1 transition ${
               statusFilter === 'all'
                 ? 'bg-primary text-primary-foreground font-semibold shadow-xs'
                 : 'text-muted-foreground hover:text-foreground'
@@ -272,7 +272,7 @@ export function SuperPage() {
           <button
             type="button"
             onClick={() => setStatusFilter('active')}
-            className={`rounded-lg px-2.5 py-1 transition-all ${
+            className={`rounded-lg px-2.5 py-1 transition ${
               statusFilter === 'active'
                 ? 'bg-emerald-600 text-white font-semibold shadow-xs'
                 : 'text-muted-foreground hover:text-foreground'
@@ -283,7 +283,7 @@ export function SuperPage() {
           <button
             type="button"
             onClick={() => setStatusFilter('inactive')}
-            className={`rounded-lg px-2.5 py-1 transition-all ${
+            className={`rounded-lg px-2.5 py-1 transition ${
               statusFilter === 'inactive'
                 ? 'bg-destructive text-white font-semibold shadow-xs'
                 : 'text-muted-foreground hover:text-foreground'
@@ -297,7 +297,7 @@ export function SuperPage() {
       {/* Store Cards Grid */}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {paged.rows.map((s, idx) => (
-          <MCard {...appear(idx)} key={s.id} className="rounded-2xl border transition-all hover:border-primary/40 hover:shadow-md">
+          <MCard {...appear(idx)} key={s.id} className="rounded-2xl border transition hover:border-primary/40 hover:shadow-md">
             <CardHeader className="pb-3 border-b">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
