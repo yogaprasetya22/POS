@@ -150,6 +150,20 @@
     }
   }
 }
+
+/* HP: teks sedang ke atas satu langkah lebih kecil (base 16→15, lg 18→17, xl 20→18, 2xl 24→21, 3xl 30→26),
+   teks kecil (xs, sm) tetap supaya masih terbaca. Dikalikan 90% dari aturan di atas. */
+@media (max-width: 639px) {
+  :root {
+    --text-base: 0.9375rem;
+    --text-lg: 1.0625rem;
+    --text-xl: 1.125rem;
+    --text-2xl: 1.3125rem;
+    --text-3xl: 1.625rem;
+    --text-4xl: 1.875rem;
+    --text-5xl: 2.25rem;
+  }
+}
 @media print {
   @page { size: 58mm auto; margin: 0; }
   body * { visibility: hidden; }
