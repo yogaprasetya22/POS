@@ -15,10 +15,10 @@ import { MediaCarousel } from '@shared/components/media-carousel'
 type Props = { product: Product; onAdd: (item: CartItem) => void; onClose: () => void }
 
 const OptionRow = ({ control, name, price }: { control: React.ReactNode; name: string; price: number }) => (
-  <Label className="cursor-pointer rounded-2xl border-2 px-4 py-3 sm:py-3.5 font-medium transition text-sm sm:text-base has-data-checked:border-primary has-data-checked:bg-primary/5 shadow-2xs">
+  <Label className="min-h-12 cursor-pointer rounded-xl border px-4 py-3 text-sm font-normal transition-colors has-data-checked:border-primary has-data-checked:bg-primary/5 sm:text-base">
     {control}
-    <span className="flex-1 font-semibold text-foreground">{name}</span>
-    <span className="text-muted-foreground font-bold">{price > 0 ? `+${rupiah(price)}` : 'Gratis'}</span>
+    <span className="flex-1 text-foreground">{name}</span>
+    {price > 0 ? <span className="font-mono text-sm tabular-nums text-muted-foreground">+{rupiah(price)}</span> : <span className="text-sm text-muted-foreground">Gratis</span>}
   </Label>
 )
 
@@ -46,7 +46,7 @@ export function ProductPicker({ product, onAdd, onClose }: Props) {
     <Panel
       onClose={onClose}
       title={product.name}
-      description={product.description ? `${rupiah(product.price)} · ${product.description}` : rupiah(product.price)}
+      description={rupiah(product.price)}
       aside={<Stepper value={qty} onChange={setQty} />}
       media={
         <MediaCarousel
@@ -58,16 +58,20 @@ export function ProductPicker({ product, onAdd, onClose }: Props) {
         />
       }
       footer={
-        <Button size="lg" disabled={missing} onClick={add} className="w-full h-13 sm:h-14 rounded-2xl text-base sm:text-lg font-semibold shadow-sm">
+        <Button size="lg" disabled={missing} onClick={add} className="h-12 w-full text-base font-medium">
           {missing ? 'Pilih opsi wajib dulu' : `Tambah ke keranjang · ${rupiah(unit * qty)}`}
         </Button>
       }
     >
+      {/* Deskripsi menu: paragraf sendiri, utuh, ukuran nyaman dibaca. Baris baru dari pemilik tetap dipertahankan. */}
+      {product.description && (
+        <p className="whitespace-pre-line border-b pb-4 text-[0.9375rem] leading-relaxed text-foreground/80 sm:text-base">{product.description}</p>
+      )}
       {product.modifiers.map((g) => (
         <fieldset key={g.name} className="space-y-2.5">
-          <legend className="mb-2.5 flex w-full items-center justify-between font-semibold text-sm sm:text-base text-foreground">
+          <legend className="mb-2 flex w-full items-center justify-between text-sm font-medium text-foreground sm:text-base">
             {g.name}
-            <span className="text-xs sm:text-sm font-semibold text-muted-foreground">{g.required ? 'Wajib' : 'Opsional'}{g.multiple && ' · boleh lebih dari satu'}</span>
+            <span className="text-xs font-normal text-muted-foreground sm:text-sm">{g.required ? 'Wajib' : 'Opsional'}{g.multiple && ' · boleh lebih dari satu'}</span>
           </legend>
           {g.multiple ? (
             g.options.map((o) => (
@@ -83,7 +87,7 @@ export function ProductPicker({ product, onAdd, onClose }: Props) {
         </fieldset>
       ))}
 
-      <Label className="flex-col items-start gap-2.5 font-semibold text-sm sm:text-base text-foreground">
+      <Label className="flex-col items-start gap-2 text-sm font-medium text-foreground sm:text-base">
         Catatan <span className="font-normal text-muted-foreground">(opsional)</span>
         <Textarea
           value={note}
@@ -91,7 +95,7 @@ export function ProductPicker({ product, onAdd, onClose }: Props) {
           maxLength={200}
           rows={3}
           placeholder="Contoh: jangan terlalu pedas"
-          className="font-normal text-sm sm:text-base rounded-2xl p-3"
+          className="rounded-xl p-3 text-base font-normal"
         />
       </Label>
     </Panel>

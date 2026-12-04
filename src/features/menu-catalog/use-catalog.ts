@@ -50,6 +50,26 @@ function setCatalogCache(catalog: Catalog) {
   }
 }
 
+/** Muat katalog langsung dari database (tanpa cache API). Data ini publik menurut RLS, jadi pembeli tanpa login juga bisa. */
+async function loadCatalogById(id: string): Promise<Catalog> {
+  const [st, c, p, pr] = await Promise.all([
+    supabase.from('stores').select('id, slug, name, wa_number, is_active, theme, buyer_template, logo_url, tagline').eq('id', id).maybeSingle(),
+    supabase.from('categories').select('*').eq('store_id', id).order('sort'),
+    fetchAll((a, b) => supabase.from('products').select('*').eq('store_id', id).order('sort').order('id').range(a, b)),
+    supabase.from('promotions').select('*').eq('store_id', id).eq('is_active', true),
+  ])
+  if (st.error) throw new Error(st.error.message)
+  if (!st.data) throw new Error('Toko tidak ditemukan')
+  const err = c.error ?? p.error ?? pr.error
+  if (err) throw new Error(err.message)
+  return {
+    store: StoreSchema.parse(st.data),
+    categories: z.array(CategorySchema).parse(c.data ?? []),
+    products: z.array(ProductSchema).parse(p.data ?? []),
+    promotions: z.array(PromotionSchema).parse(pr.data ?? []),
+  }
+}
+
 /** 
  * Katalog satu toko, dicari lewat slug (halaman publik) atau id (halaman staf). value null = belum siap.
  * // ponytail: parallel fetching + SWR + IndexedDB offline cache + single-flight deduplication.
@@ -87,40 +107,15 @@ export function useCatalog(by: 'slug' | 'id', value: string | null) {
       let pending = inflightCatalog.get(reqKey)
       if (!pending) {
         pending = (async () => {
-          let store: Store
-          let catData: unknown[]
-          let prodData: unknown[]
-          let promoData: unknown[]
-
           if (by === 'id') {
-            const [s, c, p, pr] = await Promise.all([
-              supabase.from('stores').select('id, slug, name, wa_number, is_active, theme, buyer_template, logo_url, tagline').eq('id', value).maybeSingle(),
-              supabase.from('categories').select('*').eq('store_id', value).order('sort'),
-              fetchAll((a, b) => supabase.from('products').select('*').eq('store_id', value).order('sort').order('id').range(a, b)),
-              supabase.from('promotions').select('*').eq('store_id', value).eq('is_active', true),
-            ])
-            if (s.error) throw new Error(s.error.message)
-            if (!s.data) throw new Error('Toko tidak ditemukan')
-            const err = c.error ?? p.error ?? pr.error
-            if (err) throw new Error(err.message)
-
-            store = StoreSchema.parse(s.data)
-            catData = c.data ?? []
-            prodData = p.data ?? []
-            promoData = pr.data ?? []
-          } else {
-            const viaApi = await fetchCatalogBySlug(value)
-            store = StoreSchema.parse(viaApi.store)
-            catData = viaApi.categories
-            prodData = viaApi.products
-            promoData = viaApi.promotions
+            return await loadCatalogById(value)
           }
-
+          const viaApi = await fetchCatalogBySlug(value)
           return {
-            store,
-            categories: z.array(CategorySchema).parse(catData),
-            products: z.array(ProductSchema).parse(prodData),
-            promotions: z.array(PromotionSchema).parse(promoData),
+            store: StoreSchema.parse(viaApi.store),
+            categories: z.array(CategorySchema).parse(viaApi.categories),
+            products: z.array(ProductSchema).parse(viaApi.products),
+            promotions: z.array(PromotionSchema).parse(viaApi.promotions),
           } satisfies Catalog
         })().finally(() => {
           inflightCatalog.delete(reqKey)
@@ -173,6 +168,25 @@ export function useCatalog(by: 'slug' | 'id', value: string | null) {
       setCatalogCache(next)
       return next
     })
+  })
+
+  // Menu, harga, foto, deskripsi, kategori, promo, atau info toko diubah pemilik: muat ulang tanpa refresh
+  const storeId = data?.store.id ?? null
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
+  useBroadcast(storeId ? `store:${storeId}` : null, 'catalog', () => {
+    if (!storeId) return
+    if (timer.current) clearTimeout(timer.current)
+    timer.current = setTimeout(() => {
+      void loadCatalogById(storeId)
+        .then((next) => {
+          setCatalogCache(next)
+          setData(next)
+        })
+        .catch(() => {
+          /* jaringan putus: tetap tampilkan data terakhir */
+        })
+    }, 600)
   })
 
   return { data, error, reload }
