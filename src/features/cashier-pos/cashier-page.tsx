@@ -7,7 +7,7 @@ import { AnimatedRupiah } from '@shared/components/animated-rupiah'
 import { Bookmark, ChevronDown, History, ListOrdered, Merge, PackageX, QrCode, Search, Split, Trash2 } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { Collapse, SwapText, pop } from '@shared/components/motion'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { addItem, cartTotal, itemKey, setItemQty, toLines, type CartItem } from '@features/cart-checkout'
 import { ProductPicker, categoryIcon, useCatalog } from '@features/menu-catalog'
@@ -30,7 +30,17 @@ import { useStoreConfig } from '@shared/lib/store-config'
 import { useLiveOrders } from '@shared/lib/orders'
 import { toast } from 'sonner'
 import { supabase } from '@shared/lib/supabase'
+import { appFetch } from '@shared/lib/api-url'
 import { rpc } from '@shared/lib/api'
+import {
+  buildOfflineOrderEntry,
+  discardOfflineOrder,
+  enqueueOfflineOrder,
+  isDeviceOffline,
+  isNetworkError,
+  useOfflineQueue,
+  type OfflinePayMethod,
+} from '@shared/lib/offline-queue'
 import { rupiah } from '@shared/lib/utils'
 import { calculatePromo } from '@shared/lib/promo'
 import { createMidtransQris } from '@shared/lib/midtrans'
@@ -71,7 +81,7 @@ const toCartItem = (i: Order['items'][number]): CartItem => {
 
 export function CashierPage() {
   const { orders, loading: ordersLoading } = useLiveOrders(ACTIVE)
-  const { storeId, role } = useStaff()
+  const { userId, storeId, role } = useStaff()
   const { t } = useI18n()
   const { data: catalog, error: catalogError, reload } = useCatalog('id', storeId)
 
@@ -91,6 +101,7 @@ export function CashierPage() {
   const [cash, setCash] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const submittingRef = useRef(false)
   const [picking, setPicking] = useState<Product | null>(null)
   const [receipt, setReceipt] = useState<Order | null>(null)
   const [orderQuery, setOrderQuery] = useState('')
@@ -111,10 +122,11 @@ export function CashierPage() {
   const { config } = useStoreConfig(storeId)
   const payer = can.pay(role)
   const { shift, status: shiftStatus, loading: shiftLoading, reload: reloadShift } = useShift(payer)
+  const { entries: offlineEntries } = useOfflineQueue(storeId, reloadShift)
 
   useEffect(() => {
     if (!storeId) return
-    fetch(`/api/midtrans?action=config&storeId=${storeId}`)
+    appFetch(`/api/midtrans?action=config&storeId=${storeId}`)
       .then((r) => r.json())
       .then((d) => {
         if (d?.success && d?.enabled) setMidtransConfig(d)
@@ -134,13 +146,19 @@ export function CashierPage() {
   }
 
   useEffect(() => {
-    const run = () => rpc('expire_stale_orders').then(({ error }) => error && console.error(error))
+    const run = () => {
+      if (isDeviceOffline()) return
+      void rpc('expire_stale_orders').then(({ error }) => error && !isNetworkError(error) && console.error(error))
+    }
     run()
     const t = setInterval(run, 60_000)
     return () => clearInterval(t)
   }, [])
 
-  const selected = orders.find((o) => o.id === selectedId && o.status === 'UNPAID')
+  const offlineOrders = offlineEntries.map((e) => e.localOrder).filter((o) => ACTIVE.includes(o.status))
+  const allOrders = [...orders, ...offlineOrders.filter((o) => !orders.some((s) => s.id === o.id))]
+  const selectedOffline = offlineEntries.find((e) => e.id === selectedId && e.localOrder.status === 'UNPAID') ?? null
+  const selected = allOrders.find((o) => o.id === selectedId && o.status === 'UNPAID')
   const reset = () => {
     setSelectedId(null)
     setItems([])
@@ -176,6 +194,29 @@ export function CashierPage() {
   const savedView = !!selected && !dirty
   const { quote, loading: quoteLoading } = useQuote({ storeId, lines, code, memberId: member?.id ?? null, redeem, enabled: !savedView })
 
+  const qtyByProduct = useMemo(() => {
+    const m = new Map<string, number>()
+    for (const i of items) m.set(i.product_id, (m.get(i.product_id) ?? 0) + i.qty)
+    return m
+  }, [items])
+
+  const productById = useMemo(() => {
+    const m = new Map<string, Product>()
+    for (const p of catalog?.products ?? []) m.set(p.id, p)
+    return m
+  }, [catalog])
+
+  const mq = menuQuery.trim().toLowerCase()
+  const products = useMemo(
+    () => (catalog?.products ?? []).filter((p) => (!category || p.category_id === category) && p.name.toLowerCase().includes(mq)),
+    [catalog, category, mq],
+  )
+
+  const promoCalc = useMemo(
+    () => calculatePromo(items, catalog?.promotions ?? [], catalog?.products ?? []),
+    [items, catalog],
+  )
+
   if (catalogError) return <div className="p-6 text-destructive font-semibold">{catalogError}</div>
   if (!catalog) return <CashierSkeleton />
 
@@ -187,11 +228,10 @@ export function CashierPage() {
     p.modifiers.length
       ? setPicking(p)
       : edit(addItem(items, { key: itemKey(p.id, [], ''), product_id: p.id, qty: 1, choices: [], note: '', name: p.name, unit_price: p.price, image: p.image_url }))
-  const qtyOf = (productId: string) => items.filter((i) => i.product_id === productId).reduce((n, i) => n + i.qty, 0)
+  const qtyOf = (productId: string) => qtyByProduct.get(productId) ?? 0
 
   // Total selalu dari database: pesanan tersimpan memakai angka tersimpan, draft memakai quote_order.
   const subtotalLocal = cartTotal(items)
-  const promoCalc = calculatePromo(items, catalog?.promotions ?? [], catalog?.products ?? [])
   const view = savedView
     ? {
         subtotal: selected.subtotal || selected.total + selected.discount_amount,
@@ -213,6 +253,33 @@ export function CashierPage() {
   const hasShift = !payer || !!shift
   const canSubmit = items.length > 0 && hasShift && (needsSave || method !== 'CASH' || cashN >= total)
 
+  const saveOfflineOrder = async (payMethod: OfflinePayMethod | null, cashReceived: number | null) => {
+    if (!storeId) throw new Error('Toko belum dimuat')
+    if (!selectedOffline && orderType === 'DINE_IN' && !table.trim()) throw new Error('Nomor meja wajib untuk makan di tempat')
+    const entry = buildOfflineOrderEntry({
+      id: selectedOffline?.id,
+      queueCode: selectedOffline?.localOrder.queue_code,
+      storeId,
+      userId,
+      customerName: selectedOffline ? selectedOffline.localOrder.customer_name : customer.trim() || 'Pelanggan',
+      orderType: selectedOffline ? selectedOffline.localOrder.order_type : orderType,
+      tableNo: selectedOffline ? selectedOffline.localOrder.table_no : orderType === 'DINE_IN' ? table.trim() : null,
+      lines: toLines(items),
+      products: catalog?.products ?? [],
+      promotions: catalog?.promotions ?? [],
+      config,
+      promoCode: code || null,
+      memberId: member?.id ?? null,
+      memberPoints: member?.points ?? 0,
+      redeemPoints: redeem,
+      payMethod,
+      cashReceived,
+      now: selectedOffline ? new Date(selectedOffline.createdAt) : undefined,
+    })
+    await enqueueOfflineOrder(entry)
+    return entry
+  }
+
   // Kode/member/poin pada pesanan tersimpan langsung diterapkan di server; pada draft cukup disimpan di state.
   const applyExtras = async (next: { code?: string; member?: Member | null; redeem?: number }) => {
     const c = next.code ?? code
@@ -221,6 +288,30 @@ export function CashierPage() {
     setCode(c)
     setMember(m)
     setRedeem(r)
+    if (selectedOffline && !dirty && storeId) {
+      const updated = buildOfflineOrderEntry({
+        id: selectedOffline.id,
+        queueCode: selectedOffline.localOrder.queue_code,
+        storeId,
+        userId,
+        customerName: selectedOffline.localOrder.customer_name,
+        orderType: selectedOffline.localOrder.order_type,
+        tableNo: selectedOffline.localOrder.table_no,
+        lines: toLines(items),
+        products: catalog?.products ?? [],
+        promotions: catalog?.promotions ?? [],
+        config,
+        promoCode: c || null,
+        memberId: m?.id ?? null,
+        memberPoints: m?.points ?? 0,
+        redeemPoints: r,
+        payMethod: null,
+        cashReceived: null,
+        now: new Date(selectedOffline.createdAt),
+      })
+      await enqueueOfflineOrder(updated)
+      return
+    }
     if (selected && !dirty) {
       const { error: err } = await rpc('apply_order_extras', { p_order_id: selected.id, p_promo_code: c || null, p_member_id: m?.id ?? null, p_redeem_points: r })
       if (err) setError(err.message)
@@ -245,17 +336,39 @@ export function CashierPage() {
 
   // Open bill: simpan pesanan tanpa membayar (dine-in makan dulu bayar belakangan, atau dibuat pelayan).
   const saveOpenBill = async () => {
+    if (submittingRef.current) return
+    submittingRef.current = true
     setBusy(true)
     setError('')
     try {
+      if (isDeviceOffline()) {
+        const entry = await saveOfflineOrder(null, null)
+        reset()
+        setNotice(`Pesanan ${entry.localOrder.queue_code} disimpan offline di perangkat. Akan otomatis disinkronkan saat internet kembali.`)
+        setTimeout(() => setNotice(''), 5000)
+        return
+      }
       const id = await createDraft()
       const row = (await supabase.from('orders').select('queue_code').eq('id', id).maybeSingle()).data
       reset()
       setNotice(`Pesanan ${row?.queue_code ?? ''} disimpan, menunggu pembayaran.`)
       setTimeout(() => setNotice(''), 4000)
     } catch (err) {
+      if (isNetworkError(err)) {
+        try {
+          const entry = await saveOfflineOrder(null, null)
+          reset()
+          setNotice(`Koneksi terputus — pesanan ${entry.localOrder.queue_code} disimpan offline di perangkat.`)
+          setTimeout(() => setNotice(''), 5000)
+          return
+        } catch (offErr) {
+          setError(offErr instanceof Error ? offErr.message : String(offErr))
+          return
+        }
+      }
       setError(err instanceof Error ? err.message : String(err))
     } finally {
+      submittingRef.current = false
       setBusy(false)
     }
   }
@@ -282,25 +395,59 @@ export function CashierPage() {
   }
 
   const submit = async () => {
+    if (submittingRef.current) return
+    submittingRef.current = true
     setBusy(true)
     setError('')
     try {
+      const online = !isDeviceOffline()
       if (needsSave && selected) {
+        if (selectedOffline) {
+          await saveOfflineOrder(null, null)
+          return setDirty(false)
+        }
+        if (!online) throw new Error('Pesanan dari server butuh internet untuk diubah. Buat pesanan baru jika sedang offline.')
         const { error } = await rpc('update_order_lines', { p_order_id: selected.id, p_lines: toLines(items) })
         if (error) throw error
         return setDirty(false)
       }
+
+      if (!shift) throw new Error(t('shift.required'))
+
+      // Jalur offline: jika sedang tidak ada internet atau membayar open bill offline
+      if (!online || selectedOffline) {
+        if (selected && !selectedOffline) {
+          throw new Error('Pesanan ini berasal dari server dan butuh internet untuk dibayar.')
+        }
+        if (method === 'QRIS_STATIC' && midtransConfig?.enabled) {
+          throw new Error('QRIS Dinamis Midtrans membutuhkan internet. Pilih Tunai atau EDC saat offline.')
+        }
+        const entry = await saveOfflineOrder(method as OfflinePayMethod, method === 'CASH' ? cashN : null)
+        setReceipt(entry.localOrder)
+        reset()
+        return
+      }
+
       let orderId = selected?.id
       if (!orderId) {
         if (orderType === 'DINE_IN' && !table.trim()) throw new Error('Nomor meja wajib untuk makan di tempat')
-        orderId = await createDraft()
-        setSelectedId(orderId) // jika bayar gagal, pesanan tetap terbuka sebagai UNPAID
+        try {
+          orderId = await createDraft()
+          setSelectedId(orderId) // jika bayar gagal, pesanan tetap terbuka sebagai UNPAID
+        } catch (draftErr) {
+          if (isNetworkError(draftErr) && !(method === 'QRIS_STATIC' && midtransConfig?.enabled)) {
+            const entry = await saveOfflineOrder(method as OfflinePayMethod, method === 'CASH' ? cashN : null)
+            setReceipt(entry.localOrder)
+            reset()
+            return
+          }
+          throw draftErr
+        }
       }
-      if (!shift) throw new Error(t('shift.required'))
 
       // Jika kasir memilih QRIS dan Midtrans aktif: buka modal QRIS dinamis (nominal otomatis)
       if (method === 'QRIS_STATIC' && midtransConfig?.enabled) {
-        const targetOrder = orders.find((o) => o.id === orderId) || selected
+        const targetOrder = allOrders.find((o) => o.id === orderId) || selected
         const queueCode = targetOrder?.queue_code || 'QRIS'
         const qrisRes = await createMidtransQris(orderId, storeId || undefined)
         if (qrisRes.success && (qrisRes.qr_string || qrisRes.qr_url || qrisRes.snap_token)) {
@@ -325,26 +472,30 @@ export function CashierPage() {
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
     } finally {
+      submittingRef.current = false
       setBusy(false)
     }
   }
 
   const cancel = async () => {
     if (!selected) return
+    if (selectedOffline) {
+      await discardOfflineOrder(selectedOffline.id)
+      reset()
+      return
+    }
     const { error } = await rpc('advance_order', { p_order_id: selected.id, p_to: 'CANCELLED' })
     if (error) return setError(error.message)
     reset()
   }
 
   const oq = orderQuery.trim().toLowerCase()
-  const queue = sortQueue(orders).filter((o) => matches(o, oq))
-  const unpaidCount = orders.filter((o) => o.status === 'UNPAID').length
-  const mq = menuQuery.trim().toLowerCase()
-  const products = (catalog?.products ?? []).filter((p) => (!category || p.category_id === category) && p.name.toLowerCase().includes(mq))
-  const imageOf = (productId: string) => catalog?.products.find((p) => p.id === productId)?.image_url
+  const queue = sortQueue(allOrders).filter((o) => matches(o, oq))
+  const unpaidCount = allOrders.filter((o) => o.status === 'UNPAID').length
+  const imageOf = (productId: string) => productById.get(productId)?.image_url
 
   return (
-    <div className="grid gap-4 p-3 pb-24 md:grid-cols-[1fr_20rem] md:pb-3 lg:grid-cols-[1fr_24rem] lg:gap-5 lg:p-5">
+    <div className="grid gap-4 p-3 pb-[calc(var(--bottom-nav,4.75rem)+5.5rem)] md:grid-cols-[1fr_20rem] md:pb-3 lg:grid-cols-[1fr_24rem] lg:gap-5 lg:p-5">
       <div className="min-w-0 space-y-5">
         {payer && shiftLoading && <BarSkeleton />}
         <AnimatePresence mode="wait" initial={false}>

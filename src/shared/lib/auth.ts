@@ -74,7 +74,13 @@ export function useStaffRole(): StaffState {
         clearPosSessionCaches()
         return setState({ loading: false, userId: null })
       }
-      const { data } = await supabase.from('profiles').select('role, store_id, is_super_admin, display_name, stores(name)').eq('user_id', session.user.id).maybeSingle()
+      const { data, error } = await supabase.from('profiles').select('role, store_id, is_super_admin, display_name, stores(name)').eq('user_id', session.user.id).maybeSingle()
+      if (error) {
+        const cached = getCachedStaff()
+        if (cached && cached.userId === session.user.id) {
+          return setState({ loading: false, ...cached })
+        }
+      }
       const staff: Staff = {
         userId: session.user.id,
         email: session.user.email ?? '',

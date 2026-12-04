@@ -47,11 +47,11 @@ export function AppLayout({ children }: { children: ReactNode }) {
   const inMore = !!here?.inMore || (pathname.startsWith('/kitchen') && !items.some((i) => i.to === '/kitchen') && items.some((i) => i.to === '/admin/lainnya'))
 
   return (
-    <div className={`min-h-dvh bg-background md:flex ${hasNav ? '[--bottom-nav:4.75rem] md:[--bottom-nav:0px]' : '[--bottom-nav:0px]'}`}>
+    <div className={`min-h-dvh bg-background md:flex ${hasNav ? '[--bottom-nav:calc(4.75rem+env(safe-area-inset-bottom,0px))] md:[--bottom-nav:0px]' : '[--bottom-nav:0px]'}`}>
       {hasNav && (
         <nav
           aria-label="Menu utama"
-          className="fixed inset-x-0 bottom-0 z-40 flex h-(--bottom-nav) border-t bg-background print:hidden md:sticky md:top-0 md:h-dvh md:w-28 md:shrink-0 md:flex-col md:gap-2 md:border-t-0 md:border-r md:p-2"
+          className="fixed inset-x-0 bottom-0 z-40 flex h-(--bottom-nav) border-t bg-background pb-[env(safe-area-inset-bottom,0px)] print:hidden md:sticky md:top-0 md:h-dvh md:w-28 md:shrink-0 md:flex-col md:gap-2 md:border-t-0 md:border-r md:p-2"
         >
           {items.map((item) => {
             const active = isActive(item, pathname, inMore)
@@ -92,7 +92,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
       )}
 
       <div className="min-w-0 flex-1 pb-(--bottom-nav)">
-        <header className={`sticky top-0 z-30 flex h-16 items-center gap-3 border-b bg-background px-3 transition-transform duration-200 print:hidden md:px-5 ${headerHidden ? '-translate-y-full' : ''}`}>
+        <header className={`sticky top-0 z-30 flex min-h-16 items-center gap-3 border-b bg-background px-3 pt-[env(safe-area-inset-top,0px)] transition-transform duration-200 print:hidden md:px-5 ${headerHidden ? '-translate-y-full' : ''}`}>
           {inMore ? (
             <Link to="/admin/lainnya" className="-ml-1 inline-flex min-h-12 items-center gap-1 rounded-lg px-2 text-base font-medium hover:bg-muted">
               <ChevronLeft className="size-6" aria-hidden /> Kembali ke Lainnya

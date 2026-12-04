@@ -9,12 +9,17 @@
     "test": "vitest run",
     "lint": "oxlint src",
     "test:e2e": "playwright test",
+    "cap:sync": "bun run build && bunx cap sync android",
+    "cap:open": "bunx cap open android",
     "mcp": "bun run scripts/mcp-server.mjs",
     "mcp:test": "bun run scripts/test-mcp.mjs",
     "mcp:eval": "bun run scripts/eval-pos-mcp.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
+    "@capacitor/core": "^6",
+    "@capacitor/network": "^6",
+    "@capacitor/status-bar": "^6",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@point-of-sale/receipt-printer-encoder": "^4.0.1",
     "@supabase/supabase-js": "^2.118.0",
@@ -36,6 +41,8 @@
     "zustand": "^5.0.15"
   },
   "devDependencies": {
+    "@capacitor/android": "^6",
+    "@capacitor/cli": "^6",
     "@playwright/test": "^1.64.1",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^26.6.5",

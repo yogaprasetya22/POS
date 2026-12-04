@@ -6,7 +6,7 @@ import { LiquidPill } from '@shared/components/liquid-pill'
 import { AnimatedRupiah } from '@shared/components/animated-rupiah'
 import { ArrowRight, Search, X } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router'
 import { CheckoutPanel, MyOrders, cartTotal, itemKey, unitPrice, useCartStore } from '@features/cart-checkout'
 import { Button } from '@shared/components/ui/button'
@@ -15,6 +15,7 @@ import { ToggleGroup, ToggleGroupItem } from '@shared/components/ui/toggle-group
 import { MenuSkeleton } from '@shared/components/page-skeleton'
 import { rupiah } from '@shared/lib/utils'
 import { calculatePromo } from '@shared/lib/promo'
+import { useOfflineAssetSrc } from '@shared/lib/asset-cache'
 import type { Product } from '@shared/types/contracts'
 import { MenuCard } from './components/menu-card'
 import { ProductPicker } from './components/product-picker'
@@ -54,6 +55,27 @@ export function MenuPage() {
     if (storeTheme) return applyBuyerLook(storeTheme, template)
   }, [storeTheme, template])
   const glowBg = template === 'kaca' || template === 'aurora'
+  const storeLogoSrc = useOfflineAssetSrc(data?.store.logo_url)
+  const q = search?.trim().toLowerCase() ?? ''
+
+  const shown = useMemo(() => {
+    if (!data) return []
+    return data.products
+      .filter((p) => (!category || p.category_id === category) && (p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q)))
+      // menu andalan di atas; urutan lain tetap seperti yang diatur pemilik
+      .sort((a, b) => Number(b.is_featured) - Number(a.is_featured))
+  }, [data, category, q])
+
+  const qtyByProduct = useMemo(() => {
+    const m = new Map<string, number>()
+    for (const i of items) m.set(i.product_id, (m.get(i.product_id) ?? 0) + i.qty)
+    return m
+  }, [items])
+
+  const promo = useMemo(
+    () => calculatePromo(items, data?.promotions ?? [], data?.products ?? []),
+    [items, data],
+  )
 
   if (error)
     return (
@@ -85,17 +107,10 @@ export function MenuPage() {
       </div>
     )
 
-  const q = search?.trim().toLowerCase() ?? ''
-  const shown = data.products
-    .filter((p) => (!category || p.category_id === category) && (p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q)))
-    // menu andalan di atas; urutan lain tetap seperti yang diatur pemilik
-    .sort((a, b) => Number(b.is_featured) - Number(a.is_featured))
   const count = items.reduce((n, i) => n + i.qty, 0)
   const totalPrice = cartTotal(items)
-  const promo = calculatePromo(items, data.promotions, data.products)
   const discountedTotal = Math.max(0, totalPrice - promo.discount)
-  const qtyOf = (productId: string) =>
-    items.filter((i) => i.product_id === productId).reduce((n, i) => n + i.qty, 0)
+  const qtyOf = (productId: string) => qtyByProduct.get(productId) ?? 0
   const table = params.get('tipe') === 'bungkus' ? null : (params.get('meja') || params.get('t'))
   // tombol +: menu tanpa varian langsung masuk pesanan; menu dengan varian membuka pilihan dulu
   const quickAdd = (p: Product) => {
@@ -109,7 +124,7 @@ export function MenuPage() {
       <header className={`sticky top-0 z-20 border-b ${glowBg ? 'bg-background/60 backdrop-blur-xl' : 'bg-background'}`}>
         <div className="mx-auto max-w-6xl px-4 pt-2.5">
           <div className="flex items-center gap-2.5">
-            {data.store.logo_url && <img src={data.store.logo_url} alt="" className="size-9 shrink-0 rounded-lg border bg-white object-cover" />}
+            {storeLogoSrc && <img src={storeLogoSrc} alt="" className="size-9 shrink-0 rounded-lg border bg-white object-cover" />}
             <div className="min-w-0 flex-1">
               <h1 className="truncate text-base font-semibold leading-tight">{data.store.name}</h1>
               {data.store.tagline && <p className="truncate text-xs text-muted-foreground">{data.store.tagline}</p>}

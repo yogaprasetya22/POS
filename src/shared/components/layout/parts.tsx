@@ -1,8 +1,11 @@
-import { KeyRound, Lock, LogOut, MonitorSmartphone } from 'lucide-react'
+import { KeyRound, Lock, LogOut, MonitorSmartphone, RefreshCw, WifiOff } from 'lucide-react'
 import { BindDeviceDialog } from '@shared/components/bind-device-dialog'
 import { getDevice, lockDevice } from '@shared/lib/device-binding'
 import { MyProfileDialog } from '@shared/components/switch-user'
 import { forgetAccount } from '@shared/lib/device-accounts'
+import { discardOfflineOrder, retryOfflineOrder, useOfflineQueue } from '@shared/lib/offline-queue'
+import { useAssetSyncStatus } from '@shared/lib/asset-cache'
+import { subscribeNetworkChange } from '@shared/lib/native'
 import { LanguageMenu } from './language-menu'
 import { useEffect, useState } from 'react'
 import { Avatar, AvatarFallback } from '@shared/components/ui/avatar'
@@ -24,17 +27,8 @@ import { ROLE_LABEL, type StoreConfig } from '@shared/types/contracts'
 export const roleLabel = (s: Staff) => (s.role ? ROLE_LABEL[s.role] : 'Super Admin')
 
 export function useOnline() {
-  const [online, setOnline] = useState(() => navigator.onLine)
-  useEffect(() => {
-    const on = () => setOnline(true)
-    const off = () => setOnline(false)
-    window.addEventListener('online', on)
-    window.addEventListener('offline', off)
-    return () => {
-      window.removeEventListener('online', on)
-      window.removeEventListener('offline', off)
-    }
-  }, [])
+  const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine !== false))
+  useEffect(() => subscribeNetworkChange(setOnline), [])
   return online
 }
 
@@ -51,16 +45,78 @@ export function Clock() {
   )
 }
 
-/** Banner offline dan masa langganan; dipasang di bawah header kedua layout. */
+/** Banner offline, antrean sync perangkat, dan masa langganan; dipasang di bawah header kedua layout. */
 export function StatusBanners({ staff, config }: { staff: Staff; config: StoreConfig | null }) {
   const online = useOnline()
   const daysLeft = planDaysLeft(config)
+  const { entries, syncing, pendingCount, failedCount, syncNow } = useOfflineQueue(staff.role ? staff.storeId : null)
+  const assetSync = useAssetSyncStatus()
+  const firstFailed = entries.find((e) => e.status === 'failed')
+
   return (
     <>
-      {!online && (
-        <p role="status" className="bg-amber-100 px-4 py-2 text-center text-sm text-amber-950 print:hidden dark:bg-amber-500/20 dark:text-amber-100">
-          Tidak ada internet. Aplikasi tetap terbuka, tapi pesanan dan pembayaran baru bisa diproses setelah tersambung lagi.
+      {online && assetSync.downloading && assetSync.total > 0 && (
+        <p role="status" className="bg-muted px-4 py-1.5 text-center text-xs text-muted-foreground print:hidden">
+          Mengunduh aset offline di latar belakang ({assetSync.cached}/{assetSync.total} gambar)...
         </p>
+      )}
+      {!online && (
+        <p role="status" className="flex flex-wrap items-center justify-center gap-2 bg-amber-100 px-4 py-2 text-center text-sm text-amber-950 print:hidden dark:bg-amber-500/20 dark:text-amber-100">
+          <WifiOff className="size-4 shrink-0" aria-hidden />
+          <span>
+            Tidak ada internet. Kasir tetap bisa mencatat pesanan &amp; bayar (Tunai / EDC / QRIS statis); data akan otomatis tersinkronkan saat online.
+          </span>
+        </p>
+      )}
+      {(pendingCount > 0 || failedCount > 0) && (
+        <div
+          role="status"
+          className={`flex flex-wrap items-center justify-center gap-2 px-4 py-2 text-center text-sm print:hidden ${
+            failedCount > 0
+              ? 'bg-destructive/15 text-destructive'
+              : 'bg-sky-100 text-sky-950 dark:bg-sky-500/20 dark:text-sky-100'
+          }`}
+        >
+          <span>
+            {syncing
+              ? `Menyinkronkan ${pendingCount} transaksi offline ke server...`
+              : failedCount > 0
+                ? `${failedCount} transaksi offline gagal sync${firstFailed?.lastError ? `: ${firstFailed.lastError}` : ''}${pendingCount > 0 ? ` (${pendingCount} menunggu)` : ''}`
+                : `${pendingCount} transaksi tersimpan offline di perangkat, menunggu internet untuk sync.`}
+          </span>
+          {online && !syncing && (
+            <>
+              {pendingCount > 0 && (
+                <Button size="sm" variant="outline" className="h-7 gap-1 px-2.5 text-xs" onClick={() => void syncNow()}>
+                  <RefreshCw className="size-3.5" aria-hidden /> Sync sekarang
+                </Button>
+              )}
+              {firstFailed && (
+                <>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-7 px-2.5 text-xs"
+                    onClick={async () => {
+                      await retryOfflineOrder(firstFailed.id)
+                      void syncNow()
+                    }}
+                  >
+                    Coba lagi
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-7 px-2 text-xs text-destructive hover:text-destructive"
+                    onClick={() => void discardOfflineOrder(firstFailed.id)}
+                  >
+                    Hapus
+                  </Button>
+                </>
+              )}
+            </>
+          )}
+        </div>
       )}
       {daysLeft !== null && daysLeft <= 7 && staff.role && (
         <p role="status" className={`px-4 py-2 text-center text-sm print:hidden ${daysLeft < 0 ? 'bg-destructive text-white' : 'bg-primary/10'}`}>

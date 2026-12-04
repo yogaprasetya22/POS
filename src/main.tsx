@@ -4,9 +4,13 @@ import { LazyMotion, MotionConfig } from 'motion/react'
 import { createBrowserRouter, Navigate, RouterProvider, useLocation } from 'react-router'
 import { MenuSkeleton } from '@shared/components/page-skeleton'
 import { getMotionPref } from '@shared/lib/motion-pref'
-import { LandingPage } from '@features/landing'
+const LandingPage = lazy(() => import('@features/landing').then((m) => ({ default: m.LandingPage })))
+import { getDevice } from '@shared/lib/device-binding'
+import { readLocalJson } from '@shared/lib/offline-db'
 import { NotFoundPage, RouteErrorPage } from './app/error-pages'
+import { Capacitor } from '@capacitor/core'
 import { applySavedTheme } from '@shared/lib/theme'
+import { initNativeApp } from '@shared/lib/native'
 import { startDeviceAccountSync } from '@shared/lib/device-accounts'
 import './index.css'
 
@@ -52,7 +56,13 @@ function RootRoute() {
   if (DEFAULT_SLUG && (params.has('meja') || params.has('tipe'))) {
     return <Navigate to={`/s/${DEFAULT_SLUG}${search}`} replace />
   }
-  return <LandingPage />
+  // Aplikasi Android: langsung masuk ke kasir/PIN/login tanpa landing page promosi
+  if (Capacitor.isNativePlatform()) {
+    if (getDevice()) return <Navigate to="/kunci" replace />
+    if (readLocalJson<{ userId?: string }>('pos_staff_session')?.userId) return <Navigate to="/cashier" replace />
+    return <Navigate to="/login" replace />
+  }
+  return page(<LandingPage />)
 }
 
 const page = (el: ReactNode, fallback: ReactNode = null) => <Suspense fallback={fallback}>{el}</Suspense>
@@ -107,6 +117,7 @@ const router = createBrowserRouter([
 ])
 
 startDeviceAccountSync()
+void initNativeApp()
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     {/* Fitur animasi dimuat lazy setelah render pertama (bundel awal kecil); reducedMotion ikut setelan perangkat */}
@@ -118,7 +129,7 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 )
 
-// Cangkang aplikasi tersedia offline (hanya di produksi; di dev service worker mengganggu HMR)
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+// Cangkang aplikasi tersedia offline di web/PWA (di native Capacitor aset sudah lokal dalam APK)
+if (import.meta.env.PROD && 'serviceWorker' in navigator && !Capacitor.isNativePlatform()) {
   window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}))
 }

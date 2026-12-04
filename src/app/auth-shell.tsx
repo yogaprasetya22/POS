@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core'
 import { useLandingTheme } from '@shared/lib/landing-theme'
 import { ArrowLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
@@ -43,16 +44,23 @@ function ReceiptCard() {
 /** Bingkai halaman masuk/daftar. HP: satu kolom, formulir langsung terlihat. Desktop: formulir + struk. */
 export function AuthShell({ children }: { children: ReactNode }) {
   useLandingTheme()
+  const isNative = Capacitor.isNativePlatform()
   return (
     <div className="grid min-h-dvh bg-background lg:grid-cols-[1fr_1fr]">
       <div className="flex flex-col">
         <header className="flex h-14 items-center justify-between px-4 sm:h-16 sm:px-8">
-          <Link to="/" aria-label={`${APP_NAME}, beranda`}>
+          {isNative ? (
             <PosLogo size="sm" />
-          </Link>
-          <Link to="/" className="inline-flex h-10 items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
-            <ArrowLeft className="size-4" aria-hidden /> Beranda
-          </Link>
+          ) : (
+            <Link to="/" aria-label={`${APP_NAME}, beranda`}>
+              <PosLogo size="sm" />
+            </Link>
+          )}
+          {!isNative && (
+            <Link to="/" className="inline-flex h-10 items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
+              <ArrowLeft className="size-4" aria-hidden /> Beranda
+            </Link>
+          )}
         </header>
         <main className="flex flex-1 justify-center px-4 pt-8 pb-12 sm:items-center sm:px-8 sm:pt-0">
           <div className="w-full max-w-sm">{children}</div>

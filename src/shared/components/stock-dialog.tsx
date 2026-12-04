@@ -1,5 +1,6 @@
 import { Search, UtensilsCrossed, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { useOfflineAssetSrc } from '@shared/lib/asset-cache'
 import { Badge } from '@shared/components/ui/badge'
 import { Button } from '@shared/components/ui/button'
 import {
@@ -23,6 +24,18 @@ interface StockDialogProps {
 }
 
 type Filter = 'all' | 'sold_out' | 'available'
+
+function StockThumb({ src, alt, dim }: { src: string; alt: string; dim: boolean }) {
+  const resolved = useOfflineAssetSrc(src)
+  return (
+    <img
+      src={resolved}
+      alt={alt}
+      referrerPolicy="no-referrer"
+      className={`size-full object-cover ${dim ? 'grayscale opacity-60' : ''}`}
+    />
+  )
+}
 
 /**
  * Drawer Kelola Stok Cepat (Quick 86 / Sold Out) - Slide-over samping kanan
@@ -171,12 +184,7 @@ export function StockDialog({
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="relative size-12 sm:size-13 rounded-lg overflow-hidden bg-muted shrink-0 border">
                       {p.image_url ? (
-                        <img
-                          src={p.image_url}
-                          alt={p.name}
-                          referrerPolicy="no-referrer"
-                          className={`size-full object-cover ${p.is_available ? '' : 'grayscale opacity-60'}`}
-                        />
+                        <StockThumb src={p.image_url} alt={p.name} dim={!p.is_available} />
                       ) : (
                         <div className="size-full flex items-center justify-center text-muted-foreground/40">
                           <UtensilsCrossed className="size-5" />

@@ -156,6 +156,18 @@ type SerialLike = { getPorts(): Promise<SerialPortLike[]>; requestPort(): Promis
 
 export type PrintResult = { ok: true; via: 'serial' | 'rawbt' } | { ok: false; error: string }
 
+export function hasWebSerialSupport(): boolean {
+  return typeof navigator !== 'undefined' && Boolean((navigator as unknown as { serial?: SerialLike }).serial)
+}
+
+export function isAndroidDevice(): boolean {
+  return typeof navigator !== 'undefined' && /android/i.test(navigator.userAgent)
+}
+
+export function isCapacitorNative(): boolean {
+  return typeof window !== 'undefined' && Boolean((window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.())
+}
+
 /** Kirim byte ESC/POS: Web Serial (Chrome/Edge desktop & Android) lalu RawBT (Android). Safari/iPad tidak mendukung keduanya. */
 export async function sendToPrinter(data: Uint8Array, opts: { auto?: boolean } = {}): Promise<PrintResult> {
   const serial = (navigator as unknown as { serial?: SerialLike }).serial
@@ -176,10 +188,16 @@ export async function sendToPrinter(data: Uint8Array, opts: { auto?: boolean } =
     }
   }
   if (opts.auto) return { ok: false, error: 'Cetak otomatis butuh Chrome/Edge (Web Serial). Browser ini tidak mendukung.' }
-  if (/android/i.test(navigator.userAgent)) {
+  if (isAndroidDevice()) {
     let bin = ''
     data.forEach((b) => (bin += String.fromCharCode(b)))
-    window.location.href = `rawbt:base64,${btoa(bin)}`
+    const uri = `rawbt:base64,${btoa(bin)}`
+    const a = document.createElement('a')
+    a.href = uri
+    a.style.display = 'none'
+    document.body.appendChild(a)
+    a.click()
+    a.remove()
     return { ok: true, via: 'rawbt' }
   }
   return { ok: false, error: 'Browser ini tidak mendukung printer thermal langsung. Gunakan Chrome/Edge atau Android + RawBT, atau tombol Cetak.' }
@@ -228,6 +246,10 @@ body { width: ${mm}mm; padding: 3mm; box-sizing: border-box; font: ${font}mm/1.3
 
 /** Cetak struk lewat dialog cetak browser, ukuran kertas sudah 58/80 mm (tanpa ikut mencetak isi layar). */
 export async function printReceiptInBrowser(order: Order, store: ReceiptStore, chars: number = getPaperChars()) {
+  if (isCapacitorNative()) {
+    window.print()
+    return
+  }
   // logo sama persis dengan yang dikirim ke printer: piksel hitam-putih yang sama, lebar sebanding lebar kertas
   await loadLogo(store.logo)
   const px = logoAt(store.logo, getLogoPct(), chars)

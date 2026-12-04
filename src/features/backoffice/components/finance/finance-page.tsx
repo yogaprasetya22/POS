@@ -35,6 +35,7 @@ import { Input } from '@shared/components/ui/input'
 import { Label } from '@shared/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shared/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@shared/components/ui/tabs'
+import { appFetch } from '@shared/lib/api-url'
 import { rpc } from '@shared/lib/api'
 import { rupiah } from '@shared/lib/utils'
 import type { FinancialSummary, Withdrawal } from '@shared/types/contracts'
@@ -115,7 +116,7 @@ export function FinancePageView() {
   const handleSyncMidtrans = async () => {
     setSyncing(true)
     try {
-      const res = await fetch('/api/midtrans?action=sync', { method: 'POST' })
+      const res = await appFetch('/api/midtrans?action=sync', { method: 'POST' })
       const data = await res.json()
       if (!res.ok || !data.success) {
         throw new Error(data.error || 'Gagal sinkronisasi dengan Midtrans')

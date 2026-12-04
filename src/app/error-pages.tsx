@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core'
 import { ArrowLeft, Home, RefreshCw, SearchX, TriangleAlert, UtensilsCrossed } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, isRouteErrorResponse, useRouteError } from 'react-router'
@@ -22,16 +23,18 @@ const big = 'h-12 px-6 text-base font-bold'
 /** Pembeli kembali ke menu + mejanya; selain itu ke halaman awal. */
 function HomeLink({ variant }: { variant?: 'outline' }) {
   const menu = lastMenu()
+  const fallback = Capacitor.isNativePlatform() ? '/login' : '/'
   return (
-    <Link to={menu?.path ?? '/'} className={buttonVariants({ variant, className: variant ? `${big} border-2 border-border` : big })}>
-      {menu ? <UtensilsCrossed /> : <Home />} {menu?.label ?? 'Ke halaman awal'}
+    <Link to={menu?.path ?? fallback} className={buttonVariants({ variant, className: variant ? `${big} border-2 border-border` : big })}>
+      {menu ? <UtensilsCrossed /> : <Home />} {menu?.label ?? (Capacitor.isNativePlatform() ? 'Ke halaman masuk' : 'Ke halaman awal')}
     </Link>
   )
 }
 
 function BackButton() {
+  const fallback = Capacitor.isNativePlatform() ? '/login' : '/'
   return (
-    <button type="button" onClick={() => (history.length > 1 ? history.back() : location.assign(lastMenu()?.path ?? '/'))} className={buttonVariants({ variant: 'outline', className: `${big} border-2 border-border` })}>
+    <button type="button" onClick={() => (history.length > 1 ? history.back() : location.assign(lastMenu()?.path ?? fallback))} className={buttonVariants({ variant: 'outline', className: `${big} border-2 border-border` })}>
       <ArrowLeft /> Kembali
     </button>
   )

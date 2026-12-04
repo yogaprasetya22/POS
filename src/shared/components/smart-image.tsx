@@ -1,6 +1,7 @@
 import { AnimatePresence, m } from 'motion/react'
 import { useState } from 'react'
 import { cn } from 'cn'
+import { useOfflineAssetSrc } from '@shared/lib/asset-cache'
 import { canResize, sizedImage, srcSetFor } from '@shared/lib/image-url'
 
 /**
@@ -26,7 +27,8 @@ export function SmartImage({
   onError?: () => void
 }) {
   const [loaded, setLoaded] = useState(false)
-  const blur = canResize(src) ? sizedImage(src, 24, 30) : null
+  const resolvedSrc = useOfflineAssetSrc(src)
+  const blur = canResize(resolvedSrc) ? sizedImage(resolvedSrc, 24, 30) : null
 
   return (
     <>
@@ -43,8 +45,8 @@ export function SmartImage({
         )}
       </AnimatePresence>
       <m.img
-        src={sizedImage(src, width)}
-        srcSet={srcSetFor(src, width)}
+        src={sizedImage(resolvedSrc, width)}
+        srcSet={srcSetFor(resolvedSrc, width)}
         alt={alt}
         loading={priority ? 'eager' : 'lazy'}
         fetchPriority={priority ? 'high' : 'auto'}

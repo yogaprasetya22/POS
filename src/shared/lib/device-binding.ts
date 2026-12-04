@@ -1,3 +1,4 @@
+import { appFetch } from './api-url'
 import { supabase } from './supabase'
 
 /**
@@ -22,8 +23,12 @@ export const saveDevice = (d: BoundDevice) => localStorage.setItem(KEY, JSON.str
 export const clearDevice = () => localStorage.removeItem(KEY)
 
 async function call(body: Record<string, unknown>) {
-  const res = await fetch('/api/device', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-  return { status: res.status, body: await res.json().catch(() => ({})) }
+  try {
+    const res = await appFetch('/api/device', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    return { status: res.status, body: await res.json().catch(() => ({})) }
+  } catch {
+    return { status: 0, body: { success: false, error: 'Tidak ada internet. Masuk dengan PIN butuh koneksi internet.' } }
+  }
 }
 
 export async function fetchDeviceStaff(): Promise<{ staff: DeviceStaff[]; storeName: string; deviceName: string } | 'UNBOUND' | { error: string }> {

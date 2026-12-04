@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Order } from '@shared/types/contracts'
-import { escposKitchenTicket, hasPairedPrinter, pairPrinter, sendToPrinter } from '@shared/lib/print'
+import { escposKitchenTicket, hasPairedPrinter, hasWebSerialSupport, pairPrinter, sendToPrinter } from '@shared/lib/print'
 
 const ON_KEY = 'pos_autoprint'
 const SEEN_KEY = 'pos_autoprint_seen'
@@ -83,5 +83,5 @@ export function useAutoPrint(orders: Order[], ready: boolean) {
     } else setError(r.error)
   }
 
-  return { enabled, setEnabled, paired, pair, error, printed, print }
+  return { enabled, setEnabled, paired, pair, error, printed, print, supported: hasWebSerialSupport() }
 }

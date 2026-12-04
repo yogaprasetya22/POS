@@ -14,6 +14,10 @@ async function token() {
 }
 
 export default async function handler(req, res) {
+  res.setHeader('Access-Control-Allow-Origin', '*')
+  res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS')
+  res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin')
+  if (req.method === 'OPTIONS') return res.status(204).end()
   if (req.method !== 'GET' && req.method !== 'HEAD') return res.status(405).json({ success: false, error: 'Method not allowed' })
   const id = String(req.query?.id || '')
   if (!/^[\w-]{10,80}$/.test(id)) return res.status(400).json({ success: false, error: 'id tidak valid' })

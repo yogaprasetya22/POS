@@ -1,3 +1,5 @@
+import { apiUrl } from './api-url'
+
 /**
  * Alamat video/audio yang bisa diputar di halaman kita.
  * Google Drive memblokir pemutaran lintas situs (Cross-Origin-Resource-Policy: same-site),
@@ -10,5 +12,5 @@ export function playableUrl(url: string | null | undefined): string {
     u.match(/drive\.google\.com\/(?:uc|open)\?(?:[^#]*&)?id=([\w-]{10,})/)?.[1] ||
     u.match(/drive\.google\.com\/file\/d\/([\w-]{10,})/)?.[1] ||
     u.match(/drive\.usercontent\.google\.com\/download\?(?:[^#]*&)?id=([\w-]{10,})/)?.[1]
-  return id ? `/api/media?id=${id}` : u
+  return id ? apiUrl(`/api/media?id=${id}`) : u
 }

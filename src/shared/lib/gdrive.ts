@@ -1,4 +1,5 @@
 /** Upload media produk ke Google Drive lewat /api/drive. Kredensial dan folder tujuan hanya ada di server. */
+import { appFetch } from './api-url'
 import { supabase } from './supabase'
 
 export interface GDriveUploadResult {
@@ -10,7 +11,7 @@ export interface GDriveUploadResult {
 
 export async function post(body: Record<string, unknown>) {
   const { data: s } = await supabase.auth.getSession()
-  const res = await fetch('/api/drive', {
+  const res = await appFetch('/api/drive', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${s.session?.access_token ?? ''}` },
     body: JSON.stringify(body),

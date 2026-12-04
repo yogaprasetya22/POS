@@ -16,6 +16,7 @@ import { rpc } from '@shared/lib/api'
 import { rupiah } from '@shared/lib/utils'
 import { calculatePromo } from '@shared/lib/promo'
 import { useQuote } from '@shared/lib/use-quote'
+import { appFetch } from '@shared/lib/api-url'
 import { createMidtransQris } from '@shared/lib/midtrans'
 import { InlineQris } from './inline-qris'
 import { CheckoutSchema, CreatedOrderSchema, type OrderType, type Product, type Promotion } from '@shared/types/contracts'
@@ -61,7 +62,7 @@ export function CheckoutPanel({
   const [codeFeedback, setCodeFeedback] = useState<string | null>(null)
 
   useEffect(() => {
-    fetch(`/api/midtrans?action=config&storeId=${storeId}`)
+    appFetch(`/api/midtrans?action=config&storeId=${storeId}`)
       .then((r) => r.json())
       .then((data) => {
         if (data?.success && data?.enabled) {

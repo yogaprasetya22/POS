@@ -1,3 +1,4 @@
+import { createRateLimiter } from '../server/rate-limit.js'
 import { allow, supabaseAdmin, supabaseAnon } from '../server/supabase.js'
 
 /**
@@ -8,16 +9,8 @@ import { allow, supabaseAdmin, supabaseAnon } from '../server/supabase.js'
  * generateLink (tanpa mengirim email, disiapkan bersamaan dengan cek PIN) -> verifyOtp -> sesi milik staf itu, jadi auth.uid() = kasir.
  */
 
-// Pembatas laju per IP (best-effort, memori instance). Batas keras ada di database.
-const hits = new Map()
-function tooMany(ip, max = 20, windowMs = 60_000) {
-  const now = Date.now()
-  const list = (hits.get(ip) ?? []).filter((t) => now - t < windowMs)
-  list.push(now)
-  hits.set(ip, list)
-  if (hits.size > 5000) for (const [k, v] of hits) if (!v.some((t) => now - t < windowMs)) hits.delete(k)
-  return list.length > max
-}
+// Pembatas laju O(1) LRU per IP (best-effort, memori instance). Batas keras ada di database.
+const deviceLimiter = createRateLimiter({ windowMs: 60_000, maxKeys: 5000 })
 
 export default async function handler(req, res) {
   if (!allow(req, res, 'POST')) return
@@ -37,7 +30,7 @@ export default async function handler(req, res) {
 
   if (action === 'login') {
     const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim()
-    if (tooMany(ip)) return res.status(429).json({ success: false, error: 'TOO_MANY' })
+    if (deviceLimiter(ip, 20)) return res.status(429).json({ success: false, error: 'TOO_MANY' })
     if (typeof userId !== 'string' || typeof pin !== 'string') return res.status(400).json({ success: false, error: 'WRONG' })
 
     // Cek PIN dan siapkan tautan sesi BERSAMAAN (hemat 1-2 perjalanan ke Supabase). Tautan hanya dipakai bila PIN

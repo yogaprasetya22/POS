@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { z } from 'zod'
+import { idbGet, idbSet, readLocalJson, writeLocalJson } from '@shared/lib/offline-db'
 import { OrderSchema, type Order, type OrderStatus } from '@shared/types/contracts'
 import { supabase } from './supabase'
 
@@ -21,8 +22,27 @@ export function applyOrderChange(list: Order[], change: Change, statuses: string
   return next
 }
 
-// ponytail: In-memory cache daftar pesanan aktif agar transisi antar layar kasir/dapur/antrean instan (0ms).
+// ponytail: In-memory + localStorage + IndexedDB cache daftar pesanan aktif agar transisi instan & bertahan offline.
 const memoryOrderCache = new Map<string, Order[]>()
+const ORDER_CACHE_PREFIX = 'pos_orders_'
+
+function getCachedOrders(key: string): Order[] | null {
+  const mem = memoryOrderCache.get(key)
+  if (mem) return mem
+  const raw = readLocalJson<unknown>(ORDER_CACHE_PREFIX + key)
+  const parsed = z.array(OrderSchema).safeParse(raw)
+  if (parsed.success) {
+    memoryOrderCache.set(key, parsed.data)
+    return parsed.data
+  }
+  return null
+}
+
+function saveOrdersCache(key: string, list: Order[]) {
+  memoryOrderCache.set(key, list)
+  writeLocalJson(ORDER_CACHE_PREFIX + key, list)
+  void idbSet(`orders:${key}`, list)
+}
 
 /**
  * Daftar order live untuk status tertentu (Kasir & KDS).
@@ -31,8 +51,8 @@ const memoryOrderCache = new Map<string, Order[]>()
  */
 export function useLiveOrders(statuses: OrderStatus[]) {
   const key = statuses.join(',')
-  const [orders, setOrders] = useState<Order[]>(() => memoryOrderCache.get(key) ?? [])
-  const [loading, setLoading] = useState(() => !memoryOrderCache.has(key))
+  const [orders, setOrders] = useState<Order[]>(() => (key ? (getCachedOrders(key) ?? []) : []))
+  const [loading, setLoading] = useState(() => Boolean(key) && !getCachedOrders(key))
 
   useEffect(() => {
     if (!key) {
@@ -46,12 +66,17 @@ export function useLiveOrders(statuses: OrderStatus[]) {
       const { data, error } = await supabase.from('orders').select('*').in('status', wanted).order('created_at')
       if (!alive) return
       if (error) {
-        console.error(error)
+        const fromIdb = await idbGet<unknown>(`orders:${key}`)
+        const parsedIdb = z.array(OrderSchema).safeParse(fromIdb)
+        if (alive && parsedIdb.success) {
+          memoryOrderCache.set(key, parsedIdb.data)
+          setOrders(parsedIdb.data)
+        }
         setLoading(false)
         return
       }
       const parsed = z.array(OrderSchema).parse(data)
-      memoryOrderCache.set(key, parsed)
+      saveOrdersCache(key, parsed)
       setOrders(parsed)
       setLoading(false)
     }
@@ -67,7 +92,7 @@ export function useLiveOrders(statuses: OrderStatus[]) {
         if (change.eventType !== 'DELETE' && !OrderSchema.safeParse(change.new).success) return void load()
         setOrders((list) => {
           const next = applyOrderChange(list, change, wanted) ?? list
-          memoryOrderCache.set(key, next)
+          saveOrdersCache(key, next)
           return next
         })
       })

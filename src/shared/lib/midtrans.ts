@@ -1,3 +1,5 @@
+import { appFetch } from './api-url'
+
 /**
  * Integrasi Midtrans Snap untuk Pembayaran Dinamis Rasco
  */
@@ -106,7 +108,7 @@ export async function createMidtransQris(orderId: string, storeId?: string): Pro
   error?: string
 }> {
   try {
-    const res = await fetch('/api/midtrans?action=qris', {
+    const res = await appFetch('/api/midtrans?action=qris', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ orderId, storeId }),
@@ -132,7 +134,7 @@ export async function createMidtransSnapToken(orderId: string, storeId?: string)
   error?: string
 }> {
   try {
-    const res = await fetch('/api/midtrans?action=token', {
+    const res = await appFetch('/api/midtrans?action=token', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ orderId, storeId }),
@@ -162,7 +164,7 @@ export async function testMidtransCredentials(serverKey: string, isProduction: b
   error?: string
 }> {
   try {
-    const res = await fetch('/api/midtrans?action=test', {
+    const res = await appFetch('/api/midtrans?action=test', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ serverKey, isProduction }),
@@ -187,7 +189,7 @@ export async function checkMidtransStatus(orderId: string, storeId?: string): Pr
   error?: string
 }> {
   try {
-    const res = await fetch('/api/midtrans?action=check-status', {
+    const res = await appFetch('/api/midtrans?action=check-status', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ orderId, storeId }),
@@ -231,7 +233,7 @@ export async function simulateSandboxPayment(
   storeId?: string,
 ): Promise<{ success: boolean; paid?: boolean; error?: string }> {
   try {
-    const res = await fetch('/api/midtrans?action=simulate-sandbox-payment', {
+    const res = await appFetch('/api/midtrans?action=simulate-sandbox-payment', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ orderId, storeId }),

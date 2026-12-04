@@ -1,8 +1,13 @@
+import { createSingleFlightCache } from '../server/single-flight-cache.js'
 import { allow, supabaseFor } from '../server/supabase.js'
 
-// In-memory cache 60 detik untuk mempercepat respon katalog publik
-const catalogMemoryCache = new Map()
-const CACHE_TTL_MS = 60_000
+// Cache LRU terbatas + single-flight: 15.000 hit bersamaan hanya memicu 1 query DB per slug.
+export const catalogCache = createSingleFlightCache({
+  freshTtlMs: 60_000,
+  staleTtlMs: 300_000,
+  negativeTtlMs: 10_000,
+  maxEntries: 500,
+})
 
 // Produk diambil per 1.000 baris (batas bawaan PostgREST) supaya katalog besar tidak terpotong.
 async function allProducts(db, storeId) {
@@ -18,32 +23,36 @@ async function allProducts(db, storeId) {
 // GET /api/catalog?slug=toko-saya  -> toko, kategori, produk, promo aktif (publik, dibatasi RLS)
 export default async function handler(req, res) {
   if (!allow(req, res, 'GET')) return
-  const slug = String(req.query?.slug || '').trim()
-  if (!slug) return res.status(400).json({ success: false, error: 'slug wajib diisi' })
+  const slug = String(req.query?.slug || '').trim().toLowerCase()
+  if (!slug || slug.length > 80) return res.status(400).json({ success: false, error: 'slug wajib diisi' })
 
-  const cached = catalogMemoryCache.get(slug)
-  if (cached && Date.now() - cached.at < CACHE_TTL_MS) {
+  const { status, payload } = await catalogCache.getOrLoad(slug, async () => {
+    const db = supabaseFor(req)
+    const s = await db
+      .from('stores')
+      .select('id, slug, name, wa_number, is_active, theme, buyer_template, logo_url, tagline')
+      .eq('slug', slug)
+      .maybeSingle()
+    if (s.error) return { status: 500, payload: { success: false, error: s.error.message }, cacheable: false }
+    if (!s.data) return { status: 404, payload: { success: false, error: 'Toko tidak ditemukan' }, negative: true }
+
+    const id = s.data.id
+    const [c, p, pr] = await Promise.all([
+      db.from('categories').select('*').eq('store_id', id).order('sort'),
+      allProducts(db, id),
+      db.from('promotions').select('*').eq('store_id', id).eq('is_active', true),
+    ])
+    const err = c.error ?? p.error ?? pr.error
+    if (err) return { status: 500, payload: { success: false, error: err.message }, cacheable: false }
+
+    return {
+      status: 200,
+      payload: { success: true, store: s.data, categories: c.data, products: p.data, promotions: pr.data },
+    }
+  })
+
+  if (status === 200) {
     res.setHeader('Cache-Control', 's-maxage=30, stale-while-revalidate=120')
-    return res.status(200).json(cached.payload)
   }
-
-  const db = supabaseFor(req)
-  const s = await db.from('stores').select('id, slug, name, wa_number, is_active, theme, buyer_template, logo_url, tagline').eq('slug', slug).maybeSingle()
-  if (s.error) return res.status(500).json({ success: false, error: s.error.message })
-  if (!s.data) return res.status(404).json({ success: false, error: 'Toko tidak ditemukan' })
-
-  const id = s.data.id
-  const [c, p, pr] = await Promise.all([
-    db.from('categories').select('*').eq('store_id', id).order('sort'),
-    allProducts(db, id),
-    db.from('promotions').select('*').eq('store_id', id).eq('is_active', true),
-  ])
-  const err = c.error ?? p.error ?? pr.error
-  if (err) return res.status(500).json({ success: false, error: err.message })
-
-  const payload = { success: true, store: s.data, categories: c.data, products: p.data, promotions: pr.data }
-  catalogMemoryCache.set(slug, { at: Date.now(), payload })
-
-  res.setHeader('Cache-Control', 's-maxage=30, stale-while-revalidate=120')
-  res.status(200).json(payload)
+  res.status(status).json(payload)
 }

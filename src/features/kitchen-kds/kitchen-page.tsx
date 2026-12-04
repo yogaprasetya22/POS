@@ -73,19 +73,21 @@ export function KitchenPage() {
 
   return (
     <div className="space-y-4 p-3 lg:p-5">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-bold">
           Dapur <span className="font-normal text-muted-foreground">· {orders.length} aktif</span>
         </h1>
         <div className="flex flex-wrap items-center gap-2">
-          {!auto.paired && (
+          {auto.supported && !auto.paired && (
             <Button variant="outline" onClick={auto.pair} className="h-11 gap-2 px-4">
               <Printer /> Pasangkan printer
             </Button>
           )}
-          <Button variant={auto.enabled ? 'default' : 'outline'} aria-pressed={auto.enabled} onClick={() => auto.setEnabled(!auto.enabled)} className="h-11 gap-2 px-4">
-            <Printer /> Cetak otomatis {auto.enabled ? 'aktif' : 'mati'}
-          </Button>
+          {auto.supported && (
+            <Button variant={auto.enabled ? 'default' : 'outline'} aria-pressed={auto.enabled} onClick={() => auto.setEnabled(!auto.enabled)} className="h-11 gap-2 px-4">
+              <Printer /> Cetak otomatis {auto.enabled ? 'aktif' : 'mati'}
+            </Button>
+          )}
           <Button variant="outline" onClick={() => setStockOpen(true)} className="h-11 gap-2 px-4">
             Stok menu
             {soldOutCount > 0 && <span className="rounded bg-destructive/10 px-1.5 text-xs font-semibold text-destructive">{soldOutCount} habis</span>}

@@ -5,7 +5,7 @@ import { ErrorAlert } from '@shared/components/error-alert'
 import { Panel } from '@shared/components/panel'
 import { ThermalPaper } from '@shared/components/thermal-preview'
 import { Button } from '@shared/components/ui/button'
-import { escposKitchenTicket, escposReceipt, getPaperChars, previewKitchenTicket, previewReceipt, sendToPrinter, setPaperChars, type ReceiptStore } from '@shared/lib/print'
+import { escposKitchenTicket, escposReceipt, getPaperChars, hasWebSerialSupport, isAndroidDevice, previewKitchenTicket, previewReceipt, sendToPrinter, setPaperChars, type ReceiptStore } from '@shared/lib/print'
 import type { Order } from '@shared/types/contracts'
 
 /** Pratinjau cetakan (struk atau tiket dapur) dari byte ESC/POS yang sama, lalu kirim ke printer thermal. */
@@ -84,6 +84,11 @@ export function PrintPanel({ order, store, onClose }: { order: Order; store: Rec
       <ThermalPaper lines={lines} chars={chars} logo={kind === 'receipt' ? store.logo : undefined} />
       </div>
       <ErrorAlert message={error} />
+      {isAndroidDevice() && !hasWebSerialSupport() && (
+        <p className="rounded-lg bg-muted px-3 py-2 text-center text-xs text-muted-foreground">
+          Di Android, pastikan aplikasi <strong>RawBT</strong> sudah terpasang &amp; terhubung ke printer Bluetooth/USB.
+        </p>
+      )}
       <p className="text-center text-xs text-muted-foreground">Hasil cetak akan sama persis seperti pratinjau ini.</p>
     </Panel>
   )

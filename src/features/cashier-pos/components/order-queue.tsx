@@ -622,7 +622,7 @@ export function OrdersBoard({ orders, loading, act }: { orders: Order[]; loading
 
       {/* Bilah aksi massal */}
       {selected.size > 0 && (
-        <div className="fixed inset-x-0 bottom-4 z-40 mx-auto flex w-[min(96%,52rem)] flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-primary/40 bg-card p-3 shadow-xl">
+        <div className="fixed inset-x-0 bottom-[calc(var(--bottom-nav,0px)+0.75rem)] z-40 mx-auto flex w-[min(96%,52rem)] flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-primary/40 bg-card p-3 shadow-xl md:bottom-4">
           <span className="font-bold">
             {selected.size} pesanan dipilih
             <span className="ml-2 text-sm font-normal text-muted-foreground">{picked.map((o) => o.queue_code).slice(0, 8).join(', ')}{picked.length > 8 ? '…' : ''}</span>

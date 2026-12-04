@@ -11,10 +11,22 @@ export function supabaseFor(req) {
   })
 }
 
-/** Pastikan method sesuai; jika tidak, jawab 405 dan return false. */
+/** Terapkan header CORS agar request dari aplikasi Android (Capacitor) maupun domain web diizinkan. */
+export function applyCors(res, methods = 'GET, POST, OPTIONS') {
+  res.setHeader('Access-Control-Allow-Origin', '*')
+  res.setHeader('Access-Control-Allow-Methods', methods)
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-mcp-signature')
+}
+
+/** Pastikan method sesuai (sekaligus menjawab CORS preflight OPTIONS); jika tidak, jawab 405 dan return false. */
 export function allow(req, res, method) {
+  applyCors(res, `${method}, OPTIONS`)
+  if (req.method === 'OPTIONS') {
+    res.status(204).end()
+    return false
+  }
   if (req.method === method) return true
-  res.setHeader('Allow', method)
+  res.setHeader('Allow', `${method}, OPTIONS`)
   res.status(405).json({ success: false, error: 'Method tidak diizinkan' })
   return false
 }
