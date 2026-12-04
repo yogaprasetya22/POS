@@ -4,7 +4,7 @@ import { CurrencyInput } from '@shared/components/currency-input'
 import { BarSkeleton } from '@shared/components/skeletons'
 import { LiquidPill } from '@shared/components/liquid-pill'
 import { AnimatedRupiah } from '@shared/components/animated-rupiah'
-import { Bookmark, ChevronDown, History, ListOrdered, Merge, PackageX, QrCode, Search, Split, Trash2 } from 'lucide-react'
+import { Bookmark, ChevronDown, History, ListOrdered, Merge, PackageX, QrCode, Search, Split, Trash2, X } from 'lucide-react'
 import { AnimatePresence, m } from 'motion/react'
 import { Collapse, SwapText, pop } from '@shared/components/motion'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -114,6 +114,18 @@ export function CashierPage() {
   const [splitOpen, setSplitOpen] = useState(false)
   const [mergeOpen, setMergeOpen] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
+  // HP: ringkasan pesanan dibuka sebagai drawer dari bawah (tablet/desktop: panel samping)
+  const [sheet, setSheet] = useState(false)
+  useEffect(() => {
+    if (!sheet) return
+    const close = (e: KeyboardEvent) => e.key === 'Escape' && setSheet(false)
+    window.addEventListener('keydown', close)
+    return () => window.removeEventListener('keydown', close)
+  }, [sheet])
+  // setelah bayar, struk tampil: drawer ditutup
+  useEffect(() => {
+    if (receipt) setSheet(false)
+  }, [receipt])
   const [notice, setNotice] = useState('')
   const [detailOpen, setDetailOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
@@ -689,8 +701,23 @@ export function CashierPage() {
       </div>
 
       {/* Ringkasan pesanan */}
-      <aside id="ringkasan" className="transition-[top] duration-200 md:sticky md:top-[calc(var(--header-h,4rem)+0.5rem)] md:self-start">
-        <Card className="gap-0 py-0 transition-[height] duration-200 md:h-[calc(100dvh-var(--header-h,4rem)-1.5rem)]">
+      {sheet && <div aria-hidden className="fixed inset-0 z-40 bg-black/40 animate-in fade-in md:hidden" onClick={() => setSheet(false)} />}
+      <aside
+        id="ringkasan"
+        role={sheet ? 'dialog' : undefined}
+        aria-modal={sheet || undefined}
+        aria-label="Ringkasan pesanan"
+        className={`transition-[top] duration-200 md:sticky md:top-[calc(var(--header-h,4rem)+0.5rem)] md:self-start ${
+          sheet
+            ? 'max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-50 max-md:max-h-[90dvh] max-md:overflow-y-auto max-md:rounded-t-xl max-md:bg-card max-md:pb-[env(safe-area-inset-bottom)] max-md:animate-in max-md:slide-in-from-bottom max-md:duration-300'
+            : 'max-md:hidden'
+        }`}
+      >
+        {/* pegangan drawer, hanya di HP */}
+        <div className="sticky top-0 z-10 flex justify-center bg-card pt-2 pb-1 md:hidden" aria-hidden>
+          <span className="h-1 w-10 rounded-full bg-foreground/15" />
+        </div>
+        <Card className="gap-0 py-0 transition-[height] duration-200 max-md:rounded-none max-md:ring-0 md:h-[calc(100dvh-var(--header-h,4rem)-1.5rem)]">
           <CardHeader className="flex flex-row items-center justify-between gap-2 border-b py-3">
             <div className="min-w-0">
               <CardTitle><SwapText value={selected ? `Pesanan #${selected.queue_code}` : 'Pesanan baru'} /></CardTitle>
@@ -702,6 +729,9 @@ export function CashierPage() {
             </div>
             {/* Aksi sekunder kecil di pojok (pola Square/Moka), supaya tombol bayar di bawah bisa satu & lebar */}
             <div className="flex shrink-0 items-center gap-1">
+              <Button variant="ghost" size="icon" className="order-last size-10 md:hidden" aria-label="Tutup ringkasan" onClick={() => setSheet(false)}>
+                <X />
+              </Button>
               <AnimatePresence initial={false} mode="popLayout">
               {payer && !selected && items.length > 0 && (
                 <m.div key="later" {...pop}>
@@ -994,7 +1024,7 @@ export function CashierPage() {
           <p className="text-xs text-muted-foreground">{items.length ? `${items.reduce((n, i) => n + i.qty, 0)} item` : 'Belum ada item'}</p>
           <p className="font-mono text-base font-medium tabular-nums">{rupiah(total)}</p>
         </div>
-        <Button className="h-11 px-5 text-base" onClick={() => document.getElementById('ringkasan')?.scrollIntoView({ behavior: 'smooth' })}>Lihat pesanan</Button>
+        <Button className="h-11 px-5 text-base" onClick={() => setSheet(true)}>Lihat pesanan</Button>
       </div>
 
       {picking && <ProductPicker product={picking} onAdd={(i) => edit(addItem(items, i))} onClose={() => setPicking(null)} />}
