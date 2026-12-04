@@ -42,7 +42,10 @@ import { landingMedia } from './landing-media'
 const APP_NAME = import.meta.env.VITE_APP_NAME || 'Rasco'
 // APK Android terbaru dari GitHub Releases (aset bernama rasco-pos.apk di rilis terakhir)
 const APK_URL = 'https://github.com/yogaprasetya22/POS/releases/latest/download/rasco-pos.apk'
-const WA_SALES_LINK = 'https://wa.me/6281234567890?text=Halo%20Admin%2C%20saya%20tertarik%20konsultasi%20sewa%20Rasco%20untuk%20restoran%2Fkafe%20saya.'
+// Kontak penjualan & bantuan: 0896-9999-1215
+const WA_NUMBER = '6289699991215'
+const WA_DISPLAY = '0896-9999-1215'
+const WA_SALES_LINK = `https://wa.me/${WA_NUMBER}?text=Halo%20Admin%2C%20saya%20tertarik%20konsultasi%20sewa%20Rasco%20untuk%20restoran%2Fkafe%20saya.`
 
 const QUICK = [
   { icon: Smartphone, text: 'Bisa pakai HP, tablet, atau laptop yang ada' },
@@ -1268,6 +1271,10 @@ export function LandingPage() {
           <div>
             <PosLogo size="sm" />
             <p className="mt-2 text-sm">Sewa kasir dan layar dapur untuk kafe dan resto, tanpa komisi</p>
+            <a href={WA_SALES_LINK} target="_blank" rel="noreferrer" className="mt-3 inline-flex h-10 items-center gap-2 text-sm text-foreground hover:underline">
+              <MessageSquare className="size-4 text-muted-foreground" aria-hidden />
+              WhatsApp <span className="font-mono tabular-nums">{WA_DISPLAY}</span>
+            </a>
           </div>
           <nav aria-label="Tautan bawah" className="grid grid-cols-2 gap-x-6 gap-y-1 sm:flex sm:flex-wrap">
             <a href="#fitur" className="py-2 hover:text-foreground">Fitur</a>
