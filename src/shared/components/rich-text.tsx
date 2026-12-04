@@ -1,9 +1,9 @@
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { Bold, Italic, List, ListOrdered, Redo2, Underline, Undo2, type LucideIcon } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { cn } from '@shared/lib/utils'
-import { isHtml, normalizeRich, plainToHtml, richToPlain, sanitizeRich } from '@shared/lib/rich-text'
+import { isHtml, looksLikeMarkdown, markdownToHtml, normalizeRich, plainToHtml, richToPlain, sanitizeRich } from '@shared/lib/rich-text'
 
 /** Gaya isi teks kaya: dipakai editor dan tampilan, supaya yang ditulis sama dengan yang dilihat pembeli. */
 const PROSE =
@@ -29,10 +29,21 @@ export function RichTextEditor({
   maxChars?: number
   className?: string
 }) {
+  const pasteHtml = useRef<((html: string) => void) | null>(null)
   const editor = useEditor({
     extensions: [StarterKit.configure({ heading: false, code: false, codeBlock: false, blockquote: false, horizontalRule: false, link: { openOnClick: false, autolink: true } })],
     content: isHtml(value) ? value : plainToHtml(value),
     editorProps: {
+      // Tempel teks Markdown (dari ChatGPT, Notion, WhatsApp, dll.): ubah jadi format rapi, bukan tanda bintang mentah
+      handlePaste: (_view, event) => {
+        const data = event.clipboardData
+        if (!data || data.types.includes('text/html')) return false
+        const text = data.getData('text/plain')
+        if (!text || !looksLikeMarkdown(text)) return false
+        event.preventDefault()
+        pasteHtml.current?.(markdownToHtml(text))
+        return true
+      },
       attributes: {
         class: cn('min-h-24 px-3 py-2.5 text-base leading-relaxed outline-none', PROSE),
         'aria-label': 'Deskripsi',
@@ -41,6 +52,8 @@ export function RichTextEditor({
     },
     onUpdate: ({ editor: e }) => onChange(normalizeRich(e.getHTML())),
   })
+
+  pasteHtml.current = (html) => editor?.chain().focus().insertContent(html).run()
 
   // nilai diganti dari luar (mis. form di-reset): samakan isi editor tanpa mengganggu saat mengetik
   useEffect(() => {

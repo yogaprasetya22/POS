@@ -271,7 +271,7 @@ export function ProductForm({ product, categories, onDone }: Props) {
           <Label className="flex-col items-start gap-2">
             <span>Deskripsi <span className="font-normal text-muted-foreground">(boleh kosong)</span></span>
             <RichTextEditor value={form.description} onChange={(description) => set({ description })} maxChars={300} placeholder="Contoh: Nasi goreng dengan telur, ayam suwir, dan kerupuk. Bisa pilih level pedas." className="font-normal" />
-            <span className="text-xs font-normal text-muted-foreground">Tampil di halaman pembeli saat menu diketuk. Pakai tebal, miring, atau daftar poin untuk merapikan.</span>
+            <span className="text-xs font-normal text-muted-foreground">Tampil di halaman pembeli saat menu diketuk. Bisa juga mengetik atau menempel Markdown, mis. **tebal**, _miring_, atau "- " untuk daftar.</span>
           </Label>
 
           <div className="grid grid-cols-2 gap-3">

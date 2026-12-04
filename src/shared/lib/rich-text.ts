@@ -1,7 +1,8 @@
 import DOMPurify from 'dompurify'
+import { marked } from 'marked'
 
 /** Format yang boleh dipakai di deskripsi menu. Selain ini dibuang sebelum ditampilkan (aman dari skrip titipan). */
-const ALLOWED_TAGS = ['p', 'br', 'strong', 'b', 'em', 'i', 'u', 's', 'ul', 'ol', 'li', 'a']
+const ALLOWED_TAGS = ['p', 'br', 'strong', 'b', 'em', 'i', 'u', 's', 'del', 'ul', 'ol', 'li', 'a']
 const ALLOWED_ATTR = ['href', 'target', 'rel']
 
 /** Deskripsi lama berupa teks biasa; yang baru berupa HTML dari editor. */
@@ -46,3 +47,14 @@ export function richToPlain(value: string) {
 
 /** Editor kosong menghasilkan "<p></p>"; simpan sebagai string kosong. */
 export const normalizeRich = (html: string) => (richToPlain(html).trim() ? html : '')
+
+/** Teks yang tampak seperti Markdown: **tebal**, _miring_, daftar "- " / "1. ", judul "#", atau [tautan](url). */
+export function looksLikeMarkdown(text: string) {
+  return /(\*\*[^*\n]+\*\*|__[^_\n]+__|(^|\s)\*[^*\s][^*\n]*\*|(^|\s)_[^_\s][^_\n]*_|~~[^~\n]+~~|^\s{0,3}#{1,6}\s|^\s*[-*+]\s+\S|^\s*\d+[.)]\s+\S|\[[^\]]+\]\([^)]+\))/m.test(text)
+}
+
+/** Markdown → HTML aman (format yang tidak diizinkan, mis. judul atau gambar, menjadi teks biasa). */
+export function markdownToHtml(md: string) {
+  const html = marked.parse(md, { async: false, gfm: true, breaks: true }) as string
+  return sanitizeRich(html)
+}
