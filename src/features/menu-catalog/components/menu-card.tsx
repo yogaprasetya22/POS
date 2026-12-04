@@ -1,4 +1,5 @@
 import { Camera, Plus, Star } from 'lucide-react'
+import { richToPlain } from '@shared/lib/rich-text'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { playableUrl } from '@shared/lib/media-url'
 import { MenuImage } from '@shared/components/menu-image'
@@ -52,7 +53,8 @@ export function MenuCard({ p, t, qty, promo, hero, priority, index, onOpen, onAd
     )
   const soldOut = !ok && <span className="absolute inset-0 z-[2] grid place-items-center bg-black/55 text-base font-bold text-white">Habis</span>
   const promoTag = promo && <span className="inline-block rounded-full bg-primary/12 px-2 py-0.5 text-sm font-bold text-primary">{promo}</span>
-  const desc = (cls = '') => p.description && <p className={cn('line-clamp-2 text-sm leading-5 text-muted-foreground', cls)}>{p.description}</p>
+  const plainDesc = richToPlain(p.description)
+  const desc = (cls = '') => plainDesc && <p className={cn('line-clamp-2 text-sm leading-5 text-muted-foreground', cls)}>{plainDesc}</p>
   const photoCount = new Set([p.image_url, ...(p.images || [])].filter(Boolean)).size
   // penanda: menu ini punya video / beberapa foto (lihat di detail)
   const mediaBadge = photoCount > 1 && (
@@ -107,7 +109,7 @@ export function MenuCard({ p, t, qty, promo, hero, priority, index, onOpen, onAd
           <div className="absolute inset-x-0 bottom-0 z-[2] flex items-end gap-2 p-3 text-white">
             <div className="min-w-0 flex-1">
               <p className="line-clamp-2 text-base font-bold leading-5 drop-shadow">{p.name}</p>
-              {p.description && <p className="line-clamp-2 text-sm leading-5 text-white/85 drop-shadow">{p.description}</p>}
+              {plainDesc && <p className="line-clamp-2 text-sm leading-5 text-white/85 drop-shadow">{plainDesc}</p>}
               <p className="text-base font-extrabold drop-shadow">{price}</p>
             </div>
             {plus('size-11')}

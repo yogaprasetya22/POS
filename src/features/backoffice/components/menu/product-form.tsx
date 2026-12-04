@@ -1,5 +1,6 @@
 import { Film, ImagePlus, Loader2, Plus, Trash2, Video, X } from 'lucide-react'
-import { Textarea } from '@shared/components/ui/textarea'
+import { normalizeRich, richToPlain } from '@shared/lib/rich-text'
+import { RichTextEditor } from '@shared/components/rich-text'
 import { CurrencyInput } from '@shared/components/currency-input'
 import { useEffect, useState, type FormEvent } from 'react'
 import { cn } from 'cn'
@@ -104,6 +105,7 @@ export function ProductForm({ product, categories, onDone }: Props) {
     const price = Number(form.price)
     if (!form.name.trim() || !form.price || !Number.isInteger(price) || price < 0) return setError('Nama dan harga wajib diisi')
     if (modifiers.some((g) => !g.name.trim() || g.options.some((o) => !o.name.trim()))) return setError('Nama grup dan nama opsi pilihan tidak boleh kosong')
+    if (richToPlain(form.description).length > 300) return setError('Deskripsi maksimal 300 huruf')
 
     const primaryImage = form.images[0] || null
     const row = {
@@ -117,7 +119,7 @@ export function ProductForm({ product, categories, onDone }: Props) {
       image_url: primaryImage,
       images: form.images,
       video_url: form.video_url.trim() || null,
-      description: form.description.trim(),
+      description: normalizeRich(form.description.trim()),
       is_featured: form.is_featured,
     }
     setBusy(true)
@@ -268,8 +270,8 @@ export function ProductForm({ product, categories, onDone }: Props) {
 
           <Label className="flex-col items-start gap-2">
             <span>Deskripsi <span className="font-normal text-muted-foreground">(boleh kosong)</span></span>
-            <Textarea value={form.description} maxLength={300} rows={2} onChange={(e) => set({ description: e.target.value })} placeholder="Contoh: Nasi goreng dengan telur, ayam suwir, dan kerupuk. Bisa pilih level pedas." className="min-h-20 text-base" />
-            <span className="text-xs font-normal text-muted-foreground">Tampil di halaman pembeli, di bawah nama menu. {form.description.length}/300</span>
+            <RichTextEditor value={form.description} onChange={(description) => set({ description })} maxChars={300} placeholder="Contoh: Nasi goreng dengan telur, ayam suwir, dan kerupuk. Bisa pilih level pedas." className="font-normal" />
+            <span className="text-xs font-normal text-muted-foreground">Tampil di halaman pembeli saat menu diketuk. Pakai tebal, miring, atau daftar poin untuk merapikan.</span>
           </Label>
 
           <div className="grid grid-cols-2 gap-3">

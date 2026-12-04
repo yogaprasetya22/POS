@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { RichText } from '@shared/components/rich-text'
 import { itemKey, unitPrice, type CartItem } from '@features/cart-checkout'
 import { Panel } from '@shared/components/panel'
 import { Stepper } from '@shared/components/stepper'
@@ -65,7 +66,7 @@ export function ProductPicker({ product, onAdd, onClose }: Props) {
     >
       {/* Deskripsi menu: paragraf sendiri, utuh, ukuran nyaman dibaca. Baris baru dari pemilik tetap dipertahankan. */}
       {product.description && (
-        <p className="whitespace-pre-line border-b pb-4 text-[0.9375rem] leading-relaxed text-foreground/80 sm:text-base">{product.description}</p>
+        <RichText value={product.description} className="border-b pb-4 text-[0.9375rem] leading-relaxed text-foreground/80 sm:text-base" />
       )}
       {product.modifiers.map((g) => (
         <fieldset key={g.name} className="space-y-2.5">

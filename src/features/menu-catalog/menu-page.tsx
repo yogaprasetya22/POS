@@ -1,4 +1,5 @@
 import { liquid } from '@shared/lib/motion'
+import { richToPlain } from '@shared/lib/rich-text'
 import { GRID, applyBuyerLook, asTemplate } from '@shared/lib/buyer-look'
 import { rememberMenu } from '@shared/lib/last-menu'
 import { Progressive } from '@shared/components/progressive'
@@ -61,7 +62,7 @@ export function MenuPage() {
   const shown = useMemo(() => {
     if (!data) return []
     return data.products
-      .filter((p) => (!category || p.category_id === category) && (p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q)))
+      .filter((p) => (!category || p.category_id === category) && (p.name.toLowerCase().includes(q) || richToPlain(p.description).toLowerCase().includes(q)))
       // menu andalan di atas; urutan lain tetap seperti yang diatur pemilik
       .sort((a, b) => Number(b.is_featured) - Number(a.is_featured))
   }, [data, category, q])
