@@ -9,7 +9,7 @@
     "test": "vitest run",
     "lint": "oxlint src",
     "test:e2e": "playwright test",
-    "cap:sync": "bun run build && bunx cap sync android",
+    "cap:sync": "bun run build && bunx cap sync android && rm -rf android/app/src/main/assets/public/landing/*.webm android/app/src/main/assets/public/landing/audio",
     "cap:open": "bunx cap open android",
     "mcp": "bun run scripts/mcp-server.mjs",
     "mcp:test": "bun run scripts/test-mcp.mjs",
