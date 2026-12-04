@@ -1,5 +1,5 @@
 import { hhmm, lateMinutes, minutesToEnd } from '@shared/lib/shift-names'
-import { AlertTriangle, CheckCircle2, Clock, Download, Wallet } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Clock, Download, Wallet, ChevronRight } from 'lucide-react'
 import { toast } from 'sonner'
 import { useCallback, useEffect, useState } from 'react'
 import { z } from 'zod'
@@ -118,7 +118,7 @@ function Diff({ s }: { s: ShiftRow }) {
   if (!s.closed_at) {
     return (
       <Chip tone="info">
-        <span className="size-1.5 animate-pulse rounded-full bg-sky-600" aria-hidden /> Berjalan
+        <span className="size-1.5 rounded-full bg-sky-600" aria-hidden /> Berjalan
       </Chip>
     )
   }
@@ -130,6 +130,21 @@ function Diff({ s }: { s: ShiftRow }) {
 function Review({ s }: { s: ShiftRow }) {
   if (!s.closed_at || (s.difference ?? 0) === 0) return <span className="text-muted-foreground">—</span>
   return s.reviewed_at ? <Chip tone="good">Ditinjau</Chip> : <Chip tone="warn">Perlu ditinjau</Chip>
+}
+
+/** HP: selisih sebagai teks berwarna, bukan label. */
+function DiffText({ s }: { s: ShiftRow }) {
+  if (!s.closed_at) return <p className="flex items-center justify-end gap-1.5 text-sm text-sky-700 dark:text-sky-300"><span className="size-1.5 rounded-full bg-sky-600" aria-hidden />Berjalan</p>
+  const d = s.difference ?? 0
+  if (d === 0) return <p className="text-sm text-emerald-700 dark:text-emerald-400">Pas</p>
+  return <p className={`font-mono text-sm tabular-nums ${d < 0 ? 'text-destructive' : 'text-amber-700 dark:text-amber-400'}`}>{d < 0 ? '−' : '+'}{rupiah(Math.abs(d))}</p>
+}
+
+function ReviewText({ s }: { s: ShiftRow }) {
+  if (!s.closed_at || (s.difference ?? 0) === 0) return null
+  return s.reviewed_at
+    ? <p className="mt-0.5 text-xs text-muted-foreground">Ditinjau</p>
+    : <p className="mt-0.5 flex items-center justify-end gap-1 text-xs text-amber-700 dark:text-amber-400"><span className="size-1.5 rounded-full bg-amber-500" aria-hidden />Perlu ditinjau</p>
 }
 
 function Person({ email }: { email: string }) {
@@ -476,20 +491,21 @@ export function OpsTab() {
             <ul className="divide-y md:hidden">
               {shifts.rows.map((s) => (
                 <li key={s.id}>
-                  <button type="button" onClick={() => setDetailId(s.id)} className="w-full space-y-2 p-4 text-left">
-                    <div className="flex items-center justify-between gap-3">
-                      <Person email={name(s.opened_by)} />
-                      {s.shift_name && <span className="rounded-full bg-muted px-2.5 py-0.5 text-sm font-medium">Shift {s.shift_name}</span>}
-                      <Diff s={s} />
+                  {/* HP: dua baris. Kiri: siapa & kapan. Kanan: selisih & status tinjau. */}
+                  <button type="button" onClick={() => setDetailId(s.id)} className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors active:bg-muted">
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium">{name(s.opened_by).split('@')[0]}</p>
+                      <p className="mt-0.5 truncate text-xs text-muted-foreground tabular-nums">
+                        {day(s.opened_at)} · {clock(s.opened_at)}–{s.closed_at ? clock(s.closed_at) : 'sekarang'}
+                        {s.shift_name ? ` · ${s.shift_name}` : ''}
+                      </p>
+                      <p className="flex flex-wrap gap-x-2 text-xs text-muted-foreground empty:hidden"><ScheduleFlags s={s} /></p>
                     </div>
-                    <p className="text-sm text-muted-foreground tabular-nums">
-                      {day(s.opened_at)} · {clock(s.opened_at)} – {s.closed_at ? clock(s.closed_at) : 'sekarang'}
-                    </p>
-                    <p className="flex flex-wrap gap-x-2 text-xs text-muted-foreground"><ScheduleFlags s={s} /></p>
-                    <div className="flex items-center justify-between text-sm">
-                      <Review s={s} />
-                      <span className="font-medium text-primary">Lihat rincian</span>
+                    <div className="shrink-0 text-right">
+                      <DiffText s={s} />
+                      <ReviewText s={s} />
                     </div>
+                    <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                   </button>
                 </li>
               ))}
