@@ -141,11 +141,11 @@ export function ProductForm({ product, categories, onDone }: Props) {
           {/* Multi-Image Upload Section */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label className="flex items-center gap-1.5 text-xs font-semibold">
-                <ImagePlus className="size-4 text-primary" />
-                <span>Foto Menu (Carousel Multi-Image)</span>
+              <Label className="flex items-center gap-2 text-sm font-medium">
+                <ImagePlus className="size-4 text-muted-foreground" strokeWidth={1.75} />
+                <span>Foto menu</span>
               </Label>
-              <span className="text-[11px] text-muted-foreground">{form.images.length + pendingImages.length} foto terpilih</span>
+              <span className="font-mono text-xs tabular-nums text-muted-foreground">{form.images.length + pendingImages.length} foto</span>
             </div>
 
             {/* Image Thumbnails Strip */}
@@ -154,39 +154,39 @@ export function ProductForm({ product, categories, onDone }: Props) {
                 <div key={url} className="relative size-20 rounded-xl overflow-hidden border bg-muted group">
                   <img src={url} alt={`Preview ${idx + 1}`} className="size-full object-cover" referrerPolicy="no-referrer" />
                   {idx === 0 && (
-                    <span className="absolute bottom-0 inset-x-0 bg-primary/90 text-primary-foreground text-[9px] font-medium text-center py-0.5">
+                    <span className="absolute bottom-0 inset-x-0 bg-foreground/80 text-background text-xs font-medium text-center py-0.5">
                       Utama
                     </span>
                   )}
                   <button
                     type="button"
                     onClick={() => removeImage(idx)}
-                    className="absolute top-1 right-1 size-5 rounded-full bg-black/70 text-white flex items-center justify-center opacity-80 hover:opacity-100 hover:bg-destructive transition cursor-pointer"
+                    className="absolute top-1 right-1 size-6 rounded-full bg-black/70 text-white flex items-center justify-center opacity-90 hover:opacity-100 hover:bg-destructive transition-colors cursor-pointer"
                     aria-label="Hapus foto"
                   >
-                    <X className="size-3" />
+                    <X className="size-3.5" />
                   </button>
                 </div>
               ))}
 
               {/* Pending Uploading Images with Instant Blob Preview & Spinner */}
               {pendingImages.map((pending) => (
-                <div key={pending.id} className="relative size-20 rounded-xl overflow-hidden border border-primary/50 bg-muted ring-2 ring-primary/25">
-                  <img src={pending.blobUrl} alt="Mengunggah..." className="size-full object-cover" />
-                  <div className="absolute inset-0 bg-black/60 backdrop-blur-[1px] flex flex-col items-center justify-center gap-1 text-white">
+                <div key={pending.id} className="relative size-20 rounded-xl overflow-hidden border border-border bg-muted">
+                  <img src={pending.blobUrl} alt="Mengunggah" className="size-full object-cover" />
+                  <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center gap-1 text-white">
                     <Loader2 className="size-5 animate-spin text-white" />
-                    <span className="text-[8px] font-semibold ">Upload</span>
+                    <span className="text-xs font-medium">Upload</span>
                   </div>
                 </div>
               ))}
 
               {/* Upload Button */}
               <label className={cn(
-                "size-20 rounded-xl border border-dashed border-border hover:border-primary/60 bg-muted/30 hover:bg-muted/60 flex flex-col items-center justify-center gap-1 cursor-pointer transition-colors text-muted-foreground hover:text-foreground",
+                "size-20 rounded-xl border border-dashed border-border hover:border-foreground/40 bg-muted/30 hover:bg-muted/60 flex flex-col items-center justify-center gap-1 cursor-pointer transition-colors text-muted-foreground hover:text-foreground",
                 pendingImages.length > 0 && "opacity-50 pointer-events-none cursor-not-allowed"
               )}>
-                <Plus className="size-5" />
-                <span className="text-[10px] font-medium">+ Foto</span>
+                <Plus className="size-5" strokeWidth={1.75} />
+                <span className="text-xs font-medium">Foto</span>
                 <input
                   type="file"
                   accept="image/*"
@@ -197,25 +197,25 @@ export function ProductForm({ product, categories, onDone }: Props) {
                 />
               </label>
             </div>
-            <p className="text-[11px] text-muted-foreground">
-              Bisa pilih lebih dari satu foto untuk ditampilkan dalam carousel swipe.
+            <p className="text-xs text-muted-foreground">
+              Pilih beberapa foto untuk galeri detail menu
             </p>
           </div>
 
           {/* Video Section */}
           <div className="space-y-2 rounded-xl border p-3.5 bg-muted/20">
             <div className="flex items-center justify-between">
-              <Label className="flex items-center gap-1.5 text-xs font-semibold">
-                <Video className="size-4 text-primary" />
-                <span>Video Menu (Opsional)</span>
+              <Label className="flex items-center gap-2 text-sm font-medium">
+                <Video className="size-4 text-muted-foreground" strokeWidth={1.75} />
+                <span>Video menu <span className="font-normal text-muted-foreground">(opsional)</span></span>
               </Label>
               {form.video_url && !pendingVideo && (
                 <button
                   type="button"
                   onClick={() => set({ video_url: '' })}
-                  className="text-[11px] text-destructive hover:underline flex items-center gap-1 cursor-pointer"
+                  className="text-xs text-destructive hover:underline flex items-center gap-1 cursor-pointer"
                 >
-                  <Trash2 className="size-3" /> Hapus Video
+                  <Trash2 className="size-3.5" /> Hapus video
                 </button>
               )}
             </div>
@@ -223,11 +223,11 @@ export function ProductForm({ product, categories, onDone }: Props) {
             {pendingVideo ? (
               <div className="relative aspect-video w-full rounded-xl overflow-hidden bg-black flex items-center justify-center">
                 <video src={pendingVideo.blobUrl} className="size-full object-contain opacity-40" />
-                <div className="absolute inset-0 bg-black/70 backdrop-blur-[2px] flex flex-col items-center justify-center gap-2 text-white">
-                  <Loader2 className="size-7 animate-spin text-primary" />
+                <div className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center gap-2 text-white">
+                  <Loader2 className="size-7 animate-spin text-white" />
                   <div className="text-center">
-                    <p className="text-xs font-semibold text-white">Mengunggah video ke Drive...</p>
-                    <p className="text-[10px] text-white/70">Mohon tunggu beberapa saat</p>
+                    <p className="text-xs font-medium text-white">Mengunggah video ke Drive</p>
+                    <p className="text-xs text-white/70">Mohon tunggu sebentar</p>
                   </div>
                 </div>
               </div>
@@ -242,10 +242,10 @@ export function ProductForm({ product, categories, onDone }: Props) {
                     type="url"
                     value={form.video_url}
                     onChange={(e) => set({ video_url: e.target.value })}
-                    placeholder="URL Video (https://...mp4)"
-                    className="h-8 text-xs rounded-lg flex-1"
+                    placeholder="URL video (https://...mp4)"
+                    className="h-9 text-sm rounded-lg flex-1"
                   />
-                  <label className="h-8 px-3 rounded-lg border bg-card hover:bg-muted font-semibold text-xs flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors">
+                  <label className="h-9 px-3 rounded-lg border bg-card hover:bg-muted font-medium text-xs flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors">
                     <Film className="size-3.5" />
                     <span>Upload MP4</span>
                     <input
@@ -256,8 +256,8 @@ export function ProductForm({ product, categories, onDone }: Props) {
                     />
                   </label>
                 </div>
-                <p className="text-[10px] text-muted-foreground">
-                  Video klip penyajian atau proses memasak untuk menarik selera pelanggan di katalog.
+                <p className="text-xs text-muted-foreground">
+                  Klip singkat penyajian atau proses masak di detail menu
                 </p>
               </div>
             )}
@@ -269,9 +269,9 @@ export function ProductForm({ product, categories, onDone }: Props) {
           </Label>
 
           <Label className="flex-col items-start gap-2">
-            <span>Deskripsi <span className="font-normal text-muted-foreground">(boleh kosong)</span></span>
-            <RichTextEditor value={form.description} onChange={(description) => set({ description })} maxChars={300} placeholder="Contoh: Nasi goreng dengan telur, ayam suwir, dan kerupuk. Bisa pilih level pedas." className="font-normal" />
-            <span className="text-xs font-normal text-muted-foreground">Tampil di halaman pembeli saat menu diketuk. Bisa juga mengetik atau menempel Markdown, mis. **tebal**, _miring_, atau "- " untuk daftar.</span>
+            <span>Deskripsi <span className="font-normal text-muted-foreground">(opsional)</span></span>
+            <RichTextEditor value={form.description} onChange={(description) => set({ description })} maxChars={300} placeholder="Tulis bahan utama, cita rasa, porsi, atau saran penyajian" className="font-normal" />
+            <span className="text-xs font-normal text-muted-foreground">Tampil di detail menu pembeli. Mendukung format teks dan tempel Markdown.</span>
           </Label>
 
           <div className="grid grid-cols-2 gap-3">

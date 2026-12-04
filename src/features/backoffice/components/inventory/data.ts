@@ -35,7 +35,21 @@ export const fmtQty = (n: number) => n.toLocaleString('id-ID', { maximumFraction
 export const buyUnit = (i: Ingredient) => i.purchase_unit || i.unit
 /** Isi satu kemasan (untuk 1 kali scan): satuan beli bila ada, selain itu 1 satuan pakai. */
 export const packQty = (i: Ingredient) => (i.purchase_unit ? i.purchase_factor : 1)
-export const onlyNum = (v: string) => v.replace(/[^\d.]/g, '')
+export const onlyNum = (v: string) => {
+  const cleaned = v.replace(/,/g, '.').replace(/[^\d.]/g, '')
+  const dot = cleaned.indexOf('.')
+  return dot === -1 ? cleaned : cleaned.slice(0, dot + 1) + cleaned.slice(dot + 1).replace(/\./g, '')
+}
+/** Satuan ukur curah (gram/ml/dll) memakai langkah tambah besar & harga boleh berkoma. */
+export const isBulkUnit = (unit: string) => /^(gram|gr|g|ml|kg|liter|l|ons)$/i.test(unit.trim())
+/** Tombol tambah stok cepat menyesuaikan satuan: curah (+100/+500/+1000) vs satuan utuh (+5/+10/+20). */
+export const quickStockSteps = (unit: string) => (isBulkUnit(unit) ? [100, 500, 1000] : [5, 10, 20])
+/** Angka desimal pada input harga hanya dibuka untuk satuan curah atau bila harga lama sudah berkoma. */
+export const costInputDecimals = (unit: string, existingCost?: number) =>
+  isBulkUnit(unit) || (existingCost !== undefined && !Number.isInteger(existingCost)) ? 2 : 0
+/** Ubah nilai teks stok dengan selisih tertentu, aman dari minus dan galat floating point. */
+export const stepStock = (currentText: string, delta: number) =>
+  String(Math.max(0, Math.round(((Number(currentText) || 0) + delta) * 1000) / 1000))
 
 /** Bahan, resep, dan barcode toko. Dimuat sekali untuk keempat tab Inventory Stock. */
 export function useInventory() {

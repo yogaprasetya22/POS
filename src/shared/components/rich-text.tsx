@@ -45,7 +45,7 @@ export function RichTextEditor({
         return true
       },
       attributes: {
-        class: cn('min-h-24 px-3 py-2.5 text-base leading-relaxed outline-none', PROSE),
+        class: cn('min-h-28 px-3 py-2.5 text-base leading-relaxed outline-none', PROSE),
         'aria-label': 'Deskripsi',
         'aria-multiline': 'true',
       },
@@ -77,48 +77,70 @@ export function RichTextEditor({
   })
 
   const chars = richToPlain(value).length
-  const tools: { icon: LucideIcon; label: string; active?: boolean; disabled?: boolean; run: () => void }[] = editor
+  const formatTools: { icon: LucideIcon; label: string; active?: boolean; disabled?: boolean; run: () => void }[] = editor
     ? [
         { icon: Bold, label: 'Tebal', active: state?.bold, run: () => editor.chain().focus().toggleBold().run() },
         { icon: Italic, label: 'Miring', active: state?.italic, run: () => editor.chain().focus().toggleItalic().run() },
         { icon: Underline, label: 'Garis bawah', active: state?.underline, run: () => editor.chain().focus().toggleUnderline().run() },
         { icon: List, label: 'Daftar poin', active: state?.bullet, run: () => editor.chain().focus().toggleBulletList().run() },
         { icon: ListOrdered, label: 'Daftar nomor', active: state?.ordered, run: () => editor.chain().focus().toggleOrderedList().run() },
+      ]
+    : []
+
+  const historyTools: { icon: LucideIcon; label: string; disabled?: boolean; run: () => void }[] = editor
+    ? [
         { icon: Undo2, label: 'Urungkan', disabled: !state?.canUndo, run: () => editor.chain().focus().undo().run() },
         { icon: Redo2, label: 'Ulangi', disabled: !state?.canRedo, run: () => editor.chain().focus().redo().run() },
       ]
     : []
 
   return (
-    <div className={cn('w-full overflow-hidden rounded-lg border border-input bg-card focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50', className)}>
-      <div role="toolbar" aria-label="Format teks" className="flex flex-wrap items-center gap-0.5 border-b bg-muted/50 px-1.5 py-1">
-        {tools.map(({ icon: Icon, label, active, disabled, run }, i) => (
-          <button
-            key={label}
-            type="button"
-            title={label}
-            aria-label={label}
-            aria-pressed={active}
-            disabled={disabled}
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={run}
-            className={cn(
-              'grid size-9 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-background hover:text-foreground disabled:opacity-40',
-              active && 'bg-background text-foreground shadow-xs',
-              i === 5 && 'ml-auto',
-            )}
-          >
-            <Icon className="size-4" aria-hidden />
-          </button>
-        ))}
+    <div className={cn('w-full overflow-hidden rounded-xl border border-border bg-card transition-colors focus-within:border-foreground/35 focus-within:ring-2 focus-within:ring-ring/15', className)}>
+      <div role="toolbar" aria-label="Format teks" className="flex flex-wrap items-center justify-between gap-2 border-b border-border/70 bg-muted/40 px-2 py-1.5">
+        <div className="flex items-center gap-1">
+          {formatTools.map(({ icon: Icon, label, active, disabled, run }) => (
+            <button
+              key={label}
+              type="button"
+              title={label}
+              aria-label={label}
+              aria-pressed={active}
+              disabled={disabled}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={run}
+              className={cn(
+                'grid size-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-background hover:text-foreground disabled:opacity-40',
+                active && 'bg-background text-foreground ring-1 ring-border',
+              )}
+            >
+              <Icon className="size-4" strokeWidth={1.75} aria-hidden />
+            </button>
+          ))}
+        </div>
+        <div className="flex items-center gap-1">
+          {historyTools.map(({ icon: Icon, label, disabled, run }) => (
+            <button
+              key={label}
+              type="button"
+              title={label}
+              aria-label={label}
+              disabled={disabled}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={run}
+              className="grid size-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-background hover:text-foreground disabled:opacity-40"
+            >
+              <Icon className="size-4" strokeWidth={1.75} aria-hidden />
+            </button>
+          ))}
+        </div>
       </div>
       <div className="relative">
-        {state?.empty && placeholder && <p className="pointer-events-none absolute inset-x-3 top-2.5 text-base text-muted-foreground">{placeholder}</p>}
+        {state?.empty && placeholder && <p className="pointer-events-none absolute inset-x-3 top-2.5 text-base leading-relaxed text-muted-foreground">{placeholder}</p>}
         <EditorContent editor={editor} />
       </div>
       {maxChars && (
-        <p className={cn('border-t px-3 py-1.5 text-right font-mono text-xs tabular-nums', chars > maxChars ? 'text-destructive' : 'text-muted-foreground')}>
-          {chars}/{maxChars}
+        <p className={cn('border-t border-border/70 bg-muted/20 px-3 py-1.5 text-right font-mono text-xs tabular-nums', chars > maxChars ? 'text-destructive' : 'text-muted-foreground')}>
+          {chars} / {maxChars}
         </p>
       )}
     </div>
