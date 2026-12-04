@@ -20,6 +20,7 @@ import {
   Play,
   QrCode,
   Receipt,
+  RotateCcw,
   ShieldCheck,
   Smartphone,
   Store,
@@ -567,6 +568,7 @@ function ShowcaseMedia({
   const [isPlaying, setIsPlaying] = useState(false)
   const [isMuted, setIsMuted] = useState(false)
   const [ready, setReady] = useState(false)
+  const [ended, setEnded] = useState(false)
   // Suara menyala sebagai bawaan. Browser menolak video bersuara sebelum pengunjung menyentuh halaman:
   // saat itu video tetap diputar tanpa suara, lalu suara menyala pada sentuhan/ketukan pertama.
   const userMuted = useRef(false)
@@ -600,6 +602,7 @@ function ShowcaseMedia({
 
   useEffect(() => {
     setReady(false)
+    setEnded(false)
     userPaused.current = false // tab baru: mulai otomatis lagi
   }, [videoSrc])
 
@@ -634,6 +637,8 @@ function ShowcaseMedia({
     const v = videoRef.current
     if (!v) return
     if (v.paused) {
+      if (v.ended) v.currentTime = 0
+      setEnded(false)
       userPaused.current = false
       start(v)
     } else {
@@ -674,7 +679,7 @@ function ShowcaseMedia({
       <button
         type="button"
         onClick={togglePlay}
-        aria-label={isPlaying ? 'Jeda video' : 'Putar video'}
+        aria-label={isPlaying ? 'Jeda video' : ended ? 'Putar ulang video' : 'Putar video'}
         className="flex h-8 items-center gap-1.5 rounded-md border bg-background/95 px-3 text-xs font-medium text-foreground shadow-sm transition-[background-color,transform] active:scale-[0.97] hover:bg-muted"
       >
         {isPlaying ? (
@@ -683,7 +688,7 @@ function ShowcaseMedia({
           </>
         ) : (
           <>
-            <Play className="size-3.5 fill-current" /> Putar
+            <Play className="size-3.5 fill-current" /> {ended ? 'Putar ulang' : 'Putar'}
           </>
         )}
       </button>
@@ -704,8 +709,11 @@ function ShowcaseMedia({
             onPlaying={() => setReady(true)}
             onPlay={() => setIsPlaying(true)}
             onPause={() => setIsPlaying(false)}
+            onEnded={() => {
+              userPaused.current = true // selesai: tidak diputar otomatis lagi saat digulir
+              setEnded(true)
+            }}
             onVolumeChange={(e) => setIsMuted(e.currentTarget.muted)}
-            loop
             playsInline
             className={`block w-full ${
               phone
@@ -713,6 +721,13 @@ function ShowcaseMedia({
                 : 'aspect-[16/10] object-cover object-top bg-background'
             }`}
           />
+          {ended && (
+            <button type="button" onClick={togglePlay} className="absolute inset-0 z-10 grid place-items-center bg-background/40 transition-colors hover:bg-background/30">
+              <span className="flex h-11 items-center gap-2 rounded-lg border bg-background px-4 text-sm font-medium shadow-sm">
+                <RotateCcw className="size-4" aria-hidden /> Putar ulang
+              </span>
+            </button>
+          )}
           {isPlaying && !ready && (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-background/30">
               <span className="flex items-center gap-2 rounded-md bg-background/95 px-3 py-1.5 text-xs text-muted-foreground shadow-sm">
