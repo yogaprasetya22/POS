@@ -51,49 +51,49 @@ export function StockList({
   ]
 
   return (
-    <div className="space-y-5">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div className="space-y-4 sm:space-y-5">
+      <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
         {tiles.map((t) => (
           <button
             key={t.key}
             type="button"
             aria-pressed={filter === t.key}
             onClick={() => setFilter(filter === t.key && t.key !== 'all' ? 'all' : t.key)}
-            className={`rounded-xl border bg-card px-4 py-3 text-left transition-colors ${filter === t.key ? 'border-primary bg-primary/5' : 'hover:bg-muted'}`}
+            className={`rounded-xl border bg-card px-3 py-2.5 text-left transition-colors sm:px-4 sm:py-3 ${filter === t.key ? 'border-foreground' : 'hover:bg-muted'}`}
           >
-            <span className="block text-base font-semibold text-muted-foreground">{t.label}</span>
-            <span className={`block text-2xl sm:text-3xl font-semibold tabular-nums ${t.tone}`}>{t.value}</span>
+            <span className="block text-xs text-muted-foreground sm:text-sm">{t.label}</span>
+            <span className={`mt-0.5 block font-mono text-xl font-medium tabular-nums sm:text-2xl ${t.tone}`}>{t.value}</span>
           </button>
         ))}
-        <div className="rounded-xl border bg-card px-4 py-3">
-          <span className="block text-base font-semibold text-muted-foreground">Nilai stok</span>
-          <span className="block text-2xl font-semibold tabular-nums">{rupiah(Math.round(value))}</span>
+        <div className="rounded-xl border bg-card px-3 py-2.5 sm:px-4 sm:py-3">
+          <span className="block text-xs text-muted-foreground sm:text-sm">Nilai stok</span>
+          <span className="mt-0.5 block font-mono text-base font-medium tabular-nums sm:text-2xl">{rupiah(Math.round(value))}</span>
         </div>
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <div className="relative min-w-56 flex-1">
-          <Search className="absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari bahan…" aria-label="Cari bahan" className="h-12 pl-11 text-base" />
+        <div className="relative min-w-0 flex-1">
+          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari bahan" aria-label="Cari bahan" className="h-11 pl-9 text-base" />
         </div>
-        <Button variant="outline" className="h-12 border px-4 text-base" onClick={onNew}>
+        <Button variant="outline" className="h-11 shrink-0 px-3" onClick={onNew}>
           <Plus /> Bahan baru
         </Button>
       </div>
 
-      <ul className="grid gap-3 lg:grid-cols-2">
+      <ul className="divide-y overflow-hidden rounded-xl border bg-card lg:grid lg:grid-cols-2 lg:gap-3 lg:divide-y-0 lg:overflow-visible lg:rounded-none lg:border-0 lg:bg-transparent">
         {rows.map((i) => {
           const lv = LEVEL[levelOf(i)]
           const n = codesOf(i.id)
           return (
-            <li key={i.id} className="space-y-3 rounded-xl border bg-card p-4">
+            <li key={i.id} className="space-y-2.5 px-3 py-3 lg:space-y-3 lg:rounded-xl lg:border lg:bg-card lg:p-4">
               <div className="flex items-start gap-3">
                 <div className="min-w-0 flex-1">
-                  <p className="flex flex-wrap items-center gap-2 text-lg font-medium">
+                  <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm font-medium sm:text-base">
                     <span className="truncate">{i.name}</span>
-                    <span className={`rounded-full px-2.5 py-0.5 text-sm font-medium ${lv.pill}`}>{lv.label}</span>
+                    <span className={`rounded-md px-1.5 py-0.5 text-xs font-normal ${lv.pill}`}>{lv.label}</span>
                   </p>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
                     Minimum {fmtQty(i.min_stock)} {i.unit} · {rupiah(i.cost)}/{i.unit}
                     {n > 0 && (
                       <span className="ml-1 inline-flex items-center gap-1">
@@ -103,14 +103,14 @@ export function StockList({
                   </p>
                 </div>
                 <p className="shrink-0 text-right">
-                  <span className="block text-2xl font-semibold tabular-nums">{fmtQty(i.stock)}</span>
-                  <span className="block text-sm text-muted-foreground">{i.unit}</span>
+                  <span className="block font-mono text-lg font-medium leading-tight tabular-nums sm:text-2xl">{fmtQty(i.stock)}</span>
+                  <span className="block text-xs text-muted-foreground sm:text-sm">{i.unit}</span>
                 </p>
               </div>
-              <div className="grid grid-cols-3 gap-2">
-                <Button variant="outline" className="h-11 border text-base" aria-label={`Barang masuk ${i.name}`} onClick={() => onBuy(i.id)}><PackagePlus /> Masuk</Button>
-                <Button variant="outline" className="h-11 border text-base" aria-label={`Catat terbuang ${i.name}`} disabled={i.stock <= 0} onClick={() => onWaste(i)}><PackageMinus /> Terbuang</Button>
-                <Button variant="outline" className="h-11 border text-base" aria-label={`Ubah ${i.name}`} onClick={() => onEdit(i)}><Pencil /> Ubah</Button>
+              <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
+                <Button variant="outline" className="h-9 gap-1 px-2 text-xs sm:h-11 sm:text-sm [&_svg]:size-3.5 sm:[&_svg]:size-4" aria-label={`Barang masuk ${i.name}`} onClick={() => onBuy(i.id)}><PackagePlus /> Masuk</Button>
+                <Button variant="outline" className="h-9 gap-1 px-2 text-xs sm:h-11 sm:text-sm [&_svg]:size-3.5 sm:[&_svg]:size-4" aria-label={`Catat terbuang ${i.name}`} disabled={i.stock <= 0} onClick={() => onWaste(i)}><PackageMinus /> Terbuang</Button>
+                <Button variant="outline" className="h-9 gap-1 px-2 text-xs sm:h-11 sm:text-sm [&_svg]:size-3.5 sm:[&_svg]:size-4" aria-label={`Ubah ${i.name}`} onClick={() => onEdit(i)}><Pencil /> Ubah</Button>
               </div>
             </li>
           )

@@ -50,16 +50,16 @@ export function InventoryPage({ store, products, onCatalogChanged }: { store: St
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 sm:space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Stok bahan</h1>
-          <p className="mt-1 text-lg text-muted-foreground">Stok bahan & resep. Stok berkurang otomatis saat pesanan dibayar.</p>
+          <h1 className="text-2xl font-medium sm:text-3xl">Stok bahan</h1>
+          <p className="mt-1 text-sm text-muted-foreground sm:text-base">Stok bahan & resep. Stok berkurang otomatis saat pesanan dibayar.</p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid w-full grid-cols-3 gap-2 sm:flex sm:w-auto sm:flex-wrap">
           <DropdownMenu>
-            <DropdownMenuTrigger render={<Button variant="outline" className="h-12 border px-4 text-base" disabled={downloading} />}>
-              <Download /> {downloading ? 'Menyiapkan…' : 'Unduh template'}
+            <DropdownMenuTrigger render={<Button variant="outline" className="h-10 gap-1.5 px-2 text-sm sm:h-12 sm:px-4 sm:text-base" disabled={downloading} />}>
+              <Download /> {downloading ? 'Menyiapkan…' : <><span className="sm:hidden">Template</span><span className="hidden sm:inline">Unduh template</span></>}
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-72">
               <DropdownMenuItem className="flex-col items-start gap-0.5 py-2.5" onClick={() => void download('xlsx')}>
@@ -72,10 +72,10 @@ export function InventoryPage({ store, products, onCatalogChanged }: { store: St
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button variant="outline" className="h-12 border px-4 text-base" onClick={() => setImporting(true)}>
+          <Button variant="outline" className="h-10 gap-1.5 px-2 text-sm sm:h-12 sm:px-4 sm:text-base" onClick={() => setImporting(true)}>
             <Upload /> Import
           </Button>
-          <Button className="h-12 px-4 sm:px-5 text-base font-medium" disabled={inv.items.length === 0} onClick={() => setBuying({})}>
+          <Button className="h-10 gap-1.5 px-2 text-sm sm:h-12 sm:px-5 sm:text-base" disabled={inv.items.length === 0} onClick={() => setBuying({})}>
             <PackagePlus /> Barang masuk
           </Button>
         </div>
@@ -84,9 +84,9 @@ export function InventoryPage({ store, products, onCatalogChanged }: { store: St
       <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="gap-3 sm:gap-5">
         <TabsList variant="line" className="h-auto w-full justify-start overflow-x-auto border-b scrollbar-none">
           {TABS.map(({ value, label, hint, icon: Icon }) => (
-            <TabsTrigger key={value} value={value} className="h-auto flex-none flex-col items-start gap-0 px-4 py-2.5">
-              <span className="flex items-center gap-2 text-base font-medium"><Icon className="size-4" aria-hidden /> {label}</span>
-              <span className="text-sm font-normal text-muted-foreground">{hint}</span>
+            <TabsTrigger key={value} value={value} className="h-auto flex-none flex-col items-start gap-0 px-3 py-2 sm:px-4 sm:py-2.5">
+              <span className="flex items-center gap-1.5 text-sm font-medium sm:gap-2 sm:text-base"><Icon className="size-4" aria-hidden /> {label}</span>
+              <span className="hidden text-sm font-normal text-muted-foreground sm:block">{hint}</span>
             </TabsTrigger>
           ))}
         </TabsList>
