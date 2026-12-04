@@ -6,6 +6,7 @@ import {
   ChefHat,
   ChevronDown,
   ChevronRight,
+  Download,
   ClipboardList,
   Coins,
   Gift,
@@ -38,6 +39,8 @@ import { fetchStores } from '@shared/lib/api'
 import { landingMedia } from './landing-media'
 
 const APP_NAME = import.meta.env.VITE_APP_NAME || 'Rasco'
+// APK Android terbaru dari GitHub Releases (aset bernama rasco-pos.apk di rilis terakhir)
+const APK_URL = 'https://github.com/yogaprasetya22/POS/releases/latest/download/rasco-pos.apk'
 const WA_SALES_LINK = 'https://wa.me/6281234567890?text=Halo%20Admin%2C%20saya%20tertarik%20konsultasi%20sewa%20Rasco%20untuk%20restoran%2Fkafe%20saya.'
 
 const QUICK = [
@@ -882,6 +885,10 @@ export function LandingPage() {
                 <span className="whitespace-nowrap">Tanpa denda berhenti</span> <span aria-hidden>·</span>{' '}
                 <span className="whitespace-nowrap">Siap dalam 5 menit</span>
               </p>
+              <a href={APK_URL} className="mt-3 inline-flex h-10 items-center gap-2 text-sm font-medium text-foreground underline-offset-4 hover:underline">
+                <Smartphone className="size-4 text-muted-foreground" aria-hidden />
+                Unduh aplikasi Android (APK)
+              </a>
             </Reveal>
             </div>
             {/* Desktop: menu QR yang dilihat pelanggan di HP-nya. Di HP, pratinjau produk langsung di bawah hero. */}
@@ -1223,6 +1230,20 @@ export function LandingPage() {
                 Tanya lewat WhatsApp
               </a>
             </div>
+            {/* Aplikasi Android untuk tablet/HP kasir */}
+            <div className="mt-10 flex flex-col gap-4 rounded-xl border bg-background p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <Smartphone className="mt-0.5 size-5 shrink-0 text-muted-foreground" strokeWidth={1.5} aria-hidden />
+                <div>
+                  <h3 className="text-base font-medium">Aplikasi Android untuk HP dan tablet kasir</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">Gratis, ±6 MB, untuk Android 5.1 ke atas. Bisa juga dipakai langsung dari browser tanpa instal.</p>
+                </div>
+              </div>
+              <a href={APK_URL} className={buttonVariants({ variant: 'outline', className: 'h-11 w-full shrink-0 sm:w-auto' })}>
+                <Download className="size-4" aria-hidden />
+                Unduh APK
+              </a>
+            </div>
           </div>
         </section>
       </main>
@@ -1240,6 +1261,7 @@ export function LandingPage() {
             <a href="#faq" className="py-2 hover:text-foreground">Tanya jawab</a>
             <Link to="/privasi" className="py-2 hover:text-foreground">Kebijakan privasi</Link>
             <Link to="/syarat" className="py-2 hover:text-foreground">Ketentuan layanan</Link>
+            <a href={APK_URL} className="py-2 hover:text-foreground">Aplikasi Android</a>
           </nav>
           <p className="text-xs">© {new Date().getFullYear()} {APP_NAME}</p>
         </div>
