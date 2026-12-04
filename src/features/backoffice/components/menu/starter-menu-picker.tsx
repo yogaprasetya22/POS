@@ -38,10 +38,10 @@ export function StarterMenuPicker({ onDone }: { onDone: () => void }) {
               type="button"
               disabled={!!busy}
               onClick={() => pick(k)}
-              className="flex min-h-20 flex-col items-center justify-center gap-1 rounded-2xl border-2 bg-background p-3 text-center transition-colors hover:border-primary disabled:opacity-60"
+              className="flex min-h-20 flex-col items-center justify-center gap-1 rounded-xl border bg-background p-3 text-center transition-colors hover:border-primary disabled:opacity-60"
             >
               <Icon className="size-7 text-primary" />
-              <span className="text-base font-bold">{busy === k ? 'Mengisi…' : STARTER_MENUS[k].label}</span>
+              <span className="text-base font-medium">{busy === k ? 'Mengisi…' : STARTER_MENUS[k].label}</span>
               <span className="text-xs text-foreground/70">{STARTER_MENUS[k].hint}</span>
             </m.button>
           )

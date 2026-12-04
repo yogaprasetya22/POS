@@ -173,7 +173,7 @@ export function WithdrawalDrawer({
         remainingBalance: res.remaining_balance,
       })
 
-      toast.success('Penarikan dana berhasil diproses!', {
+      toast.success('Penarikan dana berhasil diproses', {
         description: `Nomor referensi: ${res.reference_no}`,
       })
 
@@ -198,11 +198,11 @@ export function WithdrawalDrawer({
         <DrawerHeader className="px-6 pt-6 pb-4 border-b bg-muted/20 shrink-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <span className="grid size-10 place-items-center rounded-2xl bg-primary/10 text-primary">
+              <span className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary">
                 <Landmark className="size-5" />
               </span>
               <div>
-                <DrawerTitle className="text-xl font-extrabold tracking-tight">
+                <DrawerTitle className="text-xl font-semibold tracking-tight">
                   Tarik Saldo Midtrans
                 </DrawerTitle>
                 <DrawerDescription className="text-xs text-muted-foreground">
@@ -226,12 +226,12 @@ export function WithdrawalDrawer({
           </div>
 
           {/* Kartu Status Saldo Tersedia */}
-          <div className="mt-4 grid grid-cols-2 gap-2.5 rounded-2xl border bg-card p-3 shadow-xs">
+          <div className="mt-4 grid grid-cols-2 gap-2.5 rounded-xl border bg-card p-3 shadow-xs">
             <div>
               <p className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1">
                 <Wallet className="size-3 text-emerald-600" /> Saldo Siap Ditarik
               </p>
-              <p className="text-xl font-black tabular-nums text-foreground mt-0.5">
+              <p className="text-xl font-semibold tabular-nums text-foreground mt-0.5">
                 {rupiah(availableBalance)}
               </p>
             </div>
@@ -239,7 +239,7 @@ export function WithdrawalDrawer({
               <p className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1">
                 <ShieldCheck className="size-3 text-primary" /> Total Dicairkan
               </p>
-              <p className="text-lg font-bold tabular-nums text-muted-foreground mt-0.5">
+              <p className="text-lg font-medium tabular-nums text-muted-foreground mt-0.5">
                 {rupiah(summary?.midtrans_total_withdrawn ?? 0)}
               </p>
             </div>
@@ -247,10 +247,10 @@ export function WithdrawalDrawer({
 
           <Tabs value={tab} onValueChange={(v) => setTab(v as 'withdraw' | 'history')} className="mt-3">
             <TabsList className="grid w-full grid-cols-2 h-9 p-1 bg-muted/60 rounded-xl">
-              <TabsTrigger value="withdraw" className="text-xs font-bold rounded-lg gap-1.5">
+              <TabsTrigger value="withdraw" className="text-xs font-medium rounded-lg gap-1.5">
                 <ArrowDownToLine className="size-3.5" /> Formulir Tarik Dana
               </TabsTrigger>
-              <TabsTrigger value="history" className="text-xs font-bold rounded-lg gap-1.5">
+              <TabsTrigger value="history" className="text-xs font-medium rounded-lg gap-1.5">
                 <History className="size-3.5" /> Riwayat Penarikan
               </TabsTrigger>
             </TabsList>
@@ -263,7 +263,7 @@ export function WithdrawalDrawer({
               {/* Jumlah Penarikan */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <Label htmlFor="wd-amount" className="text-xs font-bold">
+                  <Label htmlFor="wd-amount" className="text-xs font-medium">
                     Jumlah Penarikan (Rp) <span className="text-destructive">*</span>
                   </Label>
                   <span className="text-[11px] text-muted-foreground font-mono">
@@ -271,7 +271,7 @@ export function WithdrawalDrawer({
                   </span>
                 </div>
                 <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-muted-foreground">
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-medium text-muted-foreground">
                     Rp
                   </span>
                   <Input
@@ -284,7 +284,7 @@ export function WithdrawalDrawer({
                       setAmountStr(clean)
                     }}
                     placeholder="0"
-                    className="h-12 pl-10 text-lg font-extrabold tabular-nums rounded-xl"
+                    className="h-12 pl-10 text-lg font-semibold tabular-nums rounded-xl"
                     required
                   />
                 </div>
@@ -307,7 +307,7 @@ export function WithdrawalDrawer({
                     size="sm"
                     onClick={() => handlePercentage(100)}
                     disabled={availableBalance < 10000}
-                    className="h-7 px-2.5 text-[11px] font-bold rounded-lg text-primary border-primary/30 hover:bg-primary/5"
+                    className="h-7 px-2.5 text-[11px] font-medium rounded-lg text-primary border-primary/30 hover:bg-primary/5"
                   >
                     Tarik Semua (100%)
                   </Button>
@@ -346,7 +346,7 @@ export function WithdrawalDrawer({
 
               {/* Pilihan Bank */}
               <div className="space-y-1.5">
-                <Label htmlFor="wd-bank" className="text-xs font-bold">
+                <Label htmlFor="wd-bank" className="text-xs font-medium">
                   Bank Tujuan <span className="text-destructive">*</span>
                 </Label>
                 <select
@@ -376,7 +376,7 @@ export function WithdrawalDrawer({
 
               {/* Nomor Rekening */}
               <div className="space-y-1.5">
-                <Label htmlFor="wd-acc-num" className="text-xs font-bold">
+                <Label htmlFor="wd-acc-num" className="text-xs font-medium">
                   Nomor Rekening Bank <span className="text-destructive">*</span>
                 </Label>
                 <Input
@@ -386,14 +386,14 @@ export function WithdrawalDrawer({
                   placeholder="Contoh: 1234567890"
                   value={accountNumber}
                   onChange={(e) => setAccountNumber(e.target.value.replace(/[^0-9]/g, ''))}
-                  className="h-11 font-mono text-base font-bold rounded-xl"
+                  className="h-11 font-mono text-base font-medium rounded-xl"
                   required
                 />
               </div>
 
               {/* Nama Pemilik Rekening */}
               <div className="space-y-1.5">
-                <Label htmlFor="wd-acc-name" className="text-xs font-bold">
+                <Label htmlFor="wd-acc-name" className="text-xs font-medium">
                   Nama Pemilik Rekening (Sesuai Buku Tabungan) <span className="text-destructive">*</span>
                 </Label>
                 <Input
@@ -402,7 +402,7 @@ export function WithdrawalDrawer({
                   placeholder="Contoh: YOGA PRASETYA"
                   value={accountHolder}
                   onChange={(e) => setAccountHolder(e.target.value.toUpperCase())}
-                  className="h-11 font-bold rounded-xl"
+                  className="h-11 font-medium rounded-xl"
                   required
                 />
               </div>
@@ -423,8 +423,8 @@ export function WithdrawalDrawer({
               </div>
 
               {/* Info Rekening Midtrans & Auto-Payout */}
-              <div className="rounded-2xl border border-sky-500/20 bg-sky-500/5 p-3 text-xs space-y-1.5 text-sky-950 dark:text-sky-200">
-                <div className="flex items-center gap-1.5 font-bold">
+              <div className="rounded-xl border border-sky-500/20 bg-sky-500/5 p-3 text-xs space-y-1.5 text-sky-950 dark:text-sky-200">
+                <div className="flex items-center gap-1.5 font-medium">
                   <ShieldCheck className="size-4 text-sky-600 dark:text-sky-400" />
                   <span>Sinkronisasi Rekening Midtrans</span>
                 </div>
@@ -440,18 +440,18 @@ export function WithdrawalDrawer({
               </div>
 
               {/* Ringkasan Penarikan Standar Industri */}
-              <div className="rounded-2xl border bg-muted/30 p-3.5 space-y-2 text-xs">
+              <div className="rounded-xl border bg-muted/30 p-3.5 space-y-2 text-xs">
                 <div className="flex items-center justify-between text-muted-foreground">
                   <span>Nominal Penarikan</span>
-                  <span className="font-bold tabular-nums text-foreground">{rupiah(parsedAmount || 0)}</span>
+                  <span className="font-medium tabular-nums text-foreground">{rupiah(parsedAmount || 0)}</span>
                 </div>
                 <div className="flex items-center justify-between text-muted-foreground">
                   <span>Biaya Transfer Payout Midtrans</span>
-                  <span className="font-bold text-muted-foreground tabular-nums">
+                  <span className="font-medium text-muted-foreground tabular-nums">
                     {summary?.midtrans_payout_fee ? rupiah(summary.midtrans_payout_fee) : 'Rp5.000'}
                   </span>
                 </div>
-                <div className="border-t pt-2 flex items-center justify-between font-extrabold text-sm text-foreground">
+                <div className="border-t pt-2 flex items-center justify-between font-semibold text-sm text-foreground">
                   <span>Estimasi Masuk Rekening</span>
                   <span className="text-base text-primary tabular-nums">
                     {rupiah(Math.max(0, (parsedAmount || 0) - (summary?.midtrans_payout_fee ?? 5000)))}
@@ -478,7 +478,7 @@ export function WithdrawalDrawer({
                 <Button
                   type="submit"
                   disabled={loading || !isAmountValid || !accountNumber || !accountHolder}
-                  className="h-11 px-6 text-sm font-extrabold rounded-xl bg-primary text-primary-foreground gap-2"
+                  className="h-11 px-6 text-sm font-semibold rounded-xl bg-primary text-primary-foreground gap-2"
                 >
                   {loading ? (
                     <>
@@ -504,26 +504,26 @@ export function WithdrawalDrawer({
               </span>
 
               <div>
-                <h3 className="text-xl font-extrabold">Penarikan Dana Berhasil Diproses!</h3>
+                <h3 className="text-xl font-semibold">Penarikan Dana Berhasil Diproses!</h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
                   Dana telah dicatat dan dalam proses pencairan ke rekening tujuan.
                 </p>
               </div>
 
-              <div className="w-full max-w-md rounded-2xl border bg-muted/20 p-4 text-left space-y-2.5 text-xs">
+              <div className="w-full max-w-md rounded-xl border bg-muted/20 p-4 text-left space-y-2.5 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">Nomor Referensi</span>
                   <button
                     type="button"
                     onClick={() => handleCopyRef(successReceipt.referenceNo)}
-                    className="font-mono font-bold text-foreground flex items-center gap-1 hover:text-primary"
+                    className="font-mono font-medium text-foreground flex items-center gap-1 hover:text-primary"
                   >
                     {successReceipt.referenceNo} <Copy className="size-3" />
                   </button>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">Jumlah Penarikan</span>
-                  <span className="font-bold text-sm text-foreground tabular-nums">
+                  <span className="font-medium text-sm text-foreground tabular-nums">
                     {rupiah(successReceipt.amount)}
                   </span>
                 </div>
@@ -533,15 +533,15 @@ export function WithdrawalDrawer({
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">Nomor Rekening</span>
-                  <span className="font-mono font-bold text-foreground">{successReceipt.accountNumber}</span>
+                  <span className="font-mono font-medium text-foreground">{successReceipt.accountNumber}</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">Nama Penerima</span>
-                  <span className="font-bold text-foreground">{successReceipt.accountHolder}</span>
+                  <span className="font-medium text-foreground">{successReceipt.accountHolder}</span>
                 </div>
                 <div className="border-t pt-2 flex items-center justify-between">
                   <span className="text-muted-foreground">Sisa Saldo Midtrans</span>
-                  <span className="font-bold text-foreground tabular-nums">
+                  <span className="font-medium text-foreground tabular-nums">
                     {rupiah(successReceipt.remainingBalance)}
                   </span>
                 </div>
@@ -563,7 +563,7 @@ export function WithdrawalDrawer({
                 <Button
                   type="button"
                   onClick={onClose}
-                  className="h-10 px-5 text-xs font-bold rounded-xl bg-primary text-primary-foreground"
+                  className="h-10 px-5 text-xs font-medium rounded-xl bg-primary text-primary-foreground"
                 >
                   Selesai
                 </Button>
@@ -575,7 +575,7 @@ export function WithdrawalDrawer({
           {tab === 'history' && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-muted-foreground">
+                <span className="text-xs font-medium text-muted-foreground">
                   Riwayat Pencairan Dana
                 </span>
                 <Button
@@ -596,9 +596,9 @@ export function WithdrawalDrawer({
                   Memuat riwayat penarikan…
                 </div>
               ) : withdrawals.length === 0 ? (
-                <div className="rounded-2xl border-2 border-dashed p-8 text-center space-y-1 text-muted-foreground">
+                <div className="rounded-xl border border-dashed p-8 text-center space-y-1 text-muted-foreground">
                   <Landmark className="size-8 mx-auto mb-2 text-muted-foreground/60" />
-                  <p className="text-sm font-bold text-foreground">Belum ada riwayat penarikan</p>
+                  <p className="text-sm font-medium text-foreground">Belum ada riwayat penarikan</p>
                   <p className="text-xs">
                     Penarikan saldo yang berhasil diproses akan tercatat otomatis di sini.
                   </p>
@@ -608,15 +608,15 @@ export function WithdrawalDrawer({
                   {withdrawals.map((w) => (
                     <div
                       key={w.id}
-                      className="rounded-2xl border bg-card p-3.5 space-y-2 text-xs shadow-xs transition hover:border-primary/40"
+                      className="rounded-xl border bg-card p-3.5 space-y-2 text-xs shadow-xs transition hover:border-primary/40"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-mono font-bold text-foreground flex items-center gap-1.5">
+                        <span className="font-mono font-medium text-foreground flex items-center gap-1.5">
                           <Building className="size-3.5 text-primary" />
                           {w.reference_no}
                         </span>
                         <span
-                          className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase ${
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                             w.status === 'COMPLETED'
                               ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
                               : w.status === 'PROCESSING' || w.status === 'PENDING'
@@ -630,7 +630,7 @@ export function WithdrawalDrawer({
 
                       <div className="flex items-end justify-between border-t pt-2">
                         <div>
-                          <p className="font-bold text-foreground text-sm">
+                          <p className="font-medium text-foreground text-sm">
                             {w.bank_name} · <span className="font-mono">{w.account_number}</span>
                           </p>
                           <p className="text-[11px] text-muted-foreground">a.n. {w.account_holder}</p>
@@ -645,7 +645,7 @@ export function WithdrawalDrawer({
                           </p>
                         </div>
                         <div className="text-right">
-                          <p className="text-base font-black text-emerald-600 dark:text-emerald-400 tabular-nums">
+                          <p className="text-base font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
                             +{rupiah(w.amount)}
                           </p>
                           <p className="text-[10px] text-muted-foreground">Bebas biaya</p>

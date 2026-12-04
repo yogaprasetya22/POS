@@ -106,7 +106,7 @@ export function StaffList() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl sm:text-2xl font-bold tracking-tight">Tim & Akses Staf</h2>
+        <h2 className="text-xl sm:text-2xl font-medium tracking-tight">Tim & Akses Staf</h2>
         <p className="text-xs sm:text-sm text-muted-foreground">
           Kelola siapa saja yang memiliki akses ke operasional kasir, dapur, dan laporan admin toko Anda.
         </p>
@@ -117,12 +117,12 @@ export function StaffList() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Left Column: Staff Members List (7 cols) */}
         <div className="space-y-4 lg:col-span-7">
-          <Card className="rounded-2xl border">
+          <Card className="rounded-xl border">
             <CardHeader className="pb-3 border-b">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Users className="size-5 text-primary" />
-                  <CardTitle className="text-base font-bold">Daftar Anggota Tim</CardTitle>
+                  <CardTitle className="text-base font-medium">Daftar Anggota Tim</CardTitle>
                 </div>
                 <Badge variant="secondary" className="font-medium text-xs">
                   {staff.length} orang terdaftar
@@ -141,7 +141,7 @@ export function StaffList() {
                     <m.div {...appear(idx)} key={s.user_id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 hover:bg-muted/30 transition-colors">
                       <div className="flex items-center gap-3 min-w-0">
                         <Avatar className="size-10 border">
-                          <AvatarFallback className={isOwner ? 'bg-primary/10 text-primary font-bold' : 'bg-muted text-muted-foreground font-semibold'}>
+                          <AvatarFallback className={isOwner ? 'bg-primary/10 text-primary font-medium' : 'bg-muted text-muted-foreground font-semibold'}>
                             {((s.display_name || s.email)?.[0] ?? '?').toUpperCase()}
                           </AvatarFallback>
                         </Avatar>
@@ -228,9 +228,9 @@ export function StaffList() {
         {/* Right Column: Add Staff & Role Guidance (5 cols) */}
         <div className="space-y-4 lg:col-span-5">
           {/* Add Staff Card */}
-          <Card className="rounded-2xl border">
+          <Card className="rounded-xl border">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base font-bold flex items-center gap-2">
+              <CardTitle className="text-base font-medium flex items-center gap-2">
                 <UserPlus className="size-4 text-primary" />
                 Tambah Anggota Baru
               </CardTitle>
@@ -279,12 +279,12 @@ export function StaffList() {
 
           {/* Role explanation alerts */}
           <div className="space-y-3">
-            <div className="rounded-2xl border bg-card p-4 shadow-xs flex items-start gap-3">
+            <div className="rounded-xl border bg-card p-4 shadow-xs flex items-start gap-3">
               <div className="grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
                 <ShieldCheck className="size-4" />
               </div>
               <div className="space-y-2 text-xs">
-                <span className="font-bold text-foreground">Izin tiap peran</span>
+                <span className="font-medium text-foreground">Izin tiap peran</span>
                 <ul className="space-y-1.5 text-muted-foreground leading-relaxed">
                   {ROLE_ITEMS.map((r) => (
                     <li key={r.value}>

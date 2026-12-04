@@ -87,7 +87,7 @@ export function ExtrasBox({ config, code, onCode, member, onMember, redeem, onRe
               }
             }}
           >
-            <Input value={draftCode} onChange={(e) => setDraftCode(e.target.value.toUpperCase())} placeholder="Opsional" className="h-11 flex-1 font-mono uppercase placeholder:font-sans placeholder:normal-case" maxLength={20} aria-label="Kode promo atau voucher" />
+            <Input value={draftCode} onChange={(e) => setDraftCode(e.target.value.toUpperCase())} placeholder="Opsional" className="h-11 flex-1 font-mono placeholder:font-sans placeholder:normal-case" maxLength={20} aria-label="Kode promo atau voucher" />
             <Button type="submit" variant="outline" className="h-11 px-4" disabled={!draftCode.trim()}>Pakai</Button>
           </form>
         )}

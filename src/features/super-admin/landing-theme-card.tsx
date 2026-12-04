@@ -31,10 +31,10 @@ export function LandingThemeCard() {
   }
 
   return (
-    <Card className="gap-3 rounded-2xl border p-5 shadow-xs">
+    <Card className="gap-3 rounded-xl border p-5 shadow-xs">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="flex items-center gap-2 text-base font-bold"><Palette className="size-5 text-primary" /> Warna landing page</h2>
+          <h2 className="flex items-center gap-2 text-base font-medium"><Palette className="size-5 text-primary" /> Warna landing page</h2>
           <p className="text-sm text-muted-foreground">Dipakai di halaman depan, masuk, dan daftar. Setelah login, aplikasi tetap memakai warna masing-masing toko.</p>
         </div>
         <a href="/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
@@ -52,11 +52,11 @@ export function LandingThemeCard() {
               aria-checked={on}
               disabled={saving !== null}
               onClick={() => void pick(k)}
-              className={`flex flex-col items-center gap-1.5 rounded-xl border-2 p-2 transition-colors disabled:opacity-60 ${on ? 'border-foreground' : 'border-transparent hover:bg-muted'}`}
+              className={`flex flex-col items-center gap-1.5 rounded-xl border p-2 transition-colors disabled:opacity-60 ${on ? 'border-foreground' : 'border-transparent hover:bg-muted'}`}
             >
               <span className="grid size-10 place-items-center rounded-full text-white" style={{ background: swatch(k) }}>
                 {on && <Check className="size-5" />}
-                {saving === k && <span className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />}
+                {saving === k && <span className="size-4 animate-spin rounded-full border border-white/40 border-t-white" />}
               </span>
               <span className="text-xs font-semibold">{THEMES[k].label}</span>
             </button>

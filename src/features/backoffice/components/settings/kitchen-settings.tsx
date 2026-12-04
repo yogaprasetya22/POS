@@ -42,10 +42,10 @@ export function KitchenSettings({ config, onSaved }: { config: StoreConfig | nul
 
   return (
     <SectionCard title="Dapur" hint="Tidak semua warung punya perangkat di dapur. Pilih yang sesuai." className="[&>div]:space-y-5">
-      <label className="flex cursor-pointer items-start gap-4 rounded-xl border-2 p-4">
+      <label className="flex cursor-pointer items-start gap-4 rounded-xl border p-4">
         <ChefHat className="mt-0.5 size-7 shrink-0 text-primary" aria-hidden />
         <span className="flex-1">
-          <span className="block text-base font-bold">Pakai layar dapur</span>
+          <span className="block text-base font-medium">Pakai layar dapur</span>
           <span className="mt-1 block text-base text-muted-foreground">
             {useScreen
               ? 'Nyala: tukang masak menandai “Siap diambil” dari layar Dapur. Kasir diberi tahu saat pesanan siap.'
@@ -56,7 +56,7 @@ export function KitchenSettings({ config, onSaved }: { config: StoreConfig | nul
       </label>
 
       <div className="space-y-2">
-        <label htmlFor="cook-min" className="block text-base font-bold">Perkiraan waktu masak</label>
+        <label htmlFor="cook-min" className="block text-base font-medium">Perkiraan waktu masak</label>
         <p className="text-base text-muted-foreground">
           Lewat dari waktu ini, pesanan diberi tanda kuning di Antrean{useScreen ? '' : ' dan kasir diingatkan untuk mengecek ke dapur'}.
         </p>
@@ -76,7 +76,7 @@ export function KitchenSettings({ config, onSaved }: { config: StoreConfig | nul
 
       <ErrorAlert message={error} />
       {saved && !dirty && <p role="status" className="text-base font-semibold text-emerald-700 dark:text-emerald-400">Pengaturan dapur tersimpan.</p>}
-      <Button className="h-12 px-6 text-base font-bold" disabled={busy || !dirty || !valid} onClick={save}>
+      <Button className="h-12 px-6 text-base font-medium" disabled={busy || !dirty || !valid} onClick={save}>
         {busy ? 'Menyimpan…' : 'Simpan pengaturan dapur'}
       </Button>
     </SectionCard>

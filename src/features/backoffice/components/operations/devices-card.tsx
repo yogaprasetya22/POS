@@ -35,9 +35,9 @@ export function DevicesCard() {
   }
 
   return (
-    <Card className="rounded-2xl border">
+    <Card className="rounded-xl border">
       <CardHeader className="border-b pb-3">
-        <CardTitle className="flex items-center gap-2 text-base font-bold"><MonitorSmartphone className="size-5 text-primary" /> Perangkat kasir</CardTitle>
+        <CardTitle className="flex items-center gap-2 text-base font-medium"><MonitorSmartphone className="size-5 text-primary" /> Perangkat kasir</CardTitle>
         <CardDescription className="text-xs">
           Buka halaman ini <strong>di tablet/PC kasir</strong> (login sebagai owner/manager), lalu tekan tombol di bawah. Setelah itu kasir cukup pilih nama + PIN.
         </CardDescription>

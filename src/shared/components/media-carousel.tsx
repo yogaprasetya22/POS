@@ -245,7 +245,7 @@ function FullVideo({ src, alt, onClose }: { src: string; alt: string; onClose: (
       <button type="button" onClick={() => setMuted((m) => !m)} aria-label={muted ? 'Nyalakan suara' : 'Matikan suara'} className="absolute right-3 top-[max(0.75rem,env(safe-area-inset-top))] grid size-10 place-items-center rounded-full bg-black/45 text-white backdrop-blur">
         {muted ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />}
       </button>
-      {alt && <p className="pointer-events-none absolute inset-x-4 bottom-[max(1.25rem,env(safe-area-inset-bottom))] text-base font-bold text-white drop-shadow">{alt}</p>}
+      {alt && <p className="pointer-events-none absolute inset-x-4 bottom-[max(1.25rem,env(safe-area-inset-bottom))] text-base font-medium text-white drop-shadow">{alt}</p>}
     </div>
   )
 }

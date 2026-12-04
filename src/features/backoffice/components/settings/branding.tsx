@@ -40,11 +40,11 @@ export function LogoPicker({ config, onSaved }: { config: StoreConfig | null; on
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <div className="flex h-20 w-36 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-dashed bg-white p-2">
+      <div className="flex h-20 w-36 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed bg-white p-2">
         {logo ? <img src={logo} alt="Logo struk" className="max-h-full max-w-full object-contain [image-rendering:pixelated]" /> : <span className="text-sm text-muted-foreground">Belum ada logo</span>}
       </div>
       <div className="flex flex-col gap-2">
-        <label className={`inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full border-2 px-4 text-base font-medium hover:bg-muted ${busy ? 'pointer-events-none opacity-50' : ''}`}>
+        <label className={`inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full border px-4 text-base font-medium hover:bg-muted ${busy ? 'pointer-events-none opacity-50' : ''}`}>
           <ImagePlus className="size-5" aria-hidden /> {busy ? 'Menyimpan…' : logo ? 'Ganti logo' : 'Pilih logo'}
           <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = '' }} />
         </label>
@@ -89,7 +89,7 @@ export function ThemePicker({ config, onSaved }: { config: StoreConfig | null; o
             aria-checked={on}
             disabled={!!busy}
             onClick={() => void choose(k)}
-            className={`flex items-center gap-3 rounded-2xl border-2 bg-card p-3 text-left transition-colors ${on ? 'border-foreground' : 'hover:bg-muted'}`}
+            className={`flex items-center gap-3 rounded-xl border bg-card p-3 text-left transition-colors ${on ? 'border-foreground' : 'hover:bg-muted'}`}
           >
             <span className="grid size-10 shrink-0 place-items-center rounded-full text-white" style={{ background: swatch(k) }}>
               {on && <Check className="size-5" aria-hidden />}
@@ -139,7 +139,7 @@ function Mock({ t, color }: { t: BuyerTemplate; color: string }) {
       body = <div className="grid h-full grid-cols-4 grid-rows-2 gap-1">{Array.from({ length: 8 }, (_, i) => <div key={i} className="relative rounded" style={{ background: photo }}><div className="absolute bottom-0.5 left-0.5 h-1.5 w-1/2 rounded-sm bg-black/60" /></div>)}</div>
       break
     case 'pastel':
-      body = <div className="grid h-full grid-cols-3 gap-1.5">{[0, 1, 2].map((i) => <div key={i} className="flex flex-col items-center justify-center gap-1 rounded-2xl" style={{ background: card }}><div className="size-7 rounded-full border-2 border-white shadow" style={{ background: photo }} />{bar('60%')}<div className="h-2 w-1/2 rounded-full" style={{ background: `color-mix(in oklch, ${color} 30%, white)` }} /></div>)}</div>
+      body = <div className="grid h-full grid-cols-3 gap-1.5">{[0, 1, 2].map((i) => <div key={i} className="flex flex-col items-center justify-center gap-1 rounded-xl" style={{ background: card }}><div className="size-7 rounded-full border border-white shadow" style={{ background: photo }} />{bar('60%')}<div className="h-2 w-1/2 rounded-full" style={{ background: `color-mix(in oklch, ${color} 30%, white)` }} /></div>)}</div>
       break
     case 'label':
       body = <div className="grid h-full grid-cols-3 gap-1.5">{[0, 1, 2].map((i) => <div key={i} className="relative flex flex-col overflow-hidden rounded-lg shadow-sm" style={{ background: card }}><div className="flex-1" style={{ background: photo }} /><div className="absolute left-0 top-1.5 h-2 w-1/2 rounded-r" style={{ background: color }} /><div className="p-1">{bar('80%', '#444')}</div></div>)}</div>
@@ -151,7 +151,7 @@ function Mock({ t, color }: { t: BuyerTemplate; color: string }) {
       body = <div className="grid h-full grid-cols-3 gap-1.5">{[0, 1, 2].map((i) => <div key={i} className="flex flex-col gap-1 rounded-xl border border-white/70 bg-white/50 p-1 backdrop-blur"><div className="flex-1 rounded-lg" style={{ background: photo }} /><div className="flex items-center justify-between">{bar('45%')}{dot}</div></div>)}</div>
       break
     case 'neo':
-      body = <div className="grid h-full grid-cols-3 gap-2">{[0, 1, 2].map((i) => <div key={i} className="flex flex-col gap-1 rounded-md border-2 border-black bg-white p-1 shadow-[2px_2px_0_#000]"><div className="flex-1 rounded border-2 border-black" style={{ background: photo }} /><div className="flex items-center justify-between"><div className="h-2 w-1/2 rounded-sm border border-black" style={{ background: color }} /><div className="size-3 rounded-sm border-2 border-black bg-amber-300" /></div></div>)}</div>
+      body = <div className="grid h-full grid-cols-3 gap-2">{[0, 1, 2].map((i) => <div key={i} className="flex flex-col gap-1 rounded-md border border-black bg-white p-1 shadow-[2px_2px_0_#000]"><div className="flex-1 rounded border border-black" style={{ background: photo }} /><div className="flex items-center justify-between"><div className="h-2 w-1/2 rounded-sm border border-black" style={{ background: color }} /><div className="size-3 rounded-sm border border-black bg-amber-300" /></div></div>)}</div>
       break
     case 'reel':
       body = <div className="grid h-full grid-cols-4 gap-1">{[0, 1, 2, 3].map((i) => <div key={i} className="relative overflow-hidden rounded-lg bg-neutral-800"><div className="absolute inset-0" style={{ background: 'linear-gradient(to top, #000a, transparent), #8a8f9a' }} /><div className="absolute left-1 top-1 h-1.5 w-1/2 rounded-full bg-white/60" /><div className="absolute bottom-1 left-1 right-1 space-y-0.5">{bar('80%', '#fff')}{bar('45%', '#fff')}</div></div>)}</div>
@@ -160,7 +160,7 @@ function Mock({ t, color }: { t: BuyerTemplate; color: string }) {
       body = <div className="grid h-full grid-cols-3 gap-2 px-1">{[0, 1, 2].map((i) => <div key={i} className={`flex flex-col gap-1 bg-white p-1 pb-1.5 shadow ${i % 2 ? 'rotate-3' : '-rotate-3'}`}><div className="flex-1" style={{ background: photo }} />{bar('60%', '#777')}</div>)}</div>
       break
     case 'aurora':
-      body = <div className="grid h-full grid-cols-3 gap-1.5">{[0, 1, 2].map((i) => <div key={i} className="flex flex-col gap-1 rounded-2xl bg-white/90 p-1 shadow"><div className="flex-1 rounded-xl" style={{ background: photo }} /><div className="flex items-center justify-between">{bar('40%', color)}<div className="size-3 rounded-full" style={{ background: `linear-gradient(135deg, ${color}, #d946ef)` }} /></div></div>)}</div>
+      body = <div className="grid h-full grid-cols-3 gap-1.5">{[0, 1, 2].map((i) => <div key={i} className="flex flex-col gap-1 rounded-xl bg-white/90 p-1 shadow"><div className="flex-1 rounded-xl" style={{ background: photo }} /><div className="flex items-center justify-between">{bar('40%', color)}<div className="size-3 rounded-full" style={{ background: `linear-gradient(135deg, ${color}, #d946ef)` }} /></div></div>)}</div>
       break
     case 'mewah':
       body = <div className="flex h-full flex-col justify-center gap-2 px-1">{[0, 1, 2].map((i) => <div key={i} className="flex items-center gap-2 border-b border-[#c9a54c]/30 pb-1"><div className="size-6 ring-1 ring-[#c9a54c]/60" style={{ background: photo }} /><div className="flex-1 space-y-1">{bar('55%', '#d8d2c2')}{bar('25%', '#c9a54c')}</div></div>)}</div>
@@ -169,7 +169,7 @@ function Mock({ t, color }: { t: BuyerTemplate; color: string }) {
       body = <div className="flex h-full flex-col gap-1.5">{[0, 1].map((i) => <div key={i} className="relative flex-1 overflow-hidden rounded-lg" style={{ background: photo }}><div className="absolute bottom-1 left-1.5 w-1/2 space-y-1">{bar('90%', '#fff')}</div><div className="absolute bottom-1 right-1.5">{dot}</div></div>)}</div>
       break
     case 'retro':
-      body = <div className="grid h-full grid-cols-3 gap-1.5">{[0, 1, 2].map((i) => <div key={i} className="flex flex-col gap-1 rounded-2xl border-2 border-[#3b2a1a] bg-[#fff6e6] p-1"><div className="flex-1 rounded-xl border-2 border-[#3b2a1a]" style={{ background: photo }} /><div className="flex items-center justify-between">{bar('45%', '#3b2a1a')}<div className="size-3 rounded-full bg-[#ff6b35]" /></div></div>)}</div>
+      body = <div className="grid h-full grid-cols-3 gap-1.5">{[0, 1, 2].map((i) => <div key={i} className="flex flex-col gap-1 rounded-xl border border-[#3b2a1a] bg-[#fff6e6] p-1"><div className="flex-1 rounded-xl border border-[#3b2a1a]" style={{ background: photo }} /><div className="flex items-center justify-between">{bar('45%', '#3b2a1a')}<div className="size-3 rounded-full bg-[#ff6b35]" /></div></div>)}</div>
       break
     case 'split':
       body = <div className="grid h-full grid-cols-2 gap-1.5">{[0, 1].map((i) => <div key={i} className="flex gap-1 overflow-hidden rounded-xl" style={{ background: card }}><div className="w-2/5" style={{ background: photo }} /><div className="flex-1 space-y-1 py-1.5 pr-1">{bar('80%', '#555')}{bar('60%')}{bar('40%', color)}</div></div>)}</div>
@@ -204,10 +204,10 @@ export function BuyerTemplatePicker({ config, onSaved }: { config: StoreConfig |
       {BUYER_TEMPLATE_KEYS.map((k) => {
         const on = current === k
         return (
-          <div key={k} className={`space-y-2 rounded-2xl border-2 bg-card p-3 ${on ? 'border-primary bg-primary/5' : ''}`}>
+          <div key={k} className={`space-y-2 rounded-xl border bg-card p-3 ${on ? 'border-primary bg-primary/5' : ''}`}>
             <button type="button" role="radio" aria-checked={on} disabled={busy} onClick={() => void choose(k)} className="block w-full space-y-2 text-left">
               <Mock t={k} color={color} />
-              <span className="flex items-center justify-between gap-2 text-lg font-bold">
+              <span className="flex items-center justify-between gap-2 text-lg font-medium">
                 {BUYER_TEMPLATES[k].label}
                 {on && <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-sm text-primary-foreground"><Check className="size-4" aria-hidden /> Dipakai</span>}
               </span>
@@ -272,11 +272,11 @@ export function StoreIdentity({ config, onSaved }: { config: StoreConfig | null;
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
-        <div className="grid size-20 place-items-center overflow-hidden rounded-2xl border-2 border-dashed bg-white">
+        <div className="grid size-20 place-items-center overflow-hidden rounded-xl border border-dashed bg-white">
           {logo ? <img src={logo} alt="Logo toko" className="size-full object-cover" /> : <span className="px-1 text-center text-sm text-muted-foreground">Belum ada logo</span>}
         </div>
         <div className="flex flex-col gap-2">
-          <label className={`inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full border-2 px-4 text-base font-medium hover:bg-muted ${busy ? 'pointer-events-none opacity-50' : ''}`}>
+          <label className={`inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full border px-4 text-base font-medium hover:bg-muted ${busy ? 'pointer-events-none opacity-50' : ''}`}>
             <ImagePlus className="size-5" aria-hidden /> {busy ? 'Menyimpan…' : logo ? 'Ganti logo' : 'Pilih logo'}
             <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = '' }} />
           </label>
@@ -291,7 +291,7 @@ export function StoreIdentity({ config, onSaved }: { config: StoreConfig | null;
         <label htmlFor="st-tagline" className="block text-base font-semibold">Slogan / deskripsi singkat toko</label>
         <div className="flex flex-wrap gap-2">
           <Input id="st-tagline" value={text} maxLength={120} onChange={(e) => setTagline(e.target.value)} placeholder="Contoh: Kopi & masakan rumahan sejak 2015" className="h-12 min-w-56 flex-1 text-base" />
-          <Button className="h-12 px-5 text-base font-bold" disabled={busy || text === (config?.tagline ?? '')} onClick={() => void store(logo, text, 'Slogan tersimpan.')}>Simpan slogan</Button>
+          <Button className="h-12 px-5 text-base font-medium" disabled={busy || text === (config?.tagline ?? '')} onClick={() => void store(logo, text, 'Slogan tersimpan.')}>Simpan slogan</Button>
         </div>
       </div>
     </div>

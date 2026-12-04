@@ -59,15 +59,15 @@ export function StockList({
             type="button"
             aria-pressed={filter === t.key}
             onClick={() => setFilter(filter === t.key && t.key !== 'all' ? 'all' : t.key)}
-            className={`rounded-2xl border-2 bg-card px-4 py-3 text-left transition-colors ${filter === t.key ? 'border-primary bg-primary/5' : 'hover:bg-muted'}`}
+            className={`rounded-xl border bg-card px-4 py-3 text-left transition-colors ${filter === t.key ? 'border-primary bg-primary/5' : 'hover:bg-muted'}`}
           >
             <span className="block text-base font-semibold text-muted-foreground">{t.label}</span>
-            <span className={`block text-3xl font-extrabold tabular-nums ${t.tone}`}>{t.value}</span>
+            <span className={`block text-3xl font-semibold tabular-nums ${t.tone}`}>{t.value}</span>
           </button>
         ))}
-        <div className="rounded-2xl border-2 bg-card px-4 py-3">
+        <div className="rounded-xl border bg-card px-4 py-3">
           <span className="block text-base font-semibold text-muted-foreground">Nilai stok</span>
-          <span className="block text-2xl font-extrabold tabular-nums">{rupiah(Math.round(value))}</span>
+          <span className="block text-2xl font-semibold tabular-nums">{rupiah(Math.round(value))}</span>
         </div>
       </div>
 
@@ -76,7 +76,7 @@ export function StockList({
           <Search className="absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari bahan…" aria-label="Cari bahan" className="h-12 pl-11 text-base" />
         </div>
-        <Button variant="outline" className="h-12 border-2 px-4 text-base" onClick={onNew}>
+        <Button variant="outline" className="h-12 border px-4 text-base" onClick={onNew}>
           <Plus /> Bahan baru
         </Button>
       </div>
@@ -86,12 +86,12 @@ export function StockList({
           const lv = LEVEL[levelOf(i)]
           const n = codesOf(i.id)
           return (
-            <li key={i.id} className="space-y-3 rounded-2xl border-2 bg-card p-4">
+            <li key={i.id} className="space-y-3 rounded-xl border bg-card p-4">
               <div className="flex items-start gap-3">
                 <div className="min-w-0 flex-1">
-                  <p className="flex flex-wrap items-center gap-2 text-lg font-bold">
+                  <p className="flex flex-wrap items-center gap-2 text-lg font-medium">
                     <span className="truncate">{i.name}</span>
-                    <span className={`rounded-full px-2.5 py-0.5 text-sm font-bold ${lv.pill}`}>{lv.label}</span>
+                    <span className={`rounded-full px-2.5 py-0.5 text-sm font-medium ${lv.pill}`}>{lv.label}</span>
                   </p>
                   <p className="text-sm text-muted-foreground">
                     Minimum {fmtQty(i.min_stock)} {i.unit} · {rupiah(i.cost)}/{i.unit}
@@ -103,14 +103,14 @@ export function StockList({
                   </p>
                 </div>
                 <p className="shrink-0 text-right">
-                  <span className="block text-2xl font-extrabold tabular-nums">{fmtQty(i.stock)}</span>
+                  <span className="block text-2xl font-semibold tabular-nums">{fmtQty(i.stock)}</span>
                   <span className="block text-sm text-muted-foreground">{i.unit}</span>
                 </p>
               </div>
               <div className="grid grid-cols-3 gap-2">
-                <Button variant="outline" className="h-11 border-2 text-base" aria-label={`Barang masuk ${i.name}`} onClick={() => onBuy(i.id)}><PackagePlus /> Masuk</Button>
-                <Button variant="outline" className="h-11 border-2 text-base" aria-label={`Catat terbuang ${i.name}`} disabled={i.stock <= 0} onClick={() => onWaste(i)}><PackageMinus /> Terbuang</Button>
-                <Button variant="outline" className="h-11 border-2 text-base" aria-label={`Ubah ${i.name}`} onClick={() => onEdit(i)}><Pencil /> Ubah</Button>
+                <Button variant="outline" className="h-11 border text-base" aria-label={`Barang masuk ${i.name}`} onClick={() => onBuy(i.id)}><PackagePlus /> Masuk</Button>
+                <Button variant="outline" className="h-11 border text-base" aria-label={`Catat terbuang ${i.name}`} disabled={i.stock <= 0} onClick={() => onWaste(i)}><PackageMinus /> Terbuang</Button>
+                <Button variant="outline" className="h-11 border text-base" aria-label={`Ubah ${i.name}`} onClick={() => onEdit(i)}><Pencil /> Ubah</Button>
               </div>
             </li>
           )

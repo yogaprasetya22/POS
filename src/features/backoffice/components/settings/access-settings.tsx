@@ -50,12 +50,12 @@ export function ShiftNamesSettings() {
     <SectionCard title="Daftar shift" hint="Kasir memilih salah satu saat membuka shift. Jam kerja opsional: dipakai untuk memilih shift otomatis, mengingatkan tutup shift, dan menandai telat/lembur di laporan. Tidak mengunci kasir.">
       <div className="space-y-3">
         {loaded && rows.length === 0 && (
-          <div className="space-y-2 rounded-xl border-2 border-dashed p-4">
+          <div className="space-y-2 rounded-xl border border-dashed p-4">
             <p className="text-base font-semibold">Belum ada daftar shift</p>
             <p className="text-base text-muted-foreground">Tanpa daftar, kasir membuka shift tanpa memilih nama. Mulai cepat:</p>
             <div className="flex flex-wrap gap-2">
               {SHIFT_PRESETS.map((p) => (
-                <Button key={p.label} variant="outline" className="h-auto min-h-12 flex-col items-start border-2 py-2 text-base" onClick={() => preset(p.rows)}>
+                <Button key={p.label} variant="outline" className="h-auto min-h-12 flex-col items-start border py-2 text-base" onClick={() => preset(p.rows)}>
                   {p.label}
                   <span className="text-xs font-normal text-muted-foreground">{p.rows.map((r) => `${r.start_time}–${r.end_time}`).join(' · ')}</span>
                 </Button>
@@ -77,8 +77,8 @@ export function ShiftNamesSettings() {
                     : 'tanpa jam'}
                 </span>
               </div>
-              <Button variant="outline" size="icon" className="size-12 border-2" aria-label={`Naikkan ${r.name}`} disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp /></Button>
-              <Button variant="outline" size="icon" className="size-12 border-2" aria-label={`Turunkan ${r.name}`} disabled={i === rows.length - 1} onClick={() => move(i, 1)}><ArrowDown /></Button>
+              <Button variant="outline" size="icon" className="size-12 border" aria-label={`Naikkan ${r.name}`} disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp /></Button>
+              <Button variant="outline" size="icon" className="size-12 border" aria-label={`Turunkan ${r.name}`} disabled={i === rows.length - 1} onClick={() => move(i, 1)}><ArrowDown /></Button>
               <label className="flex h-12 items-center gap-2 text-base">
                 <Switch checked={r.is_active} onCheckedChange={(v) => patch(i, { is_active: v })} aria-label={`${r.name} dipakai`} /> {r.is_active ? 'Dipakai' : 'Tidak dipakai'}
               </label>
@@ -86,8 +86,8 @@ export function ShiftNamesSettings() {
           ))}
         </ul>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" className="h-12 border-2 px-4 text-base" onClick={() => setRows((r) => [...r, { id: null, name: '', is_active: true, start_time: null, end_time: null }])}><Plus /> Tambah shift</Button>
-          <Button className="h-12 px-5 text-base font-bold" disabled={!dirty || busy} onClick={() => void save()}>{busy ? 'Menyimpan…' : 'Simpan daftar shift'}</Button>
+          <Button variant="outline" className="h-12 border px-4 text-base" onClick={() => setRows((r) => [...r, { id: null, name: '', is_active: true, start_time: null, end_time: null }])}><Plus /> Tambah shift</Button>
+          <Button className="h-12 px-5 text-base font-medium" disabled={!dirty || busy} onClick={() => void save()}>{busy ? 'Menyimpan…' : 'Simpan daftar shift'}</Button>
         </div>
       </div>
     </SectionCard>
@@ -116,7 +116,7 @@ export function PermissionSettings() {
         {PERMISSIONS.map((p) => (
           <li key={p.key} className="space-y-2 py-4 first:pt-0 last:pb-0">
             <div>
-              <p className="text-lg font-bold">{p.label}</p>
+              <p className="text-lg font-medium">{p.label}</p>
               <p className="text-base text-muted-foreground">{p.hint}</p>
             </div>
             <div className="flex flex-wrap gap-2" role="group" aria-label={`Peran yang boleh: ${p.label}`}>
@@ -130,9 +130,9 @@ export function PermissionSettings() {
                     aria-checked={on}
                     disabled={busy !== ''}
                     onClick={() => void toggle(p.key, r.key)}
-                    className={`inline-flex h-12 items-center gap-2 rounded-xl border-2 px-4 text-base font-semibold ${on ? 'border-emerald-600 bg-emerald-50 text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-200' : 'bg-card text-muted-foreground hover:bg-muted'}`}
+                    className={`inline-flex h-12 items-center gap-2 rounded-xl border px-4 text-base font-semibold ${on ? 'border-emerald-600 bg-emerald-50 text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-200' : 'bg-card text-muted-foreground hover:bg-muted'}`}
                   >
-                    <span className={`grid size-6 place-items-center rounded-md border-2 ${on ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-foreground/40'}`}>{on && <Check className="size-4" aria-hidden />}</span>
+                    <span className={`grid size-6 place-items-center rounded-md border ${on ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-foreground/40'}`}>{on && <Check className="size-4" aria-hidden />}</span>
                     {r.label}
                   </button>
                 )

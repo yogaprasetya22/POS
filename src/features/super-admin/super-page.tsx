@@ -162,7 +162,7 @@ export function SuperPage() {
             </Badge>
             <span className="text-xs text-muted-foreground">{stores.length} gerai terdaftar</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
             Kelola Seluruh Toko
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground">
@@ -181,61 +181,61 @@ export function SuperPage() {
 
       {/* Global KPI Summary Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="rounded-2xl border p-4 shadow-xs">
+        <Card className="rounded-xl border p-4 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <span className="text-xs font-semibold text-muted-foreground">
               Total Gerai
             </span>
             <div className="grid size-8 place-items-center rounded-lg bg-primary/10 text-primary">
               <Building2 className="size-4" />
             </div>
           </div>
-          <div className="mt-2 text-2xl font-black">{stores.length} Toko</div>
+          <div className="mt-2 text-2xl font-semibold">{stores.length} Toko</div>
           <p className="text-xs text-muted-foreground mt-0.5">
             {activeStores.length} aktif beroperasi
           </p>
         </Card>
 
-        <Card className="rounded-2xl border p-4 shadow-xs">
+        <Card className="rounded-xl border p-4 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <span className="text-xs font-semibold text-muted-foreground">
               Total Omzet Hari Ini
             </span>
             <div className="grid size-8 place-items-center rounded-lg bg-emerald-500/10 text-emerald-600">
               <TrendingUp className="size-4" />
             </div>
           </div>
-          <div className="mt-2 text-2xl font-black">{rupiah(totalSales)}</div>
+          <div className="mt-2 text-2xl font-semibold">{rupiah(totalSales)}</div>
           <p className="text-xs text-muted-foreground mt-0.5">
             Akumulasi seluruh cabang
           </p>
         </Card>
 
-        <Card className="rounded-2xl border p-4 shadow-xs">
+        <Card className="rounded-xl border p-4 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <span className="text-xs font-semibold text-muted-foreground">
               Total Transaksi
             </span>
             <div className="grid size-8 place-items-center rounded-lg bg-blue-500/10 text-blue-600">
               <Receipt className="size-4" />
             </div>
           </div>
-          <div className="mt-2 text-2xl font-black">{totalOrders} Pesanan</div>
+          <div className="mt-2 text-2xl font-semibold">{totalOrders} Pesanan</div>
           <p className="text-xs text-muted-foreground mt-0.5">
             Selesai terbayar hari ini
           </p>
         </Card>
 
-        <Card className="rounded-2xl border p-4 shadow-xs">
+        <Card className="rounded-xl border p-4 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <span className="text-xs font-semibold text-muted-foreground">
               Status Operasional
             </span>
             <div className="grid size-8 place-items-center rounded-lg bg-amber-500/10 text-amber-600">
               <CheckCircle2 className="size-4" />
             </div>
           </div>
-          <div className="mt-2 text-2xl font-black">
+          <div className="mt-2 text-2xl font-semibold">
             {stores.length > 0 ? Math.round((activeStores.length / stores.length) * 100) : 0}%
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -297,13 +297,13 @@ export function SuperPage() {
       {/* Store Cards Grid */}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {paged.rows.map((s, idx) => (
-          <MCard {...appear(idx)} key={s.id} className="rounded-2xl border transition hover:border-primary/40 hover:shadow-md">
+          <MCard {...appear(idx)} key={s.id} className="rounded-xl border transition hover:border-primary/40 hover:shadow-md">
             <CardHeader className="pb-3 border-b">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <StoreIcon className="size-4 text-primary shrink-0" />
-                    <span className="font-bold text-base truncate text-foreground">{s.name}</span>
+                    <span className="font-medium text-base truncate text-foreground">{s.name}</span>
                   </div>
                   <a
                     href={`/s/${s.slug}`}
@@ -328,11 +328,11 @@ export function SuperPage() {
               <div className="grid grid-cols-2 gap-2 pt-1">
                 <div className="rounded-xl border bg-muted/30 p-2.5">
                   <div className="text-[11px] text-muted-foreground">Omzet Hari Ini</div>
-                  <div className="font-bold text-sm text-foreground mt-0.5">{rupiah(s.sales_today)}</div>
+                  <div className="font-medium text-sm text-foreground mt-0.5">{rupiah(s.sales_today)}</div>
                 </div>
                 <div className="rounded-xl border bg-muted/30 p-2.5">
                   <div className="text-[11px] text-muted-foreground">Transaksi</div>
-                  <div className="font-bold text-sm text-foreground mt-0.5">{s.orders_today} pesanan</div>
+                  <div className="font-medium text-sm text-foreground mt-0.5">{s.orders_today} pesanan</div>
                 </div>
               </div>
 
@@ -353,7 +353,7 @@ export function SuperPage() {
           </MCard>
         ))}
         {shownStores.length === 0 && (
-          <div className="col-span-full rounded-2xl border border-dashed p-12 text-center text-muted-foreground">
+          <div className="col-span-full rounded-xl border border-dashed p-12 text-center text-muted-foreground">
             <StoreIcon className="mx-auto size-10 text-muted-foreground/40 mb-3" />
             <p className="font-semibold text-foreground">Tidak ada gerai yang cocok</p>
             <p className="text-xs text-muted-foreground mt-1">
@@ -446,7 +446,7 @@ function StoreDrawer({
           </div>
           <p className="-mt-2 text-[11px] text-muted-foreground">Kosongkan tanggal = tanpa batas. Setelah lewat, toko tidak bisa menerima pesanan & pembayaran baru.</p>
 
-          <div className="flex items-center justify-between rounded-2xl border p-3.5">
+          <div className="flex items-center justify-between rounded-xl border p-3.5">
             <div>
               <span className="block font-semibold text-xs">Status Toko</span>
               <span className="text-[11px] text-muted-foreground">Toko aktif dapat menerima pesanan pelanggan.</span>

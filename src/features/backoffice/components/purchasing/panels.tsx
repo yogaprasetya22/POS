@@ -29,8 +29,8 @@ function Choice<T extends string>({ value, onChange, options, legend }: { value:
       <legend className="mb-2 text-base font-semibold">{legend}</legend>
       <div className="grid gap-2 sm:grid-cols-3">
         {options.map(([v, label, hint]) => (
-          <button key={v} type="button" aria-pressed={value === v} onClick={() => onChange(v)} className={`rounded-xl border-2 p-3 text-left ${value === v ? 'border-primary bg-primary/5' : 'hover:bg-muted'}`}>
-            <span className="block text-base font-bold">{label}</span>
+          <button key={v} type="button" aria-pressed={value === v} onClick={() => onChange(v)} className={`rounded-xl border p-3 text-left ${value === v ? 'border-primary bg-primary/5' : 'hover:bg-muted'}`}>
+            <span className="block text-base font-medium">{label}</span>
             <span className="block text-sm text-muted-foreground">{hint}</span>
           </button>
         ))}
@@ -78,10 +78,10 @@ export function OrderPanel({ po, poItems, ingredients, suppliers, onClose, onDon
       footer={
         <div className="flex w-full flex-col gap-2">
           <ErrorAlert message={error} />
-          <Button className="h-12 w-full text-base font-bold" disabled={busy || filled.length === 0} onClick={() => void save(true)}>
+          <Button className="h-12 w-full text-base font-medium" disabled={busy || filled.length === 0} onClick={() => void save(true)}>
             {busy ? 'Menyimpan…' : `Sudah dipesan ke pemasok${total > 0 ? ` · ${rupiah(total)}` : ''}`}
           </Button>
-          <Button variant="outline" className="h-12 w-full border-2 text-base" disabled={busy || filled.length === 0} onClick={() => void save(false)}>
+          <Button variant="outline" className="h-12 w-full border text-base" disabled={busy || filled.length === 0} onClick={() => void save(false)}>
             Simpan dulu, pesan nanti
           </Button>
         </div>
@@ -94,14 +94,14 @@ export function OrderPanel({ po, poItems, ingredients, suppliers, onClose, onDon
             <SelectTrigger aria-label="Pilih pemasok" className="h-12 flex-1 text-base"><SelectValue placeholder="Pilih pemasok" /></SelectTrigger>
             <SelectContent>{shops.map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
           </Select>
-          <Button variant="outline" className="h-12 border-2 px-4 text-base" onClick={onNewSupplier}><Plus /> Pemasok baru</Button>
+          <Button variant="outline" className="h-12 border px-4 text-base" onClick={onNewSupplier}><Plus /> Pemasok baru</Button>
         </div>
       </div>
 
       <div className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-base font-semibold">Yang mau dibeli</p>
-          <Button variant="outline" className="h-11 border-2 text-base" onClick={() => setLines(suggest(ingredients).length ? suggest(ingredients) : lines)} disabled={suggest(ingredients).length === 0}>
+          <Button variant="outline" className="h-11 border text-base" onClick={() => setLines(suggest(ingredients).length ? suggest(ingredients) : lines)} disabled={suggest(ingredients).length === 0}>
             <ListPlus /> Isi dari bahan hampir habis
           </Button>
         </div>
@@ -109,7 +109,7 @@ export function OrderPanel({ po, poItems, ingredients, suppliers, onClose, onDon
           const ing = byId.get(l.ingredient)
           const unit = ing ? buyUnit(ing) : 'satuan'
           return (
-            <div key={l.key} className="space-y-2 rounded-xl border-2 p-3">
+            <div key={l.key} className="space-y-2 rounded-xl border p-3">
               <div className="flex gap-2">
                 <Select value={l.ingredient} onValueChange={(v) => set(l.key, { ingredient: v ?? '' })} items={active.map((i) => ({ value: i.id, label: i.name }))}>
                   <SelectTrigger aria-label="Pilih bahan" className="h-12 flex-1 text-base"><SelectValue placeholder="Pilih bahan" /></SelectTrigger>
@@ -133,7 +133,7 @@ export function OrderPanel({ po, poItems, ingredients, suppliers, onClose, onDon
             </div>
           )
         })}
-        <Button variant="outline" className="h-12 w-full border-2 text-base" onClick={() => setLines((ls) => [...ls, line()])}><Plus /> Tambah bahan lain</Button>
+        <Button variant="outline" className="h-12 w-full border text-base" onClick={() => setLines((ls) => [...ls, line()])}><Plus /> Tambah bahan lain</Button>
       </div>
     </Panel>
   )
@@ -172,7 +172,7 @@ export function ReceivePanel({ po, poItems, ingredients, onClose, onDone }: { po
       footer={
         <div className="flex w-full flex-col gap-2">
           <ErrorAlert message={error} />
-          <Button className="h-12 w-full text-base font-bold" disabled={busy || (value === 0 && !close && open.every((i) => !(Number(qty[i.id]) > 0)))} onClick={() => void save()}>
+          <Button className="h-12 w-full text-base font-medium" disabled={busy || (value === 0 && !close && open.every((i) => !(Number(qty[i.id]) > 0)))} onClick={() => void save()}>
             {busy ? 'Menyimpan…' : `Simpan penerimaan · ${rupiah(value)}`}
           </Button>
         </div>
@@ -183,9 +183,9 @@ export function ReceivePanel({ po, poItems, ingredients, onClose, onDone }: { po
           const ing = byId.get(i.ingredient_id)
           const unit = ing ? buyUnit(ing) : ''
           return (
-            <li key={i.id} className="flex flex-wrap items-center gap-3 rounded-xl border-2 p-3">
+            <li key={i.id} className="flex flex-wrap items-center gap-3 rounded-xl border p-3">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-base font-bold">{ing?.name ?? 'Bahan'}</p>
+                <p className="truncate text-base font-medium">{ing?.name ?? 'Bahan'}</p>
                 <p className="text-sm text-muted-foreground">Dipesan {fmtQty(i.qty)} {unit} · belum datang {fmtQty(remaining(i))} {unit} · {rupiah(i.unit_price)}/{unit}</p>
               </div>
               <label className="flex items-center gap-2 text-base font-semibold">
@@ -198,9 +198,9 @@ export function ReceivePanel({ po, poItems, ingredients, onClose, onDone }: { po
         })}
       </ul>
       {partial && (
-        <label className="flex items-center gap-3 rounded-xl border-2 p-3 text-base">
+        <label className="flex items-center gap-3 rounded-xl border p-3 text-base">
           <Switch checked={close} onCheckedChange={setClose} aria-label="Sisanya tidak jadi datang" />
-          <span><span className="font-bold">Sisanya tidak jadi datang</span><span className="block text-sm text-muted-foreground">Matikan bila sisanya masih ditunggu.</span></span>
+          <span><span className="font-medium">Sisanya tidak jadi datang</span><span className="block text-sm text-muted-foreground">Matikan bila sisanya masih ditunggu.</span></span>
         </label>
       )}
       <Choice
@@ -239,7 +239,7 @@ export function PayPanel({ po, onClose, onDone }: { po: Purchase; onClose: () =>
       footer={
         <div className="flex w-full flex-col gap-2">
           <ErrorAlert message={error} />
-          <Button className="h-12 w-full text-base font-bold" disabled={busy || n <= 0} onClick={() => void save()}>{busy ? 'Menyimpan…' : `Bayar ${rupiah(n)}`}</Button>
+          <Button className="h-12 w-full text-base font-medium" disabled={busy || n <= 0} onClick={() => void save()}>{busy ? 'Menyimpan…' : `Bayar ${rupiah(n)}`}</Button>
         </div>
       }
     >
@@ -279,7 +279,7 @@ export function SupplierPanel({ supplier, onClose, onDone }: { supplier: Supplie
       footer={
         <div className="flex w-full flex-col gap-2">
           <ErrorAlert message={error} />
-          <Button className="h-12 w-full text-base font-bold" disabled={busy} onClick={() => void save()}>{busy ? 'Menyimpan…' : 'Simpan pemasok'}</Button>
+          <Button className="h-12 w-full text-base font-medium" disabled={busy} onClick={() => void save()}>{busy ? 'Menyimpan…' : 'Simpan pemasok'}</Button>
         </div>
       }
     >

@@ -235,14 +235,14 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
   return (
     <div className="space-y-6">
       {/* Header Banner Modern */}
-      <div className="relative overflow-hidden rounded-3xl bg-card border p-5 sm:p-7 shadow-xs">
+      <div className="relative overflow-hidden rounded-xl bg-card border p-5 sm:p-7 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 relative z-10">
           <div className="space-y-1.5 max-w-xl">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 border border-primary/20 px-2.5 py-0.5 text-xs font-semibold text-primary">
               <Tag className="size-3" />
               <span>Program Promo</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
               Promo & Diskon
             </h2>
             <p className="text-xs sm:text-sm text-muted-foreground">
@@ -253,7 +253,7 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
           <Button
             onClick={openCreateDrawer}
             size="lg"
-            className="h-11 sm:h-12 px-6 rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold shadow-lg shadow-primary/25 gap-2 shrink-0 cursor-pointer self-start sm:self-auto active:scale-95 transition-transform"
+            className="h-11 sm:h-12 px-6 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-medium shadow-lg shadow-primary/25 gap-2 shrink-0 cursor-pointer self-start sm:self-auto active:scale-95 transition-transform"
           >
             <Plus className="size-5" />
             <span>Buat Promo Baru</span>
@@ -265,35 +265,35 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
 
       {/* KPI Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-        <div className="rounded-2xl border bg-card p-4 flex items-center gap-3.5 shadow-2xs">
+        <div className="rounded-xl border bg-card p-4 flex items-center gap-3.5 shadow-2xs">
           <div className="grid size-11 place-items-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0">
             <CheckCircle2 className="size-5" />
           </div>
           <div>
             <p className="text-xs font-semibold text-muted-foreground">Promo Aktif</p>
-            <p className="text-xl font-black text-foreground">
+            <p className="text-xl font-semibold text-foreground">
               {activeCount} <span className="text-xs font-normal text-muted-foreground">dari {promos.length}</span>
             </p>
           </div>
         </div>
 
-        <div className="rounded-2xl border bg-card p-4 flex items-center gap-3.5 shadow-2xs">
+        <div className="rounded-xl border bg-card p-4 flex items-center gap-3.5 shadow-2xs">
           <div className="grid size-11 place-items-center rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400 shrink-0">
             <Gift className="size-5" />
           </div>
           <div>
             <p className="text-xs font-semibold text-muted-foreground">Beli X Gratis Y</p>
-            <p className="text-xl font-black text-foreground">{b2g1Count}</p>
+            <p className="text-xl font-semibold text-foreground">{b2g1Count}</p>
           </div>
         </div>
 
-        <div className="rounded-2xl border bg-card p-4 flex items-center gap-3.5 shadow-2xs">
+        <div className="rounded-xl border bg-card p-4 flex items-center gap-3.5 shadow-2xs">
           <div className="grid size-11 place-items-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 shrink-0">
             <Percent className="size-5" />
           </div>
           <div>
             <p className="text-xs font-semibold text-muted-foreground">Diskon & Potongan</p>
-            <p className="text-xl font-black text-foreground">{discountCount}</p>
+            <p className="text-xl font-semibold text-foreground">{discountCount}</p>
           </div>
         </div>
       </div>
@@ -302,7 +302,7 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
       {loading ? (
         <SkeletonContainer isLoading className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="space-y-3 rounded-2xl border bg-card p-4">
+            <div key={i} className="space-y-3 rounded-xl border bg-card p-4">
               <h3 className="w-40 text-base font-semibold">Nama promo</h3>
               <p className="w-56 max-w-full text-sm">Diskon 10% untuk semua menu</p>
               <p className="w-32 text-xs">Berlaku sampai 31 Des</p>
@@ -311,15 +311,15 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
           ))}
         </SkeletonContainer>
       ) : promos.length === 0 ? (
-        <Card className="rounded-3xl border-dashed p-12 text-center bg-card/50">
-          <div className="grid size-14 place-items-center rounded-2xl bg-muted mx-auto mb-3 text-muted-foreground/60">
+        <Card className="rounded-xl border-dashed p-12 text-center bg-card/50">
+          <div className="grid size-14 place-items-center rounded-xl bg-muted mx-auto mb-3 text-muted-foreground/60">
             <Tag className="size-7" />
           </div>
-          <h3 className="font-bold text-lg text-foreground">Belum ada promo</h3>
+          <h3 className="font-medium text-lg text-foreground">Belum ada promo</h3>
           <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto mt-1 mb-5">
             Buat promo untuk menarik pelanggan.
           </p>
-          <Button onClick={openCreateDrawer} className="rounded-xl gap-2 font-bold px-5">
+          <Button onClick={openCreateDrawer} className="rounded-xl gap-2 font-medium px-5">
             <Plus className="size-4" />
             <span>Mulai Buat Promo</span>
           </Button>
@@ -335,7 +335,7 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
                 whileTap={{ scale: 0.985 }}
                 key={p.id}
                 onClick={() => openDetailDrawer(p)}
-                className={`group relative overflow-hidden rounded-3xl border transition cursor-pointer p-5 flex flex-col justify-between gap-4 ${
+                className={`group relative overflow-hidden rounded-xl border transition cursor-pointer p-5 flex flex-col justify-between gap-4 ${
                   p.is_active
                     ? 'bg-card shadow-xs hover:border-primary/50 hover:shadow-md'
                     : 'bg-muted/30 border-dashed opacity-75 hover:opacity-100'
@@ -346,7 +346,7 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
                       <div
-                        className={`grid size-11 place-items-center rounded-2xl shrink-0 ${
+                        className={`grid size-11 place-items-center rounded-xl shrink-0 ${
                           isB2G1
                             ? 'bg-violet-500/10 text-violet-600 dark:text-violet-400'
                             : isPercent
@@ -363,7 +363,7 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
                         )}
                       </div>
                       <div className="min-w-0">
-                        <h4 className="font-bold text-base text-foreground truncate group-hover:text-primary transition-colors">
+                        <h4 className="font-medium text-base text-foreground truncate group-hover:text-primary transition-colors">
                           {p.name}
                         </h4>
                         <p className="text-xs text-muted-foreground truncate flex items-center gap-1.5 mt-0.5">
@@ -398,7 +398,7 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
 
                   {/* Highlight Promo Banner Pill */}
                   <div
-                    className={`rounded-xl p-2.5 flex items-center justify-between text-xs font-bold ${
+                    className={`rounded-xl p-2.5 flex items-center justify-between text-xs font-medium ${
                       isB2G1
                         ? 'bg-violet-500/10 text-violet-700 dark:text-violet-300'
                         : isPercent
@@ -422,7 +422,7 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
                   {(p.code || p.start_at || p.end_at) && (
                     <div className="flex items-center gap-2 flex-wrap text-[11px] text-muted-foreground pt-0.5">
                       {p.code && (
-                        <span className="inline-flex items-center gap-1 font-mono font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md">
+                        <span className="inline-flex items-center gap-1 font-mono font-medium text-primary bg-primary/10 px-2 py-0.5 rounded-md">
                           <Tag className="size-2.5" />
                           <span>{p.code}</span>
                         </span>
@@ -489,11 +489,11 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
           <DrawerHeader className="border-b px-5 py-4 text-left">
             <div className="flex items-center justify-between">
               <div className="space-y-1">
-                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-primary">
+                <div className="inline-flex items-center gap-1.5 text-xs font-medium text-primary">
                   <Tag className="size-3.5" />
                   <span>{editing ? 'Detail Promo' : 'Buat Promo'}</span>
                 </div>
-                <DrawerTitle className="text-lg sm:text-xl font-bold">
+                <DrawerTitle className="text-lg sm:text-xl font-medium">
                   {editing ? editing.name : 'Formulir Promo'}
                 </DrawerTitle>
                 <DrawerDescription className="text-xs text-muted-foreground">
@@ -520,19 +520,19 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
             className="min-h-0 flex-1 space-y-5 overflow-y-auto p-5 scrollbar-none"
           >
             {error && (
-              <div className="rounded-2xl bg-destructive/10 border border-destructive/20 p-3 text-xs text-destructive font-medium flex items-center gap-2">
+              <div className="rounded-xl bg-destructive/10 border border-destructive/20 p-3 text-xs text-destructive font-medium flex items-center gap-2">
                 <Info className="size-4 shrink-0" />
                 <span>{error}</span>
               </div>
             )}
 
             {/* Live Catalog Preview Box */}
-            <div className="rounded-2xl border bg-card p-3.5 space-y-2">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+            <div className="rounded-xl border bg-card p-3.5 space-y-2">
+              <span className="text-[10px] font-medium text-muted-foreground block">
                 Pratinjau
               </span>
               <div className="flex items-center gap-2.5">
-                <span className="inline-flex items-center gap-1 rounded-full bg-primary/90 text-primary-foreground font-bold text-[10px] px-2.5 py-0.5 shadow-xs">
+                <span className="inline-flex items-center gap-1 rounded-full bg-primary/90 text-primary-foreground font-medium text-[10px] px-2.5 py-0.5 shadow-xs">
                   <Tag className="size-3" />
                   <span>{name || 'Nama Promo'}</span>
                 </span>
@@ -548,7 +548,7 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
 
             {/* Nama Promo */}
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <Label className="text-xs font-medium text-muted-foreground">
                 Nama Promo
               </Label>
               <Input
@@ -562,54 +562,54 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
 
             {/* Pilihan Jenis Promo */}
             <div className="space-y-2">
-              <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <Label className="text-xs font-medium text-muted-foreground">
                 Jenis Promo
               </Label>
               <div className="grid grid-cols-3 gap-2.5">
                 <button
                   type="button"
                   onClick={() => setType('BUY_X_GET_Y')}
-                  className={`rounded-2xl border p-3 text-left transition cursor-pointer relative ${
+                  className={`rounded-xl border p-3 text-left transition cursor-pointer relative ${
                     type === 'BUY_X_GET_Y'
                       ? 'border-violet-500/50 bg-violet-500/10 text-foreground ring-2 ring-violet-500/20 shadow-xs'
                       : 'border-border bg-card text-muted-foreground hover:bg-muted/60'
                   }`}
                 >
                   <Gift className={`size-5 mb-1.5 ${type === 'BUY_X_GET_Y' ? 'text-violet-600 dark:text-violet-400' : ''}`} />
-                  <div className="font-bold text-xs text-foreground">Beli X Gratis Y</div>
+                  <div className="font-medium text-xs text-foreground">Beli X Gratis Y</div>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setType('PERCENTAGE')}
-                  className={`rounded-2xl border p-3 text-left transition cursor-pointer relative ${
+                  className={`rounded-xl border p-3 text-left transition cursor-pointer relative ${
                     type === 'PERCENTAGE'
                       ? 'border-amber-500 bg-amber-500/10 text-foreground ring-2 ring-amber-500/20 shadow-xs'
                       : 'border-border bg-card text-muted-foreground hover:bg-muted/60'
                   }`}
                 >
                   <Percent className={`size-5 mb-1.5 ${type === 'PERCENTAGE' ? 'text-amber-600' : ''}`} />
-                  <div className="font-bold text-xs text-foreground">Diskon %</div>
+                  <div className="font-medium text-xs text-foreground">Diskon %</div>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setType('FIXED_AMOUNT')}
-                  className={`rounded-2xl border p-3 text-left transition cursor-pointer relative ${
+                  className={`rounded-xl border p-3 text-left transition cursor-pointer relative ${
                     type === 'FIXED_AMOUNT'
                       ? 'border-emerald-600 bg-emerald-600/10 text-foreground ring-2 ring-emerald-600/20 shadow-xs'
                       : 'border-border bg-card text-muted-foreground hover:bg-muted/60'
                   }`}
                 >
                   <Banknote className={`size-5 mb-1.5 ${type === 'FIXED_AMOUNT' ? 'text-emerald-600' : ''}`} />
-                  <div className="font-bold text-xs text-foreground">Potongan Rp</div>
+                  <div className="font-medium text-xs text-foreground">Potongan Rp</div>
                 </button>
               </div>
             </div>
 
             {/* Input Nilai Diskon Sesuai Jenis */}
             {type === 'BUY_X_GET_Y' && (
-              <div className="grid grid-cols-2 gap-3 p-3.5 rounded-2xl border bg-muted/20">
+              <div className="grid grid-cols-2 gap-3 p-3.5 rounded-xl border bg-muted/20">
                 <div className="space-y-1">
                   <Label className="text-xs font-semibold">Syarat Beli (X)</Label>
                   <Input
@@ -618,7 +618,7 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
                     max={50}
                     value={buyQty}
                     onChange={(e) => setBuyQty(Number(e.target.value))}
-                    className="h-10 text-xs sm:text-sm rounded-xl font-bold"
+                    className="h-10 text-xs sm:text-sm rounded-xl font-medium"
                     required
                   />
                 </div>
@@ -630,7 +630,7 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
                     max={20}
                     value={getQty}
                     onChange={(e) => setGetQty(Number(e.target.value))}
-                    className="h-10 text-xs sm:text-sm rounded-xl font-bold"
+                    className="h-10 text-xs sm:text-sm rounded-xl font-medium"
                     required
                   />
                 </div>
@@ -638,7 +638,7 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
             )}
 
             {type === 'PERCENTAGE' && (
-              <div className="p-3.5 rounded-2xl border bg-muted/20 space-y-1">
+              <div className="p-3.5 rounded-xl border bg-muted/20 space-y-1">
                 <Label className="text-xs font-semibold">Besar Diskon (%)</Label>
                 <div className="relative">
                   <Input
@@ -647,7 +647,7 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
                     max={100}
                     value={discountPercent}
                     onChange={(e) => setDiscountPercent(Number(e.target.value))}
-                    className="h-10 text-xs sm:text-sm rounded-xl font-bold pr-9"
+                    className="h-10 text-xs sm:text-sm rounded-xl font-medium pr-9"
                     required
                   />
                   <Percent className="absolute right-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
@@ -656,13 +656,13 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
             )}
 
             {type === 'FIXED_AMOUNT' && (
-              <div className="p-3.5 rounded-2xl border bg-muted/20 space-y-1">
+              <div className="p-3.5 rounded-xl border bg-muted/20 space-y-1">
                 <Label className="text-xs font-semibold">Nominal Diskon (Rp)</Label>
                 <CurrencyInput
                   value={discountAmount || ''}
                   onValueChange={(_, n) => setDiscountAmount(n)}
                   placeholder="5.000"
-                  className="h-10 text-xs sm:text-sm rounded-xl font-bold"
+                  className="h-10 text-xs sm:text-sm rounded-xl font-medium"
                   required
                 />
               </div>
@@ -670,7 +670,7 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
 
             {/* Target / Ruang Lingkup Promo */}
             <div className="space-y-2">
-              <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              <Label className="text-xs font-medium text-muted-foreground">
                 Target Promo
               </Label>
               <div className="grid grid-cols-3 gap-2">
@@ -680,7 +680,7 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
                     setScope('PRODUCT')
                     if (!targetId && products[0]) setTargetId(products[0].id)
                   }}
-                  className={`rounded-xl border p-2 text-center text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1.5 ${
+                  className={`rounded-xl border p-2 text-center text-xs font-medium transition cursor-pointer flex items-center justify-center gap-1.5 ${
                     scope === 'PRODUCT'
                       ? 'border-primary bg-primary text-primary-foreground shadow-xs'
                       : 'border-border bg-card text-muted-foreground hover:bg-muted'
@@ -695,7 +695,7 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
                     setScope('CATEGORY')
                     if (categories[0]) setTargetId(categories[0].id)
                   }}
-                  className={`rounded-xl border p-2 text-center text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1.5 ${
+                  className={`rounded-xl border p-2 text-center text-xs font-medium transition cursor-pointer flex items-center justify-center gap-1.5 ${
                     scope === 'CATEGORY'
                       ? 'border-primary bg-primary text-primary-foreground shadow-xs'
                       : 'border-border bg-card text-muted-foreground hover:bg-muted'
@@ -707,7 +707,7 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
                 <button
                   type="button"
                   onClick={() => setScope('CART_TOTAL')}
-                  className={`rounded-xl border p-2 text-center text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1.5 ${
+                  className={`rounded-xl border p-2 text-center text-xs font-medium transition cursor-pointer flex items-center justify-center gap-1.5 ${
                     scope === 'CART_TOTAL'
                       ? 'border-primary bg-primary text-primary-foreground shadow-xs'
                       : 'border-border bg-card text-muted-foreground hover:bg-muted'
@@ -725,7 +725,7 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
                     {targetId && (
                       <span className="text-[11px] text-muted-foreground truncate">
                         Terpilih:{' '}
-                        <span className="font-bold text-foreground">
+                        <span className="font-medium text-foreground">
                           {products.find((p) => p.id === targetId)?.name ?? '-'}
                         </span>
                       </span>
@@ -755,7 +755,7 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
                   </div>
 
                   {/* Product Cards Grid */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-72 overflow-y-auto p-1.5 rounded-2xl border bg-muted/15 scrollbar-thin">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-72 overflow-y-auto p-1.5 rounded-xl border bg-muted/15 scrollbar-thin">
                     {products
                       .filter((p) =>
                         p.name.toLowerCase().includes(productSearch.toLowerCase().trim())
@@ -782,8 +782,8 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
                               )}
                             </div>
                             <div className="min-w-0 flex-1">
-                              <p className="text-xs font-bold text-foreground truncate">{p.name}</p>
-                              <p className="text-[11px] font-extrabold text-primary">{rupiah(p.price)}</p>
+                              <p className="text-xs font-medium text-foreground truncate">{p.name}</p>
+                              <p className="text-[11px] font-semibold text-primary">{rupiah(p.price)}</p>
                             </div>
                             {isSelected && (
                               <div className="size-4.5 rounded-full bg-primary text-primary-foreground grid place-items-center shrink-0 shadow-xs">
@@ -824,11 +824,11 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
             </div>
 
             {/* 1. Syarat Minimal Belanja (Switch Card) */}
-            <div className="rounded-2xl border bg-card p-4 space-y-3 shadow-xs">
+            <div className="rounded-xl border bg-card p-4 space-y-3 shadow-xs">
               <div className="flex items-center justify-between gap-3">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-1.5">
-                    <span className="font-bold text-xs sm:text-sm text-foreground">Syarat Minimal Belanja</span>
+                    <span className="font-medium text-xs sm:text-sm text-foreground">Syarat Minimal Belanja</span>
                     <Tooltip>
                       <TooltipTrigger
                         type="button"
@@ -867,7 +867,7 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
                     value={minSpend || ''}
                     onValueChange={(_, n) => setMinSpend(n)}
                     placeholder="50.000"
-                    className="h-10 text-xs sm:text-sm rounded-xl font-bold bg-background"
+                    className="h-10 text-xs sm:text-sm rounded-xl font-medium bg-background"
                     required={hasMinSpend}
                   />
                   <p className="text-[11px] text-muted-foreground">
@@ -878,11 +878,11 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
             </div>
 
             {/* 2. Kode Promo Voucher (Switch Card) */}
-            <div className="rounded-2xl border bg-card p-4 space-y-3 shadow-xs">
+            <div className="rounded-xl border bg-card p-4 space-y-3 shadow-xs">
               <div className="flex items-center justify-between gap-3">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-1.5">
-                    <span className="font-bold text-xs sm:text-sm text-foreground">Gunakan Kode Voucher</span>
+                    <span className="font-medium text-xs sm:text-sm text-foreground">Gunakan Kode Voucher</span>
                     <Tooltip>
                       <TooltipTrigger
                         type="button"
@@ -922,22 +922,22 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
                     onChange={(e) => setCode(e.target.value.toUpperCase())}
                     placeholder="Contoh: HEMAT10 atau DISKON50"
                     maxLength={20}
-                    className="h-10 text-xs sm:text-sm rounded-xl font-mono font-bold uppercase bg-background tracking-wider"
+                    className="h-10 text-xs sm:text-sm rounded-xl font-mono font-medium bg-background"
                     required={hasCode}
                   />
                   <p className="text-[11px] text-muted-foreground">
-                    Hanya pelanggan yang memasukkan kode <span className="font-mono font-bold text-primary">{code.trim() || 'VOUCHER'}</span> yang akan menerima promo ini.
+                    Hanya pelanggan yang memasukkan kode <span className="font-mono font-medium text-primary">{code.trim() || 'VOUCHER'}</span> yang akan menerima promo ini.
                   </p>
                 </div>
               )}
             </div>
 
             {/* 3. Batasi Periode Waktu Promo (Switch Card) */}
-            <div className="rounded-2xl border bg-card p-4 space-y-3 shadow-xs">
+            <div className="rounded-xl border bg-card p-4 space-y-3 shadow-xs">
               <div className="flex items-center justify-between gap-3">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-1.5">
-                    <span className="font-bold text-xs sm:text-sm text-foreground">Batasi Jadwal & Periode</span>
+                    <span className="font-medium text-xs sm:text-sm text-foreground">Batasi Jadwal & Periode</span>
                     <Tooltip>
                       <TooltipTrigger
                         type="button"
@@ -1011,9 +1011,9 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
             </div>
 
             {/* Toggle Status Aktif */}
-            <div className="flex items-center justify-between rounded-2xl border p-4 bg-muted/20">
+            <div className="flex items-center justify-between rounded-xl border p-4 bg-muted/20">
               <div>
-                <span className="block font-bold text-xs sm:text-sm text-foreground">Status Promo</span>
+                <span className="block font-medium text-xs sm:text-sm text-foreground">Status Promo</span>
                 <span className="text-xs text-muted-foreground">
                   {isActive ? 'Aktif di katalog' : 'Nonaktif'}
                 </span>
@@ -1035,7 +1035,7 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
             <Button
               form="promo-form"
               disabled={busy}
-              className="flex-1 h-11 rounded-xl font-bold bg-primary hover:bg-primary/90 text-primary-foreground shadow-md shadow-primary/25 cursor-pointer"
+              className="flex-1 h-11 rounded-xl font-medium bg-primary hover:bg-primary/90 text-primary-foreground shadow-md shadow-primary/25 cursor-pointer"
             >
               {busy ? 'Menyimpan…' : editing ? 'Simpan Perubahan' : 'Buat Promo'}
             </Button>

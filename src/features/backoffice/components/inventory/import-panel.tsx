@@ -57,15 +57,15 @@ export function ImportPanel({ items, products, onClose, onDone }: { items: Ingre
       footer={
         <div className="flex w-full flex-col gap-2">
           <ErrorAlert message={error} />
-          <Button size="lg" className="h-12 w-full text-base font-bold" disabled={!ok || busy} onClick={save}>
+          <Button size="lg" className="h-12 w-full text-base font-medium" disabled={!ok || busy} onClick={save}>
             {busy ? 'Menyimpan…' : 'Simpan hasil import'}
           </Button>
         </div>
       }
     >
-      <label className="flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed p-6 text-center hover:bg-muted">
+      <label className="flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed p-6 text-center hover:bg-muted">
         <FileSpreadsheet className="size-8 text-primary" aria-hidden />
-        <span className="text-base font-bold">{files.length ? files.map((f) => f.name).join(', ') : 'Pilih file Excel (.xlsx) atau CSV'}</span>
+        <span className="text-base font-medium">{files.length ? files.map((f) => f.name).join(', ') : 'Pilih file Excel (.xlsx) atau CSV'}</span>
         <span className="text-sm text-muted-foreground">{files.length ? 'Ketuk untuk ganti file' : 'CSV: pilih bahan.csv dan resep.csv sekaligus. Belum punya file? Tutup ini lalu tekan “Unduh template”.'}</span>
         <input type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple className="sr-only" onChange={(e) => void pick(e.target.files)} />
       </label>
@@ -80,16 +80,16 @@ export function ImportPanel({ items, products, onClose, onDone }: { items: Ingre
               ['Bahan diperbarui', updated],
               ['Baris resep', result.recipes.length],
             ].map(([label, n]) => (
-              <div key={label} className="rounded-xl border-2 p-3">
+              <div key={label} className="rounded-xl border p-3">
                 <p className="text-sm font-semibold text-muted-foreground">{label}</p>
-                <p className="text-2xl font-extrabold tabular-nums">{n}</p>
+                <p className="text-2xl font-semibold tabular-nums">{n}</p>
               </div>
             ))}
           </div>
 
           {result.issues.length > 0 ? (
-            <div className="space-y-2 rounded-xl border-2 border-destructive/40 bg-destructive/5 p-3">
-              <p className="flex items-center gap-2 text-base font-bold text-destructive">
+            <div className="space-y-2 rounded-xl border border-destructive/40 bg-destructive/5 p-3">
+              <p className="flex items-center gap-2 text-base font-medium text-destructive">
                 <TriangleAlert className="size-5" aria-hidden /> {result.issues.length} baris perlu diperbaiki di file, lalu pilih ulang filenya
               </p>
               <ul className="max-h-60 space-y-1 overflow-y-auto text-base">

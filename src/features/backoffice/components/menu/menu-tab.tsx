@@ -132,7 +132,7 @@ export function MenuTab({
       {/* Top Header Bar */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight">Katalog Menu</h2>
+          <h2 className="text-xl sm:text-2xl font-medium tracking-tight">Katalog Menu</h2>
           <p className="text-xs sm:text-sm text-muted-foreground">
             {products.length} total menu · {products.length - soldOut} aktif dijual
             {soldOut > 0 && <span className="font-semibold text-destructive"> · {soldOut} habis</span>}
@@ -264,7 +264,7 @@ export function MenuTab({
         /* Grid Mode */
         <div>
           {shown.length === 0 ? (
-            <Card className="rounded-2xl p-12 text-center text-muted-foreground">
+            <Card className="rounded-xl p-12 text-center text-muted-foreground">
               <UtensilsCrossed className="mx-auto size-10 text-muted-foreground/40 mb-3" />
               <p className="font-semibold text-foreground">Tidak ada menu yang ditemukan</p>
               <p className="text-xs text-muted-foreground mt-1">
@@ -283,7 +283,7 @@ export function MenuTab({
                     whileTap={{ scale: 0.985 }}
                     key={p.id}
                     onClick={() => setEditing(p)}
-                    className="group relative cursor-pointer overflow-hidden rounded-2xl border transition hover:border-primary/40 hover:shadow-md"
+                    className="group relative cursor-pointer overflow-hidden rounded-xl border transition hover:border-primary/40 hover:shadow-md"
                   >
                     {/* Food Photo Container */}
                     <div className="relative aspect-4/3 w-full overflow-hidden bg-muted">
@@ -321,7 +321,7 @@ export function MenuTab({
                     <div className="p-4 space-y-3">
                       <div>
                         <div className="flex items-center justify-between gap-2">
-                          <h3 className="font-bold text-base text-foreground truncate group-hover:text-primary transition-colors">
+                          <h3 className="font-medium text-base text-foreground truncate group-hover:text-primary transition-colors">
                             {p.name}
                           </h3>
                           <StarButton p={p} />
@@ -335,7 +335,7 @@ export function MenuTab({
                       </div>
 
                       <div className="flex items-center justify-between pt-1 border-t">
-                        <span className="text-base font-extrabold text-foreground tabular-nums">
+                        <span className="text-base font-semibold text-foreground tabular-nums">
                           {rupiah(p.price)}
                         </span>
 
@@ -389,7 +389,7 @@ export function MenuTab({
         </div>
       ) : (
         /* Table Mode */
-        <Card className="rounded-2xl overflow-hidden border">
+        <Card className="rounded-xl overflow-hidden border">
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/50 hover:bg-muted/50">
@@ -435,7 +435,7 @@ export function MenuTab({
                         <span className="text-muted-foreground text-xs">—</span>
                       )}
                     </TableCell>
-                    <TableCell className="text-right font-bold tabular-nums">
+                    <TableCell className="text-right font-medium tabular-nums">
                       {rupiah(p.price)}
                     </TableCell>
                     <TableCell className="hidden text-xs text-muted-foreground lg:table-cell">

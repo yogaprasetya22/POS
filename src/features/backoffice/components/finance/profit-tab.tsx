@@ -46,7 +46,7 @@ export function ProfitTab({ from, to }: { from: string; to: string }) {
           label="Untung kotor"
           value={rupiah(profit)}
           tone={profit < 0 ? 'bad' : 'good'}
-          badge={data.revenue > 0 ? <span className={`rounded-full px-2 py-0.5 text-sm font-bold ${profit < 0 ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-800'}`}>{margin}%</span> : undefined}
+          badge={data.revenue > 0 ? <span className={`rounded-full px-2 py-0.5 text-sm font-medium ${profit < 0 ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-800'}`}>{margin}%</span> : undefined}
           title="Penjualan − modal bahan"
           hint="Belum dikurangi gaji & sewa"
         />
@@ -57,7 +57,7 @@ export function ProfitTab({ from, to }: { from: string; to: string }) {
         {noRecipe > 0 && ` ${noRecipe} menu belum punya resep, jadi modalnya terhitung Rp0. Isi resepnya di Stok bahan.`}
       </p>
       {data.items.length === 0 ? (
-        <p className="rounded-2xl border-2 border-dashed p-6 text-center text-base text-muted-foreground">Belum ada penjualan di rentang tanggal ini. Coba pilih rentang yang lebih panjang.</p>
+        <p className="rounded-xl border border-dashed p-6 text-center text-base text-muted-foreground">Belum ada penjualan di rentang tanggal ini. Coba pilih rentang yang lebih panjang.</p>
       ) : (
         <Panel title="Untung per menu" description="Diurutkan dari untung terbesar" flush>
           <ol className="divide-y">
@@ -67,15 +67,15 @@ export function ProfitTab({ from, to }: { from: string; to: string }) {
               const bad = u < 0
               return (
                 <m.li key={i.name} {...rowMotion} transition={{ ...rowMotion.transition, delay: Math.min(idx, 12) * 0.02 }} className="grid grid-cols-[2rem_1fr_auto] items-center gap-x-3 gap-y-1.5 px-4 py-3 sm:px-5">
-                  <span className={`grid size-8 place-items-center rounded-full text-sm font-bold tabular-nums ${idx < 3 && !bad ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'}`}>{idx + 1}</span>
+                  <span className={`grid size-8 place-items-center rounded-full text-sm font-medium tabular-nums ${idx < 3 && !bad ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'}`}>{idx + 1}</span>
                   <div className="min-w-0">
-                    <p className="truncate text-base font-bold">{i.name}</p>
+                    <p className="truncate text-base font-medium">{i.name}</p>
                     <p className="truncate text-sm text-muted-foreground">
                       {i.qty.toLocaleString('id-ID')} terjual · jual {rupiah(i.revenue)} · {i.has_recipe ? `modal ${rupiah(i.cogs)}` : 'belum ada resep'}
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className={`text-lg font-extrabold tabular-nums ${bad ? 'text-red-700 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}`}>{bad ? '−' : ''}{rupiah(Math.abs(u))}</p>
+                    <p className={`text-lg font-semibold tabular-nums ${bad ? 'text-red-700 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}`}>{bad ? '−' : ''}{rupiah(Math.abs(u))}</p>
                     {i.revenue > 0 && <p className="text-sm font-semibold text-muted-foreground tabular-nums">{pct}% untung</p>}
                   </div>
                   {/* batang: besar untung dibanding menu teratas */}

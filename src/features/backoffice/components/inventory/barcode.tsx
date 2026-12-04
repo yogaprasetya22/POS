@@ -39,7 +39,7 @@ export function BarcodeField({ onCode, autoFocus, placeholder = 'Scan barcode at
           className="h-12 pl-11 text-base"
         />
       </div>
-      <Button type="button" variant="outline" className="h-12 border-2 px-4 text-base" onClick={() => setCamera(true)}>
+      <Button type="button" variant="outline" className="h-12 border px-4 text-base" onClick={() => setCamera(true)}>
         <Camera /> Kamera
       </Button>
       {camera && (
@@ -110,7 +110,7 @@ function CameraScanner({ onClose, onCode }: { onClose: () => void; onCode: (code
       title="Scan barcode"
       description="Arahkan kamera ke barcode di kemasan. Jaga jarak sekitar 15 cm dan pastikan cukup terang."
       footer={
-        <Button variant="outline" className="h-12 w-full border-2 text-base" onClick={onClose}>
+        <Button variant="outline" className="h-12 w-full border text-base" onClick={onClose}>
           <X /> Tutup kamera
         </Button>
       }
@@ -163,10 +163,10 @@ export function UnknownBarcode({
       footer={
         <div className="flex w-full flex-col gap-2">
           <ErrorAlert message={error} />
-          <Button className="h-12 w-full text-base font-bold" disabled={!pick || busy} onClick={link}>
+          <Button className="h-12 w-full text-base font-medium" disabled={!pick || busy} onClick={link}>
             <Link2 /> {busy ? 'Menyimpan…' : 'Hubungkan ke bahan ini'}
           </Button>
-          <Button variant="outline" className="h-12 w-full border-2 text-base" onClick={onCreateNew}>
+          <Button variant="outline" className="h-12 w-full border text-base" onClick={onCreateNew}>
             <PackagePlus /> Buat bahan baru dengan barcode ini
           </Button>
         </div>

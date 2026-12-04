@@ -53,7 +53,7 @@ export function SalesTrendChart({ rows, mode = 'day', prevLabel = 'Periode lalu'
                 <span className="size-2.5 shrink-0 rounded-full" style={{ background: METRIC[k].color }} aria-hidden />
                 {METRIC[k].label}
               </span>
-              <span className="text-base font-bold tabular-nums sm:text-2xl">{fmtVal(k, cur)}</span>
+              <span className="text-base font-medium tabular-nums sm:text-2xl">{fmtVal(k, cur)}</span>
               <span className="text-sm text-muted-foreground tabular-nums">
                 {prevLabel}{partial ? ' s/d jam ini' : ''}: {fmtVal(k, prev)}
                 {pct !== null && <span className={pct >= 0 ? ' font-semibold text-emerald-700 dark:text-emerald-400' : ' font-semibold text-destructive'}> ({pct >= 0 ? '+' : ''}{pct}%)</span>}
@@ -199,7 +199,7 @@ export function RankBars({ rows, color = 'var(--chart-1)' }: { rows: { name: str
         <li key={`${r.name}-${i}`} className="space-y-1.5">
           <div className="flex items-baseline justify-between gap-3 text-base">
             <span className="min-w-0 truncate"><span className="mr-2 text-muted-foreground tabular-nums">{i + 1}.</span><span className="font-semibold">{r.name}</span>{r.sub && <span className="text-muted-foreground"> · {r.sub}</span>}</span>
-            <span className="shrink-0 font-bold tabular-nums">{rupiah(r.value)}</span>
+            <span className="shrink-0 font-medium tabular-nums">{rupiah(r.value)}</span>
           </div>
           <div className="h-2.5 overflow-hidden rounded-full bg-muted" aria-hidden>
             <div className="h-full rounded-full" style={{ width: `${(r.value / max) * 100}%`, background: color }} />

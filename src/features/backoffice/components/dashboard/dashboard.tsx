@@ -90,26 +90,26 @@ export function Dashboard({ products, run }: { products: Product[]; run: (p: Pro
   const retry = useCallback(() => setTick((n) => n + 1), [])
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Hari Ini</h1>
-          <p className="mt-1 text-lg text-muted-foreground">{longDay(today)}</p>
+          <h1 className="text-2xl font-medium sm:text-3xl">Hari ini</h1>
+          <p className="mt-0.5 text-sm text-muted-foreground sm:text-base">{longDay(today)}</p>
         </div>
-        <Link to="/admin/laporan" className={buttonVariants({ variant: 'outline', className: 'h-11 border-2 px-4 text-base' })}>
+        <Link to="/admin/laporan" className={buttonVariants({ variant: 'outline', className: 'h-10 px-3 text-sm' })}>
           Laporan lengkap <ArrowUpRight />
         </Link>
       </div>
 
       {error && (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-destructive/40 bg-destructive/5 px-4 py-3 text-base">
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/40 bg-destructive/5 px-4 py-3 text-base">
           <span>Angka penjualan belum bisa dimuat. Periksa internet, lalu coba lagi.</span>
-          <Button variant="outline" className="h-11 border-2 text-base" onClick={retry}><RotateCw /> Coba lagi</Button>
+          <Button variant="outline" className="h-11 border text-base" onClick={retry}><RotateCw /> Coba lagi</Button>
         </div>
       )}
 
       {!report ? (
-        <StatTilesSkeleton count={4} className="grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" />
+        <StatTilesSkeleton count={4} className="grid-cols-2 gap-2 sm:gap-4 xl:grid-cols-4" />
       ) : (
         <KpiGrid>
           <KpiCard index={0} label="Uang masuk hari ini" value={rupiah(net)} badge={<Trend cur={net} prev={yNet} />} title={`dari ${orders} penjualan`} hint={`${yLabel} ${rupiah(yNet)} · seharian ${rupiah(y?.net ?? 0)}`} />
@@ -141,12 +141,12 @@ export function Dashboard({ products, run }: { products: Product[]; run: (p: Pro
               <div className="grid grid-cols-2 gap-2 text-base">
                 <div className="rounded-xl bg-primary/10 px-3 py-2">
                   <p className="text-sm text-muted-foreground">Teramai hari ini</p>
-                  <p className="font-bold">{busiest ? hourRange(busiest.hour) : 'Belum ada'}</p>
+                  <p className="font-medium">{busiest ? hourRange(busiest.hour) : 'Belum ada'}</p>
                   {busiest && <p className="text-sm text-muted-foreground">{busiest.orders} penjualan · {rupiah(busiest.net)}</p>}
                 </div>
                 <div className="rounded-xl bg-muted px-3 py-2">
                   <p className="text-sm text-muted-foreground">Teramai kemarin</p>
-                  <p className="font-bold">{yBusiest ? hourRange(yBusiest.hour) : 'Belum ada'}</p>
+                  <p className="font-medium">{yBusiest ? hourRange(yBusiest.hour) : 'Belum ada'}</p>
                   {yBusiest && <p className="text-sm text-muted-foreground">{yBusiest.orders} penjualan · {rupiah(yBusiest.net)}</p>}
                 </div>
               </div>
@@ -174,7 +174,7 @@ export function Dashboard({ products, run }: { products: Product[]; run: (p: Pro
                 const s = STATUS[o.status] ?? { label: o.status, tone: 'neutral' as Tone }
                 return (
                   <li key={o.id} className="flex items-center gap-3 px-4 py-3">
-                    <span className="grid h-11 min-w-16 place-items-center rounded-lg bg-muted px-2 font-mono font-bold">{o.queue_code}</span>
+                    <span className="grid h-11 min-w-16 place-items-center rounded-lg bg-muted px-2 font-mono font-medium">{o.queue_code}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-base font-semibold">{o.customer_name}</span>
                       <span className="block text-sm text-muted-foreground">
@@ -182,7 +182,7 @@ export function Dashboard({ products, run }: { products: Product[]; run: (p: Pro
                       </span>
                     </span>
                     <span className="hidden sm:block"><Chip tone={s.tone}>{s.label}</Chip></span>
-                    <span className="text-base font-bold tabular-nums">{rupiah(o.total)}</span>
+                    <span className="text-base font-medium tabular-nums">{rupiah(o.total)}</span>
                   </li>
                 )
               })}
@@ -221,8 +221,8 @@ export function Dashboard({ products, run }: { products: Product[]; run: (p: Pro
                   </Button>
                 )}
                 <div className="grid grid-cols-2 gap-2">
-                  <Link to="/admin/stok" className={buttonVariants({ variant: 'outline', className: 'h-11 border-2 text-base' })}>Lihat stok</Link>
-                  <Link to="/admin/pembelian" className={buttonVariants({ variant: 'outline', className: 'h-11 border-2 text-base' })}>Belanja</Link>
+                  <Link to="/admin/stok" className={buttonVariants({ variant: 'outline', className: 'h-11 border text-base' })}>Lihat stok</Link>
+                  <Link to="/admin/pembelian" className={buttonVariants({ variant: 'outline', className: 'h-11 border text-base' })}>Belanja</Link>
                 </div>
               </div>
             )}

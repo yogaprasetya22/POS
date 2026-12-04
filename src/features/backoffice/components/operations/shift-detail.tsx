@@ -20,9 +20,9 @@ function Step({ sign, label, hint, value, strong }: { sign?: '+' | '−' | '='; 
   const dim = !strong && value === 0 && sign !== undefined
   const signCls = sign === '+' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300' : sign === '−' ? 'bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300' : 'bg-muted text-muted-foreground'
   return (
-    <div className={`flex items-start justify-between gap-3 py-2.5 ${strong ? 'border-t-2 text-base font-bold' : ''} ${dim ? 'opacity-50' : ''}`}>
+    <div className={`flex items-start justify-between gap-3 py-2.5 ${strong ? 'border-t-2 text-base font-medium' : ''} ${dim ? 'opacity-50' : ''}`}>
       <span className="flex gap-2.5">
-        <span className={`grid size-5 shrink-0 place-items-center rounded-full text-xs font-bold ${sign ? signCls : ''}`}>{sign}</span>
+        <span className={`grid size-5 shrink-0 place-items-center rounded-full text-xs font-medium ${sign ? signCls : ''}`}>{sign}</span>
         <span>
           {label}
           {hint && <span className="block text-xs font-normal text-muted-foreground">{hint}</span>}
@@ -36,9 +36,9 @@ function Step({ sign, label, hint, value, strong }: { sign?: '+' | '−' | '='; 
 function Tile({ label, value, tone }: { label: string; value: string; tone?: 'good' | 'bad' | 'warn' }) {
   const cls = tone === 'good' ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-200' : tone === 'bad' ? 'border-red-300 bg-red-50 text-red-800 dark:bg-red-500/10 dark:text-red-200' : tone === 'warn' ? 'border-amber-300 bg-amber-50 text-amber-900 dark:bg-amber-500/10 dark:text-amber-100' : 'bg-card'
   return (
-    <div className={`rounded-2xl border-2 p-3 ${cls}`}>
+    <div className={`rounded-xl border p-3 ${cls}`}>
       <p className="text-xs font-semibold opacity-80">{label}</p>
-      <p className="text-xl font-black tabular-nums">{value}</p>
+      <p className="text-xl font-semibold tabular-nums">{value}</p>
     </div>
   )
 }
@@ -47,7 +47,7 @@ function Mini({ label, value, sub }: { label: string; value: string; sub: string
   return (
     <div className="rounded-xl border bg-muted/30 px-3 py-2">
       <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="font-bold tabular-nums">{value}</p>
+      <p className="font-medium tabular-nums">{value}</p>
       <p className="truncate text-xs text-muted-foreground" title={sub}>{sub}</p>
     </div>
   )
@@ -78,7 +78,7 @@ function StockLines({ title, note, rows, total }: { title: string; note: string;
 
 const H = ({ children, note }: { children: React.ReactNode; note?: string }) => (
   <div className="mb-2">
-    <h3 className="text-base font-bold">{children}</h3>
+    <h3 className="text-base font-medium">{children}</h3>
     {note && <p className="text-xs text-muted-foreground">{note}</p>}
   </div>
 )
@@ -164,9 +164,9 @@ export function ShiftDetailDrawer({ shiftId, canReview, onClose, onChanged }: { 
                     />
                   </div>
                 ) : (
-                  <div className="rounded-2xl border-2 border-sky-200 bg-sky-50/70 p-4 dark:border-sky-500/30 dark:bg-sky-500/10">
+                  <div className="rounded-xl border border-sky-200 bg-sky-50/70 p-4 dark:border-sky-500/30 dark:bg-sky-500/10">
                     <p className="text-sm font-semibold text-muted-foreground">Uang yang seharusnya ada di laci sekarang</p>
-                    <p className="text-3xl font-black tabular-nums">{rupiah(t.expected)}</p>
+                    <p className="text-3xl font-semibold tabular-nums">{rupiah(t.expected)}</p>
                     <p className="mt-1 text-xs text-muted-foreground">Selisih baru diketahui saat kasir menutup shift dan menghitung uangnya.</p>
                   </div>
                 )}

@@ -71,7 +71,7 @@ import { STATUS, matches, sortQueue } from './components/order-queue'
 
 const ACTIVE: OrderStatus[] = ['UNPAID', 'IN_KITCHEN', 'READY']
 
-const PILL = 'relative h-10 rounded-full border bg-card px-4 aria-pressed:border-primary aria-pressed:bg-transparent aria-pressed:text-primary-foreground'
+const PILL = 'relative h-9 rounded-lg border bg-card px-3 text-sm aria-pressed:border-primary aria-pressed:bg-transparent aria-pressed:text-primary-foreground'
 const CHOICE = 'relative h-10 aria-pressed:border-primary aria-pressed:bg-transparent aria-pressed:text-accent-foreground'
 
 const toCartItem = (i: Order['items'][number]): CartItem => {
@@ -495,8 +495,8 @@ export function CashierPage() {
   const imageOf = (productId: string) => productById.get(productId)?.image_url
 
   return (
-    <div className="grid gap-4 p-3 pb-[calc(var(--bottom-nav,4.75rem)+5.5rem)] md:grid-cols-[1fr_20rem] md:pb-3 lg:grid-cols-[1fr_24rem] lg:gap-5 lg:p-5">
-      <div className="min-w-0 space-y-5">
+    <div className="grid gap-3 p-3 pb-[calc(var(--bottom-nav,4.75rem)+5.5rem)] md:grid-cols-[1fr_20rem] md:pb-3 lg:grid-cols-[1fr_24rem] lg:gap-5 lg:p-5">
+      <div className="min-w-0 space-y-4">
         {payer && shiftLoading && <BarSkeleton />}
         <AnimatePresence mode="wait" initial={false}>
           {payer && !shiftLoading && (
@@ -512,9 +512,9 @@ export function CashierPage() {
         </AnimatePresence>
 
         {/* Antrean lengkap ada di halaman Antrean; di sini cukup cari cepat (ketik kode lalu Enter) + jumlah yang menunggu bayar */}
-        <section className="flex flex-wrap items-center gap-3 rounded-2xl border-2 bg-card p-3">
-          <div className="relative min-w-56 flex-1">
-            <Search className="absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
+        <section className="flex flex-wrap items-center gap-2">
+          <div className="relative w-full sm:w-auto sm:min-w-56 sm:flex-1">
+            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <Input
               value={orderQuery}
               onChange={(e) => setOrderQuery(e.target.value)}
@@ -525,15 +525,15 @@ export function CashierPage() {
                   setOrderQuery('')
                 }
               }}
-              placeholder="Ketik kode pesanan (042) lalu Enter…"
+              placeholder="Cari kode pesanan, mis. 042"
               aria-label="Cari pesanan"
-              className="h-12 pl-11 text-base"
+              className="h-11 pl-9 text-base"
             />
           </div>
-          <Link to="/antrean" className={buttonVariants({ variant: unpaidCount ? 'default' : 'outline', className: 'h-12 shrink-0 px-4 text-base font-bold' })}>
+          <Link to="/antrean" className={buttonVariants({ variant: unpaidCount ? 'default' : 'outline', className: 'h-10 flex-1 px-3 text-sm sm:flex-none' })}>
             <ListOrdered /> {unpaidCount ? `${unpaidCount} menunggu bayar` : 'Antrean'}
           </Link>
-          <Button variant="outline" className="h-12 shrink-0 px-4 text-base" onClick={() => setHistoryOpen(true)}>
+          <Button variant="outline" className="h-10 flex-1 px-3 text-sm sm:flex-none" onClick={() => setHistoryOpen(true)}>
             <History /> Riwayat
           </Button>
           {oq && (
@@ -548,20 +548,20 @@ export function CashierPage() {
                         setOrderQuery('')
                       }
                     }}
-                    className="h-10 gap-2 text-base font-semibold"
+                    className="h-10 gap-2 text-sm"
                   >
-                    <span className="font-mono font-bold">{o.queue_code}</span> {o.customer_name}
+                    <span className="font-mono font-medium">{o.queue_code}</span> {o.customer_name}
                     <span className="text-sm text-muted-foreground">· {STATUS[o.status as keyof typeof STATUS]?.label}</span>
                   </Button>
                   {o.status === 'IN_KITCHEN' && (
                     <Button
                       size="sm"
-                      className="h-8 bg-sky-600 px-3 text-xs font-bold text-white hover:bg-sky-700 shadow-xs"
+                      className="h-8 bg-sky-600 px-3 text-xs font-medium text-white hover:bg-sky-700 shadow-xs"
                       onClick={async () => {
                         const { error } = await rpc('advance_order', { p_order_id: o.id, p_to: 'READY' })
                         if (error) toast.error(`Gagal: ${error.message}`)
                         else {
-                          toast.success(`${o.queue_code} ditandai makanan siap diambil!`)
+                          toast.success(`${o.queue_code} ditandai siap diambil`)
                           setOrderQuery('')
                         }
                       }}
@@ -573,12 +573,12 @@ export function CashierPage() {
                     <Button
                       size="sm"
                       variant="outline"
-                      className="h-8 border-emerald-500 bg-emerald-50/50 px-3 text-xs font-bold text-emerald-800 hover:bg-emerald-100 dark:text-emerald-300"
+                      className="h-8 border-emerald-500 bg-emerald-50/50 px-3 text-xs font-medium text-emerald-800 hover:bg-emerald-100 dark:text-emerald-300"
                       onClick={async () => {
                         const { error } = await rpc('advance_order', { p_order_id: o.id, p_to: 'COMPLETED' })
                         if (error) toast.error(`Gagal: ${error.message}`)
                         else {
-                          toast.success(`${o.queue_code} selesai diambil!`)
+                          toast.success(`${o.queue_code} selesai diambil`)
                           setOrderQuery('')
                         }
                       }}
@@ -605,37 +605,37 @@ export function CashierPage() {
                   variant="outline"
                   size="sm"
                   onClick={() => setStockOpen(true)}
-                  className="h-6 px-2 text-[11px] font-bold text-destructive border-destructive/30 hover:bg-destructive/10"
+                  className="h-7 px-2 text-xs text-destructive border-destructive/30 hover:bg-destructive/10"
                 >
-                  <PackageX className="size-3 mr-1" /> {soldOutCount} Habis
+                  <PackageX className="size-3.5" /> {soldOutCount} habis
                 </Button>
               )}
             </div>
             <div className="flex items-center gap-2 w-full sm:w-auto">
               <div className="relative flex-1 sm:w-64">
                 <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-                <Input value={menuQuery} onChange={(e) => setMenuQuery(e.target.value)} placeholder="Cari menu…" aria-label="Cari menu" className="pl-10" />
+                <Input value={menuQuery} onChange={(e) => setMenuQuery(e.target.value)} placeholder="Cari menu" aria-label="Cari menu" className="h-10 pl-10" />
               </div>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setStockOpen(true)}
-                className="h-9 px-3 text-xs font-semibold shrink-0 gap-1.5 rounded-lg"
+                className="h-10 shrink-0 gap-1.5 px-3 text-sm"
                 title="Kelola Ketersediaan Menu"
               >
                 <PackageX className="size-4" />
-                <span>Stok Menu</span>
+                <span>Stok menu</span>
               </Button>
             </div>
           </div>
-          <div className="mt-4 overflow-x-auto pb-1 scrollbar-none">
+          <div className="-mx-3 mt-3 overflow-x-auto px-3 pb-1 scrollbar-none">
             <ToggleGroup
               aria-label="Kategori"
               className="w-max"
               value={[category ?? 'all']}
               onValueChange={(v) => v[0] !== undefined && setCategory(v[0] === 'all' ? null : v[0])}
             >
-              {[{ id: null, name: 'Semua Menu' }, ...(catalog?.categories ?? [])].map((c) => {
+              {[{ id: null, name: 'Semua' }, ...(catalog?.categories ?? [])].map((c) => {
                 const Icon = categoryIcon(c.id === null ? null : c.name)
                 return (
                   <ToggleGroupItem key={c.id ?? 'all'} value={c.id ?? 'all'} className={PILL}>
@@ -648,7 +648,7 @@ export function CashierPage() {
           </div>
 
           {/* Ubin menu: ketuk seluruh kartu untuk menambah; jumlah diatur di ringkasan */}
-          <div className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-2.5">
+          <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] sm:gap-2.5">
             <Progressive items={products} resetKey={`${category}|${menuQuery}`}>
             {(rows) => (
             <AnimatePresence mode="popLayout" initial={false}>
@@ -659,22 +659,22 @@ export function CashierPage() {
                   key={p.id}
                   type="button"
                   layout="position"
-                  initial={{ opacity: 0, scale: 0.9, y: 10 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.9 }}
-                  transition={{ ...liquid, delay: Math.min(idx, 12) * 0.02 }}
-                  whileTap={{ scale: 0.96 }}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ ...liquid, delay: Math.min(idx, 6) * 0.03 }}
+                  whileTap={{ scale: 0.97 }}
                   disabled={!isSellable(p)}
                   onClick={() => addProduct(p)}
                   className={`relative flex flex-col overflow-hidden rounded-lg border bg-card text-left transition-colors disabled:opacity-50 disabled:grayscale ${qty ? 'border-primary ring-1 ring-primary' : 'hover:border-primary/50'}`}
                 >
-                  <MenuImage src={p.image_url} alt="" aspectRatio="aspect-[3/2]" fallbackIconSize="size-6" width={220} priority={idx < 8} />
-                  <div className="w-full p-2.5">
-                    <p className="line-clamp-2 min-h-10 text-sm font-medium leading-5">{p.name}</p>
-                    <p className="mt-1 text-sm font-semibold tabular-nums">{isSellable(p) ? rupiah(p.price) : 'Habis'}{isSellable(p) && p.portions !== null && p.portions <= 5 && <span className="ml-1 text-xs font-normal text-amber-600">· sisa {p.portions}</span>}</p>
+                  <MenuImage src={p.image_url} alt="" aspectRatio="aspect-square sm:aspect-[3/2]" fallbackIconSize="size-6" width={220} priority={idx < 8} />
+                  <div className="w-full p-2 sm:p-2.5">
+                    <p className="line-clamp-2 min-h-8 text-xs leading-4 sm:min-h-10 sm:text-sm sm:leading-5">{p.name}</p>
+                    <p className="mt-1 font-mono text-xs font-medium tabular-nums sm:text-sm">{isSellable(p) ? rupiah(p.price) : 'Habis'}{isSellable(p) && p.portions !== null && p.portions <= 5 && <span className="ml-1 text-xs font-normal text-amber-600">· sisa {p.portions}</span>}</p>
                   </div>
                   {qty > 0 && (
-                    <m.span key={qty} initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="absolute right-2 top-2 grid min-w-7 place-items-center rounded-full bg-primary px-1.5 py-0.5 text-sm font-bold text-primary-foreground tabular-nums">
+                    <m.span key={qty} initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="absolute right-1.5 top-1.5 grid min-w-6 place-items-center rounded-md bg-primary px-1.5 py-0.5 font-mono text-xs font-medium text-primary-foreground tabular-nums">
                       {qty}
                     </m.span>
                   )}
@@ -789,7 +789,7 @@ export function CashierPage() {
                         {(i.choices.length > 0 || i.note) && (
                           <div className="truncate text-xs text-muted-foreground">{[...i.choices.map((c) => c.option), i.note].filter(Boolean).join(' · ')}</div>
                         )}
-                        <SwapText value={i.unit_price * i.qty} className="text-sm font-bold tabular-nums">{rupiah(i.unit_price * i.qty)}</SwapText>
+                        <SwapText value={i.unit_price * i.qty} className="text-sm font-medium tabular-nums">{rupiah(i.unit_price * i.qty)}</SwapText>
                       </div>
                       {/* kurangi sampai 0 = hapus barang */}
                       <Stepper value={i.qty} min={0} onChange={(v) => edit(setItemQty(items, i.key, v))} />
@@ -838,7 +838,7 @@ export function CashierPage() {
                       <QrCode className="size-3.5 text-primary" /> QRIS {midtransConfig?.enabled ? 'Dinamis (Otomatis)' : 'Statis'}
                     </p>
                     {midtransConfig?.enabled && (
-                      <span className="rounded bg-emerald-600/15 px-1.5 py-0.5 text-[9px] font-extrabold text-emerald-700 dark:text-emerald-400 uppercase tracking-tight">
+                      <span className="rounded bg-emerald-600/15 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-700 dark:text-emerald-400 tracking-tight">
                         Nominal Pas
                       </span>
                     )}
@@ -930,8 +930,8 @@ export function CashierPage() {
               </Collapse>
             </div>
             <div className="flex items-baseline justify-between">
-              <span className="text-base font-bold">Total</span>
-              <span className="text-2xl font-extrabold tabular-nums"><AnimatedRupiah value={total} /></span>
+              <span className="text-base font-medium">Total</span>
+              <span className="font-mono text-2xl font-medium tabular-nums"><AnimatedRupiah value={total} /></span>
             </div>
 
             <ErrorAlert message={error} />
@@ -946,29 +946,29 @@ export function CashierPage() {
                     card?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                     card?.querySelector<HTMLInputElement>('#open-cash')?.focus({ preventScroll: true })
                   }}
-                  className="h-14 w-full text-lg font-bold transition-transform active:scale-[0.98]"
+                  className="h-12 w-full text-base font-medium transition-transform active:scale-[0.98]"
                 >
-                  <SwapText value={shiftStatus?.open && !shiftStatus.open.mine ? 'Laci dipegang orang lain' : 'Buka Kasir dulu'} />
+                  <SwapText value={shiftStatus?.open && !shiftStatus.open.mine ? 'Laci dipegang orang lain' : 'Buka kasir dulu'} />
                 </Button>
                 {shiftStatus?.open && !shiftStatus.open.mine && (
                   <p className="text-center text-xs text-muted-foreground">Minta {shiftStatus.open.who ?? 'kasir sebelumnya'} menutup kasirnya dulu.</p>
                 )}
               </div>
             ) : payer || needsSave ? (
-              <Button size="lg" disabled={busy || !canSubmit} onClick={submit} className="h-14 w-full text-lg font-bold transition-transform active:scale-[0.98]">
-                <SwapText value={busy ? 'Memproses…' : needsSave ? 'Simpan Perubahan' : selected ? 'Terima' : 'Bayar'} />
+              <Button size="lg" disabled={busy || !canSubmit} onClick={submit} className="h-12 w-full text-base font-medium transition-transform active:scale-[0.98]">
+                <SwapText value={busy ? 'Memproses…' : needsSave ? 'Simpan perubahan' : selected ? 'Terima' : 'Bayar'} />
                 {!busy && !needsSave && <AnimatedRupiah value={total} />}
               </Button>
             ) : (
               !selected && (
-                <Button size="lg" disabled={busy || items.length === 0} onClick={saveOpenBill} className="h-14 w-full text-lg font-bold transition-transform active:scale-[0.98]">
+                <Button size="lg" disabled={busy || items.length === 0} onClick={saveOpenBill} className="h-12 w-full text-base font-medium transition-transform active:scale-[0.98]">
                   <SwapText value={busy ? 'Menyimpan…' : 'Simpan pesanan'} />
                 </Button>
               )
             )}
             {selected && !dirty && can.floor(role) && (
               <div className="rounded-lg border">
-                <button type="button" aria-expanded={moreOpen} onClick={() => setMoreOpen((o) => !o)} className="flex min-h-11 w-full items-center justify-between px-3 text-base font-semibold">
+                <button type="button" aria-expanded={moreOpen} onClick={() => setMoreOpen((o) => !o)} className="flex min-h-11 w-full items-center justify-between px-3 text-sm font-medium">
                   Pilihan lain
                   <m.span animate={{ rotate: moreOpen ? 180 : 0 }} transition={liquid} className="inline-flex"><ChevronDown className="size-5" aria-hidden /></m.span>
                 </button>
@@ -989,12 +989,12 @@ export function CashierPage() {
       </aside>
 
       {/* Layar kecil: ringkasan ada di bawah menu, jadi total & pintasan selalu terlihat */}
-      <div className="fixed inset-x-0 bottom-(--bottom-nav) z-20 flex items-center gap-3 border-t bg-card p-3 md:hidden">
+      <div className="fixed inset-x-0 bottom-(--bottom-nav) z-20 flex items-center gap-3 border-t bg-card px-3 py-2 md:hidden">
         <div className="flex-1">
           <p className="text-xs text-muted-foreground">{items.length ? `${items.reduce((n, i) => n + i.qty, 0)} item` : 'Belum ada item'}</p>
-          <p className="font-bold">{rupiah(total)}</p>
+          <p className="font-mono text-base font-medium tabular-nums">{rupiah(total)}</p>
         </div>
-        <Button className="h-12 px-5 text-base" onClick={() => document.getElementById('ringkasan')?.scrollIntoView({ behavior: 'smooth' })}>Lihat pesanan</Button>
+        <Button className="h-11 px-5 text-base" onClick={() => document.getElementById('ringkasan')?.scrollIntoView({ behavior: 'smooth' })}>Lihat pesanan</Button>
       </div>
 
       {picking && <ProductPicker product={picking} onAdd={(i) => edit(addItem(items, i))} onClose={() => setPicking(null)} />}
@@ -1015,7 +1015,7 @@ export function CashierPage() {
       {qrisModal?.snapToken && (
         // Mode Production: QRIS lewat Snap Midtrans; lunas hanya bila Midtrans konfirmasi
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-          <div className="max-h-[95vh] w-full max-w-md overflow-y-auto rounded-3xl bg-card p-4 shadow-2xl">
+          <div className="max-h-[95vh] w-full max-w-md overflow-y-auto rounded-xl bg-card p-4 shadow-2xl">
             <InlineQris
               orderId={qrisModal.orderId}
               queueCode={qrisModal.queueCode}

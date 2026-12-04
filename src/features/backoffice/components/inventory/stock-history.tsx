@@ -101,7 +101,7 @@ export function StockHistory({ items }: { items: Ingredient[] }) {
         ]}
       />
 
-      <ul className="divide-y rounded-2xl border-2 bg-card">
+      <ul className="divide-y rounded-xl border bg-card">
         {moves.rows.map((m) => {
           const i = byId.get(m.ingredient_id)
           const k = KIND[m.reason] ?? { label: m.reason, tone: 'bg-muted' }
@@ -115,8 +115,8 @@ export function StockHistory({ items }: { items: Ingredient[] }) {
                   {m.user_id && who.get(m.user_id) ? ` · ${who.get(m.user_id)}` : ''}
                 </span>
               </span>
-              <span className={`rounded-full px-2.5 py-0.5 text-sm font-bold ${k.tone}`}>{k.label}</span>
-              <span className={`w-28 text-right text-base font-bold tabular-nums ${m.delta < 0 ? 'text-red-700 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
+              <span className={`rounded-full px-2.5 py-0.5 text-sm font-medium ${k.tone}`}>{k.label}</span>
+              <span className={`w-28 text-right text-base font-medium tabular-nums ${m.delta < 0 ? 'text-red-700 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
                 {m.delta > 0 ? '+' : '−'}{fmtQty(Math.abs(m.delta))} {i?.unit}
               </span>
             </li>

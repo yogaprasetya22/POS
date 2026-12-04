@@ -1,5 +1,5 @@
 import { getDevice, lockDevice } from '@shared/lib/device-binding'
-import { Banknote, CheckCircle2, Lock, LockOpen, Moon, Sun, TriangleAlert } from 'lucide-react'
+import { Banknote, Lock, LockOpen, Moon, Sun, TriangleAlert } from 'lucide-react'
 import { minutesToEnd, suggestShift, useShiftNames } from '@shared/lib/shift-names'
 import { useI18n } from '@shared/i18n'
 import { useEffect, useState } from 'react'
@@ -56,23 +56,21 @@ export function OpenShiftCard({ status, role, onOpened }: { status: ShiftStatus 
 
   if (holder) {
     return (
-      <div className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4 sm:p-5 backdrop-blur-xs">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-start gap-3.5">
-            <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400">
-              <TriangleAlert className="size-5" aria-hidden />
-            </div>
+      <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 px-3 py-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-start gap-2.5">
+            <TriangleAlert className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden />
             <div className="space-y-0.5">
-              <h3 className="text-base font-bold text-foreground">
+              <h3 className="text-sm font-medium text-foreground">
                 {t('shift.ui.held_title', { who: holder.who ?? '—' })}
               </h3>
-              <p className="text-sm text-muted-foreground">
+              <p className="text-xs leading-relaxed text-muted-foreground">
                 {t('shift.ui.held_hint', { at: timeJakarta(holder.opened_at) })}
               </p>
             </div>
           </div>
           {can.manage(role) && (
-            <Button variant="outline" className="h-11 rounded-xl border-amber-500/30 font-semibold hover:bg-amber-500/10" onClick={() => setForce(true)}>
+            <Button variant="outline" className="h-10 w-full border-amber-500/30 text-sm hover:bg-amber-500/10 sm:w-auto" onClick={() => setForce(true)}>
               <Lock className="mr-1.5 size-4" /> Tutup paksa shift
             </Button>
           )}
@@ -92,7 +90,7 @@ export function OpenShiftCard({ status, role, onOpened }: { status: ShiftStatus 
 
   return (
     <form
-      className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-card via-card to-primary/[0.04] p-4 sm:p-5 shadow-xs transition"
+      className="relative overflow-hidden rounded-xl border border-primary/20 bg-gradient-to-br from-card via-card to-primary/[0.04] p-4 sm:p-5 shadow-xs transition"
       onSubmit={(e) => {
         e.preventDefault()
         void open()
@@ -109,7 +107,7 @@ export function OpenShiftCard({ status, role, onOpened }: { status: ShiftStatus 
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-bold text-foreground sm:text-lg">
+                <h3 className="text-base font-medium text-foreground sm:text-lg">
                   {t('shift.ui.not_open_title')}
                 </h3>
                 <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-amber-600 dark:text-amber-400">
@@ -147,7 +145,7 @@ export function OpenShiftCard({ status, role, onOpened }: { status: ShiftStatus 
                       role="radio"
                       aria-checked={isSelected}
                       onClick={() => setShiftName(n.id)}
-                      className={`flex h-11 items-center justify-center gap-1.5 rounded-xl border px-3.5 text-sm font-bold transition ${
+                      className={`flex h-11 items-center justify-center gap-1.5 rounded-xl border px-3.5 text-sm font-medium transition ${
                         isSelected
                           ? 'border-primary bg-primary text-primary-foreground shadow-xs'
                           : 'border-border/80 bg-background/80 text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -200,7 +198,7 @@ export function OpenShiftCard({ status, role, onOpened }: { status: ShiftStatus 
             <Button
               type="submit"
               disabled={busy || (differs && note.trim().length < 3) || (shiftNames.length > 0 && !shiftName)}
-              className="h-11 w-full sm:w-auto px-6 rounded-xl font-bold shadow-sm transition hover:shadow-md active:scale-[0.98]"
+              className="h-11 w-full sm:w-auto px-6 rounded-xl font-medium shadow-sm transition hover:shadow-md active:scale-[0.98]"
             >
               <LockOpen className="mr-1.5 size-4" />
               <span>{busy ? 'Membuka Shift…' : 'Buka Shift Sekarang'}</span>
@@ -244,44 +242,22 @@ export function ShiftBar({ shift, onChange }: { shift: ShiftSummary; onChange: (
   const dur = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} jam${m % 60 ? ` ${m % 60} menit` : ''}` : `${m} menit`)
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/80 bg-card p-3 sm:px-4 sm:py-3 shadow-xs">
-        <div className="flex items-center gap-3">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
-            <CheckCircle2 className="size-4.5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-sm font-bold text-foreground">
-                Shift Kasir Aktif
-              </span>
-              <span className="hidden text-xs text-muted-foreground sm:inline">
-                {shift.shift_name ? `· ${shift.shift_name}` : ''}
-                {shift.planned_start ? ` ${shift.planned_start}–${shift.planned_end}` : ''} · dibuka {timeJakarta(shift.opened_at)}
-              </span>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Kas di laci saat ini:{' '}
-              <span className="font-bold tabular-nums text-foreground">
-                {rupiah(shift.expected_cash ?? 0)}
-              </span>
-              {shift.cash_sales > 0 && (
-                <span className="ml-1 text-emerald-600 dark:text-emerald-400">
-                  (+{rupiah(shift.cash_sales)} tunai)
-                </span>
-              )}
-            </p>
-          </div>
+      <div className="flex items-center justify-between gap-3 rounded-lg border bg-card px-3 py-2">
+        <div className="min-w-0">
+          <p className="flex items-center gap-2 text-sm">
+            <span className="size-2 shrink-0 rounded-full bg-emerald-500" aria-hidden />
+            <span className="font-medium">Kasir buka</span>
+            <span className="truncate text-xs text-muted-foreground">
+              {shift.shift_name ? `${shift.shift_name} · ` : ''}sejak {timeJakarta(shift.opened_at)}
+            </span>
+          </p>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            Uang di laci <span className="font-mono font-medium tabular-nums text-foreground">{rupiah(shift.expected_cash ?? 0)}</span>
+          </p>
         </div>
-
-        <Button
-          variant="outline"
-          size="sm"
-          className="h-9.5 rounded-xl border-border px-3.5 text-xs font-semibold hover:bg-muted"
-          onClick={() => setOpen(true)}
-        >
-          <Lock className="mr-1.5 size-3.5 text-muted-foreground" />
-          <span>Kelola Kas &amp; Tutup Shift</span>
+        <Button variant="outline" className="h-10 shrink-0 gap-1.5 px-3 text-sm" onClick={() => setOpen(true)}>
+          <Lock className="size-4 text-muted-foreground" aria-hidden />
+          Laci & tutup
         </Button>
       </div>
       {left != null && left <= 15 && (
@@ -307,7 +283,7 @@ export function ShiftBar({ shift, onChange }: { shift: ShiftSummary; onChange: (
 }
 
 const Line = ({ label, value, strong, hint }: { label: string; value: number; strong?: boolean; hint?: string }) => (
-  <div className={`flex justify-between gap-3 ${strong ? 'text-base font-bold' : 'text-muted-foreground'}`}>
+  <div className={`flex justify-between gap-3 ${strong ? 'text-base font-medium' : 'text-muted-foreground'}`}>
     <span>{label}{hint && <span className="block text-xs font-normal">{hint}</span>}</span>
     <span className="tabular-nums">{rupiah(value)}</span>
   </div>
@@ -367,7 +343,7 @@ function ShiftPanel({ shift, onClose, onChange }: { shift: ShiftSummary; onClose
           <Line label="Kas diharapkan" value={closedInfo.expected} />
           <Line label="Uang dihitung di laci" value={closedInfo.counted} />
           <DiffNote diff={closedInfo.difference} />
-          <div className="mt-3 space-y-2 rounded-xl border-2 border-primary/30 bg-primary/5 p-3 text-base">
+          <div className="mt-3 space-y-2 rounded-xl border border-primary/30 bg-primary/5 p-3 text-base">
             <Line label="Setor ke owner" value={closedInfo.counted - keepOf(closedInfo.counted)} strong />
             <Line label="Tinggalkan di laci (modal berikutnya)" value={keepOf(closedInfo.counted)} />
           </div>

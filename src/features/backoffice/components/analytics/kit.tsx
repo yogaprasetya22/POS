@@ -86,8 +86,8 @@ export function Trend({ cur, prev, goodWhenUp = true }: { cur: number; prev: num
   const good = up === goodWhenUp
   const Icon = up ? TrendingUp : TrendingDown
   return (
-    <span className={cn('inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-sm font-semibold tabular-nums', good ? 'text-emerald-700 dark:text-emerald-400' : 'text-destructive')}>
-      <Icon className="size-4" aria-hidden /> {up ? '+' : '−'}{Math.abs(pct) > 999 ? '>999' : Math.abs(pct)}%
+    <span className={cn('inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-mono text-xs tabular-nums', good ? 'text-emerald-700 dark:text-emerald-400' : 'text-destructive')}>
+      <Icon className="size-3.5" aria-hidden /> {up ? '+' : '−'}{Math.abs(pct) > 999 ? '>999' : Math.abs(pct)}%
     </span>
   )
 }
@@ -106,43 +106,43 @@ export function KpiCard({ label, value, badge, title, hint, tone, index = 0, onC
   const body = (
     <>
       {/* label satu baris (min-h tetap) supaya angka besar di semua kartu sejajar */}
-      <div className="flex min-h-12 items-start justify-between gap-2">
-        <p className="line-clamp-2 min-w-0 text-base leading-6 font-medium text-muted-foreground" title={label}>{label}</p>
+      <div className="flex min-h-10 items-start justify-between gap-2 sm:min-h-12">
+        <p className="line-clamp-2 min-w-0 text-sm leading-5 text-muted-foreground sm:text-base sm:leading-6" title={label}>{label}</p>
         <span className="shrink-0">{badge}</span>
       </div>
-      <p className={cn('mt-1 whitespace-nowrap font-extrabold leading-tight tabular-nums tracking-tight', 'text-[clamp(1.2rem,13cqw,1.85rem)]', tone === 'bad' && 'text-destructive', tone === 'warn' && 'text-amber-600 dark:text-amber-400', tone === 'good' && 'text-emerald-700 dark:text-emerald-400')}>{value}</p>
+      <p className={cn('whitespace-nowrap font-mono font-medium leading-tight tabular-nums', 'text-[clamp(1rem,11cqw,1.75rem)]', tone === 'bad' && 'text-destructive', tone === 'warn' && 'text-amber-600 dark:text-amber-400', tone === 'good' && 'text-emerald-700 dark:text-emerald-400')}>{value}</p>
       {(title || hint) && (
-        <div className="mt-auto space-y-0.5 border-t pt-3 text-base">
-          {title && <p className="line-clamp-2 font-semibold">{title}</p>}
+        <div className="mt-auto space-y-0.5 border-t pt-2 text-xs sm:pt-3 sm:text-base">
+          {title && <p className="line-clamp-2">{title}</p>}
           {hint && <p className="line-clamp-2 text-muted-foreground">{hint}</p>}
         </div>
       )}
     </>
   )
   // kartu polos dengan tinggi sama: label + lencana, angka besar, garis tipis, dua baris keterangan
-  const cls = '@container flex h-full min-w-0 flex-col gap-2 rounded-2xl border bg-card p-5 shadow-xs'
+  const cls = '@container flex h-full min-w-0 flex-col gap-1 rounded-xl border bg-card p-3 sm:gap-2 sm:p-5'
   return onClick ? (
-    <MCard {...appear(index)} className={cn(cls, 'cursor-pointer gap-2 py-5 transition-colors hover:border-primary')} onClick={onClick} role="button" tabIndex={0} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onClick()}>
+    <MCard {...appear(index)} className={cn(cls, 'cursor-pointer transition-colors hover:border-primary')} onClick={onClick} role="button" tabIndex={0} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onClick()}>
       {body}
     </MCard>
   ) : (
-    <MCard {...appear(index)} className={cn(cls, 'gap-2 py-5')}>{body}</MCard>
+    <MCard {...appear(index)} className={cls}>{body}</MCard>
   )
 }
 
-/** HP: 1 kolom · tablet tegak: 2×2 · tablet mendatar & desktop: 4 sejajar. Tidak pernah 3+1. */
-export const KpiGrid = ({ children }: { children: ReactNode }) => <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">{children}</div>
+/** HP & tablet tegak: 2×2 · tablet mendatar & desktop: 4 sejajar. Tidak pernah 3+1. */
+export const KpiGrid = ({ children }: { children: ReactNode }) => <div className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">{children}</div>
 
 /** Kartu bagian (grafik, daftar) dengan judul, keterangan, dan tombol tambahan di kanan atas. */
 export function Panel({ title, description, action, children, className, flush }: { title: string; description?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; flush?: boolean }) {
   return (
     <Card className={cn('@container/card gap-0 overflow-hidden py-0', className)}>
-      <CardHeader className="border-b py-4">
-        <CardTitle className="text-lg font-bold">{title}</CardTitle>
-        {description && <CardDescription className="text-base">{description}</CardDescription>}
+      <CardHeader className="border-b py-3 sm:py-4">
+        <CardTitle className="text-base font-medium sm:text-lg">{title}</CardTitle>
+        {description && <CardDescription className="text-sm sm:text-base">{description}</CardDescription>}
         {action && <CardAction>{action}</CardAction>}
       </CardHeader>
-      <CardContent className={flush ? 'p-0' : 'py-4'}>{children}</CardContent>
+      <CardContent className={flush ? 'p-0' : 'py-3 sm:py-4'}>{children}</CardContent>
     </Card>
   )
 }
@@ -151,8 +151,8 @@ export function Panel({ title, description, action, children, className, flush }
 export function StatusLegend({ items, title = 'Arti setiap status' }: { items: { label: string; tone: string; text: string }[]; title?: string }) {
   return (
     <Disclosure
-      className="rounded-2xl border bg-card"
-      summaryClassName="min-h-12 gap-2 px-4 text-base font-semibold"
+      className="rounded-xl border bg-card"
+      summaryClassName="min-h-11 gap-2 px-4 text-sm font-medium"
       chevron={false}
       summary={(open) => (
         <>
@@ -164,7 +164,7 @@ export function StatusLegend({ items, title = 'Arti setiap status' }: { items: {
       <dl className="grid gap-3 border-t px-4 py-3 sm:grid-cols-2">
         {items.map((i) => (
           <div key={i.label} className="flex items-start gap-3">
-            <dt className={cn('shrink-0 rounded-full px-2.5 py-0.5 text-sm font-bold', i.tone)}>{i.label}</dt>
+            <dt className={cn('shrink-0 rounded-full px-2.5 py-0.5 text-sm font-medium', i.tone)}>{i.label}</dt>
             <dd className="text-base text-muted-foreground">{i.text}</dd>
           </div>
         ))}

@@ -51,7 +51,7 @@ export function SetupChecklist({ store, products, onSeeded }: { store: Store; pr
     { key: 'toko', title: 'Lengkapi info toko', hint: 'Logo dan keterangan singkat, tampil di struk dan halaman pembeli.', to: '/admin/toko', action: 'Atur toko', done: !!(store.logo_url || store.tagline) },
     { key: 'meja', title: 'Cetak QR meja (boleh dilewati)', hint: 'Pembeli bisa pesan sendiri dari HP-nya.', to: '/admin/meja', action: 'Atur meja', done: counts.tables > 0 },
     ...(can.ownerOnly(role) ? [{ key: 'tim', title: 'Tambah kasir atau tukang masak', hint: 'Setiap orang punya akun sendiri, jadi tercatat siapa yang jualan.', to: '/admin/tim', action: 'Tambah', done: counts.staff > 1 }] : []),
-    { key: 'jual', title: 'Coba jualan pertama', hint: 'Buka kasir, pilih menu, terima uang. Selesai!', to: '/cashier', action: 'Mulai jualan', done: counts.sold > 0 },
+    { key: 'jual', title: 'Coba jualan pertama', hint: 'Buka kasir, pilih menu, terima uang. Selesai', to: '/cashier', action: 'Mulai jualan', done: counts.sold > 0 },
   ]
   const done = steps.filter((s) => s.done).length
   if (done === steps.length) return null
@@ -67,10 +67,10 @@ export function SetupChecklist({ store, products, onSeeded }: { store: Store; pr
   }
 
   return (
-    <m.section {...appear()} className="rounded-3xl border-2 border-primary/30 bg-primary/5 p-4 sm:p-6">
+    <m.section {...appear()} className="rounded-xl border border-primary/30 bg-primary/5 p-4 sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 text-xl font-extrabold sm:text-2xl"> Langkah awal
+          <h2 className="flex items-center gap-2 text-xl font-semibold sm:text-2xl"> Langkah awal
           </h2>
           <p className="mt-1 text-base text-foreground/80">
             {done} dari {steps.length} selesai. Ikuti urutan ini supaya toko siap dipakai.
@@ -90,19 +90,19 @@ export function SetupChecklist({ store, products, onSeeded }: { store: Store; pr
         {steps.map((s, i) => {
           const current = s.key === next.key
           return (
-            <m.li key={s.key} {...appear(i + 1)} layout="position" className={`rounded-2xl border-2 bg-card p-3 transition-colors sm:p-4 ${current ? 'border-primary' : 'border-transparent'}`}>
+            <m.li key={s.key} {...appear(i + 1)} layout="position" className={`rounded-xl border bg-card p-3 transition-colors sm:p-4 ${current ? 'border-primary' : 'border-transparent'}`}>
               <div className="flex items-center gap-3">
                 <m.span key={String(s.done)} initial={{ scale: 0.5, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={liquid} className="inline-flex shrink-0">
                   {s.done ? <CheckCircle2 className="size-7 text-emerald-600" /> : <Circle className="size-7 text-muted-foreground" />}
                 </m.span>
                 <div className="min-w-0 flex-1">
-                  <p className={`text-base font-bold sm:text-lg ${s.done ? 'text-muted-foreground line-through' : ''}`}>
+                  <p className={`text-base font-medium sm:text-lg ${s.done ? 'text-muted-foreground line-through' : ''}`}>
                     {i + 1}. {s.title}
                   </p>
                   {!s.done && <p className="text-sm text-foreground/75 sm:text-base">{s.hint}</p>}
                 </div>
                 {!s.done && (
-                  <Link to={s.to} className={`inline-flex h-11 shrink-0 items-center gap-1 rounded-xl px-4 text-base font-semibold ${current ? 'bg-primary text-primary-foreground' : 'border-2 bg-background'}`}>
+                  <Link to={s.to} className={`inline-flex h-11 shrink-0 items-center gap-1 rounded-xl px-4 text-base font-semibold ${current ? 'bg-primary text-primary-foreground' : 'border bg-background'}`}>
                     {s.action} <ChevronRight className="size-4" />
                   </Link>
                 )}

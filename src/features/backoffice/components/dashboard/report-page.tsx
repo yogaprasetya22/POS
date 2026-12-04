@@ -76,7 +76,7 @@ async function exportOrders(from: string, to: string) {
 }
 
 // ---------- potongan tampilan ----------
-const TH = 'h-11 whitespace-nowrap text-xs font-medium uppercase tracking-wide text-muted-foreground'
+const TH = 'h-11 whitespace-nowrap text-xs font-medium text-muted-foreground'
 
 // ---------- transaksi ----------
 type StatusFilter = 'paid' | 'reversed' | 'other' | 'all'
@@ -229,7 +229,7 @@ function Transactions({ from, to, onOpen }: { from: string; to: string; onOpen: 
               const s = STATUS[o.status] ?? { label: o.status, tone: 'neutral' as Tone }
               const dead = o.status === 'VOID' || o.status === 'REFUNDED' || o.status === 'CANCELLED' || o.status === 'EXPIRED'
               return (
-                <TableRow key={o.id} className="h-14 cursor-pointer" onClick={() => onOpen(o)}>
+                <TableRow key={o.id} className="h-12 cursor-pointer" onClick={() => onOpen(o)}>
                   <TableCell className="font-mono font-semibold">{o.queue_code}</TableCell>
                   <TableCell className="whitespace-nowrap">
                     <span className="font-medium">{dayLabel(o.business_day)}</span> <span className="text-muted-foreground tabular-nums">{clock(o.created_at)}</span>
@@ -354,14 +354,14 @@ export function ReportPageView({ storeName, config }: { storeName: string; confi
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Laporan penjualan</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Laporan penjualan</h1>
           <p className="mt-1 text-lg text-muted-foreground">{rangeText(from, to)} · hanya penjualan yang sudah dibayar. Pesanan batal dan uang kembali dihitung terpisah.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" className="h-11 border-2 text-base" disabled={!report} onClick={() => report && exportCsv(report, from, to)}>
+          <Button variant="outline" className="h-11 border text-base" disabled={!report} onClick={() => report && exportCsv(report, from, to)}>
             <Download /> Unduh ringkasan
           </Button>
-          <Button variant="outline" className="h-11 border-2 text-base" disabled={exporting} onClick={() => void downloadOrders()}>
+          <Button variant="outline" className="h-11 border text-base" disabled={exporting} onClick={() => void downloadOrders()}>
             <Download /> {exporting ? 'Menyiapkan…' : 'Unduh transaksi'}
           </Button>
         </div>
@@ -369,9 +369,9 @@ export function ReportPageView({ storeName, config }: { storeName: string; confi
 
       <RangePicker value={preset} presets={['today', '7d', '30d', 'month', 'custom']} from={from} to={to} onChange={(p, r) => { setPreset(p); setRange(r) }} />
       {error && (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-destructive/40 bg-destructive/5 px-4 py-3 text-base">
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/40 bg-destructive/5 px-4 py-3 text-base">
           <span>{error.includes('366') ? 'Rentang tanggal paling panjang 1 tahun. Pilih rentang yang lebih pendek.' : 'Laporan belum bisa dimuat. Periksa internet, lalu coba lagi.'}</span>
-          <Button variant="outline" className="h-11 border-2 text-base" onClick={() => setTick((n) => n + 1)}><RotateCw /> Coba lagi</Button>
+          <Button variant="outline" className="h-11 border text-base" onClick={() => setTick((n) => n + 1)}><RotateCw /> Coba lagi</Button>
         </div>
       )}
 

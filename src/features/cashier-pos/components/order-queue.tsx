@@ -130,7 +130,7 @@ function OrderCard({
       : 'border-border'
 
   return (
-    <li className={`rounded-2xl border-2 bg-card p-3 shadow-xs transition-colors ${frame}`}>
+    <li className={`rounded-xl border bg-card p-3 shadow-xs transition-colors ${frame}`}>
       <div className="flex items-start gap-3">
         {selectable ? (
           <button
@@ -139,16 +139,16 @@ function OrderCard({
             aria-checked={selected}
             aria-label={`Pilih ${o.queue_code}`}
             onClick={() => onSelect(o.id)}
-            className="grid h-12 min-w-16 shrink-0 place-items-center rounded-xl bg-muted px-2 font-mono text-lg font-bold hover:bg-muted/70"
+            className="grid h-12 min-w-16 shrink-0 place-items-center rounded-xl bg-muted px-2 font-mono text-lg font-medium hover:bg-muted/70"
           >
             {selected ? <Check className="size-6 text-primary" /> : o.queue_code}
           </button>
         ) : (
-          <span className="grid h-12 min-w-16 shrink-0 place-items-center rounded-xl bg-muted px-2 font-mono text-lg font-bold">{o.queue_code}</span>
+          <span className="grid h-12 min-w-16 shrink-0 place-items-center rounded-xl bg-muted px-2 font-mono text-lg font-medium">{o.queue_code}</span>
         )}
 
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-1.5 font-bold">
+          <p className="flex items-center gap-1.5 font-medium">
             <span className="truncate">{o.customer_name}</span>
             {fromCustomer(o) && <UserRound className="size-3.5 shrink-0 text-muted-foreground" aria-label="Dari pelanggan" />}
           </p>
@@ -159,7 +159,7 @@ function OrderCard({
         </div>
 
         <div className="shrink-0 text-right">
-          <p className="font-bold tabular-nums">{rupiah(o.total)}</p>
+          <p className="font-medium tabular-nums">{rupiah(o.total)}</p>
           <p className={`flex items-center justify-end gap-1 text-xs font-semibold ${late ? 'text-red-700 dark:text-red-300' : 'text-muted-foreground'}`}>
             {late ? <TriangleAlert className="size-3.5" /> : <Clock className="size-3.5" />}
             {mins < 1 ? 'baru' : dur(mins)}
@@ -171,7 +171,7 @@ function OrderCard({
         {itemsText(o)}
       </p>
       {late && (
-        <p className="mt-1 text-xs font-bold text-red-700 dark:text-red-300">
+        <p className="mt-1 text-xs font-medium text-red-700 dark:text-red-300">
           Lewat {act.cookMinutes} mnt · dibayar {timeJakarta(o.paid_at ?? o.created_at)}
         </p>
       )}
@@ -200,9 +200,9 @@ function OrderCard({
                       role="checkbox"
                       aria-checked={done}
                       onClick={() => void act.onItem(o, n, !done)}
-                      className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg border-2 px-2.5 text-sm font-semibold ${done ? 'border-emerald-600 bg-emerald-50 text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-200' : 'bg-card hover:bg-muted'}`}
+                      className={`inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-2.5 text-sm font-semibold ${done ? 'border-emerald-600 bg-emerald-50 text-emerald-900 dark:bg-emerald-500/10 dark:text-emerald-200' : 'bg-card hover:bg-muted'}`}
                     >
-                      <span className={`grid size-5 place-items-center rounded border-2 ${done ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-foreground/40'}`}>
+                      <span className={`grid size-5 place-items-center rounded border ${done ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-foreground/40'}`}>
                         {done && <Check className="size-3.5" aria-hidden />}
                       </span>
                       {i.qty}× {i.name}
@@ -220,7 +220,7 @@ function OrderCard({
           <>
           {isCustomerQrisPending(o) ? (
             <div className="flex items-center justify-between gap-2">
-              <ToneBadge tone="amber" className="flex h-10 items-center gap-1.5 px-3 text-sm font-bold">
+              <ToneBadge tone="amber" className="flex h-10 items-center gap-1.5 px-3 text-sm font-medium">
                 <Clock className="size-3.5 animate-pulse" /> Menunggu QRIS
               </ToneBadge>
               <button type="button" onClick={() => act.onPay(o.id)} className="text-xs text-muted-foreground hover:text-foreground hover:underline">
@@ -228,7 +228,7 @@ function OrderCard({
               </button>
             </div>
           ) : (
-            <Button className="h-11 w-full text-base font-bold" aria-label={`Terima bayar ${o.queue_code}`} onClick={() => act.onPay(o.id)}>
+            <Button className="h-11 w-full text-base font-medium" aria-label={`Terima bayar ${o.queue_code}`} onClick={() => act.onPay(o.id)}>
               Terima bayar
             </Button>
           )}
@@ -245,7 +245,7 @@ function OrderCard({
         ) : cooking ? (
           <Button
             disabled={busy}
-            className="h-11 w-full bg-sky-600 text-base font-bold text-white hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-600"
+            className="h-11 w-full bg-sky-600 text-base font-medium text-white hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-600"
             aria-label={`Makanan siap ${o.queue_code}`}
             onClick={advance}
           >
@@ -255,7 +255,7 @@ function OrderCard({
           <Button
             variant="outline"
             disabled={busy}
-            className="h-11 w-full border-2 border-emerald-500 bg-emerald-50/50 text-base font-bold text-emerald-800 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20"
+            className="h-11 w-full border border-emerald-500 bg-emerald-50/50 text-base font-medium text-emerald-800 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20"
             aria-label={`Sudah diambil ${o.queue_code}`}
             onClick={advance}
           >
@@ -299,13 +299,13 @@ function Column({
   const lateCount = rows.filter((o) => isOverdue(o, now, act.cookMinutes)).length
 
   return (
-    <section className="flex min-w-0 flex-col rounded-3xl border-2 bg-muted/30" aria-label={STATUS[st].label}>
+    <section className="flex min-w-0 flex-col rounded-xl border bg-muted/30" aria-label={STATUS[st].label}>
       <header className={`flex items-center justify-between gap-2 rounded-t-3xl border-b-4 bg-card px-4 py-3 ${c.head}`}>
-        <h3 className="flex items-center gap-2 text-base font-extrabold">
+        <h3 className="flex items-center gap-2 text-base font-semibold">
           <Icon className="size-5 text-muted-foreground" aria-hidden />
           {STATUS[st].label}
           <span className="rounded-full bg-muted px-2.5 py-0.5 text-sm tabular-nums">{rows.length}</span>
-          {lateCount > 0 && <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-bold text-red-700 dark:bg-red-500/20 dark:text-red-300">{lateCount} telat</span>}
+          {lateCount > 0 && <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700 dark:bg-red-500/20 dark:text-red-300">{lateCount} telat</span>}
         </h3>
         {st !== 'UNPAID' && rows.length > 0 && (
           <button type="button" onClick={() => onSelectAll(ids, !allOn)} className="text-xs font-semibold text-primary hover:underline">
@@ -316,7 +316,7 @@ function Column({
 
       <div className={`flex-1 p-3 ${tall ? 'max-h-[calc(100vh-20rem)] min-h-64 overflow-y-auto' : ''}`}>
         {rows.length === 0 ? (
-          <p className="rounded-2xl border-2 border-dashed px-4 py-8 text-center text-sm text-muted-foreground">Kosong</p>
+          <p className="rounded-xl border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">Kosong</p>
         ) : (
           <>
             <ul className="space-y-2.5">
@@ -345,7 +345,7 @@ type Sort = 'priority' | 'oldest' | 'newest'
 
 function Segmented<T extends string>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: { v: T; label: string; icon?: typeof Store; count?: number }[]; label: string }) {
   return (
-    <div className="inline-flex flex-wrap rounded-xl border-2 bg-muted/50 p-1" role="group" aria-label={label}>
+    <div className="inline-flex flex-wrap rounded-xl border bg-muted/50 p-1" role="group" aria-label={label}>
       {options.map(({ v, label: l, icon: Icon, count }) => (
         <button
           key={v}
@@ -484,9 +484,9 @@ export function OrdersBoard({ orders, loading, act }: { orders: Order[]; loading
       {/* Judul */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2.5 text-2xl font-extrabold tracking-tight sm:text-3xl">
+          <h1 className="flex items-center gap-2.5 text-2xl font-semibold tracking-tight sm:text-3xl">
             Antrean pesanan
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">
               <span className="size-2 animate-pulse rounded-full bg-emerald-500" /> Langsung
             </span>
           </h1>
@@ -515,12 +515,12 @@ export function OrdersBoard({ orders, loading, act }: { orders: Order[]; loading
               setMobileSt(st)
               document.getElementById(`col-${st}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
             }}
-            className={`rounded-2xl border-2 px-4 py-3 text-left transition-colors hover:brightness-95 ${COL[st].tile}`}
+            className={`rounded-xl border px-4 py-3 text-left transition-colors hover:brightness-95 ${COL[st].tile}`}
           >
             <span className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
               <span className={`size-2 rounded-full ${COL[st].dot}`} /> {STATUS[st].label}
             </span>
-            <span className={`block text-3xl font-extrabold tabular-nums ${COL[st].num}`}>{count(st)}</span>
+            <span className={`block text-3xl font-semibold tabular-nums ${COL[st].num}`}>{count(st)}</span>
           </button>
         ))}
         <button
@@ -528,18 +528,18 @@ export function OrdersBoard({ orders, loading, act }: { orders: Order[]; loading
           aria-pressed={onlyLate}
           onClick={() => setOnlyLate((v) => !v)}
           disabled={lateAll.length === 0 && !onlyLate}
-          className={`rounded-2xl border-2 px-4 py-3 text-left transition-colors disabled:opacity-50 ${onlyLate ? 'border-red-500 bg-red-100 dark:bg-red-500/20' : 'border-red-300 bg-red-50 hover:brightness-95 dark:bg-red-500/10'}`}
+          className={`rounded-xl border px-4 py-3 text-left transition-colors disabled:opacity-50 ${onlyLate ? 'border-red-500 bg-red-100 dark:bg-red-500/20' : 'border-red-300 bg-red-50 hover:brightness-95 dark:bg-red-500/10'}`}
         >
           <span className="flex items-center gap-1.5 text-sm font-semibold text-red-800 dark:text-red-200">
             <TriangleAlert className="size-4" /> Lewat {act.cookMinutes} mnt
           </span>
-          <span className="block text-3xl font-extrabold tabular-nums text-red-700 dark:text-red-300">{lateAll.length}</span>
+          <span className="block text-3xl font-semibold tabular-nums text-red-700 dark:text-red-300">{lateAll.length}</span>
           <span className="text-xs font-semibold text-red-700/80 dark:text-red-300/80">{onlyLate ? 'Ketuk untuk semua' : 'Ketuk untuk saring'}</span>
         </button>
       </div>
 
       {/* Alat saring */}
-      <div className="flex flex-wrap items-center gap-2.5 rounded-2xl border-2 bg-card p-2.5">
+      <div className="flex flex-wrap items-center gap-2.5 rounded-xl border bg-card p-2.5">
         <div className="relative min-w-60 flex-1">
           <Search className="absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input
@@ -576,7 +576,7 @@ export function OrdersBoard({ orders, loading, act }: { orders: Order[]; loading
             { v: 'TAKEAWAY', label: 'Bawa pulang', icon: ShoppingBag },
           ]}
         />
-        <label className="inline-flex h-11 items-center gap-1.5 rounded-xl border-2 bg-muted/50 px-3 text-sm font-semibold">
+        <label className="inline-flex h-11 items-center gap-1.5 rounded-xl border bg-muted/50 px-3 text-sm font-semibold">
           <ArrowDownWideNarrow className="size-4 text-muted-foreground" />
           <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="bg-transparent outline-none" aria-label="Urutkan">
             <option value="priority">Prioritas</option>
@@ -598,8 +598,8 @@ export function OrdersBoard({ orders, loading, act }: { orders: Order[]; loading
       {loading && orders.length === 0 ? (
         <p className="py-12 text-center text-lg text-muted-foreground">Memuat antrean…</p>
       ) : orders.length === 0 ? (
-        <div className="rounded-2xl border-2 border-dashed px-6 py-12 text-center">
-          <p className="text-xl font-bold">Belum ada pesanan berjalan</p>
+        <div className="rounded-xl border border-dashed px-6 py-12 text-center">
+          <p className="text-xl font-medium">Belum ada pesanan berjalan</p>
           <p className="mt-1 text-muted-foreground">Pesanan dari QR meja dan yang dibuat kasir akan muncul di sini.</p>
         </div>
       ) : view === 'board' ? (
@@ -622,19 +622,19 @@ export function OrdersBoard({ orders, loading, act }: { orders: Order[]; loading
 
       {/* Bilah aksi massal */}
       {selected.size > 0 && (
-        <div className="fixed inset-x-0 bottom-[calc(var(--bottom-nav,0px)+0.75rem)] z-40 mx-auto flex w-[min(96%,52rem)] flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-primary/40 bg-card p-3 shadow-xl md:bottom-4">
-          <span className="font-bold">
+        <div className="fixed inset-x-0 bottom-[calc(var(--bottom-nav,0px)+0.75rem)] z-40 mx-auto flex w-[min(96%,52rem)] flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/40 bg-card p-3 shadow-xl md:bottom-4">
+          <span className="font-medium">
             {selected.size} pesanan dipilih
             <span className="ml-2 text-sm font-normal text-muted-foreground">{picked.map((o) => o.queue_code).slice(0, 8).join(', ')}{picked.length > 8 ? '…' : ''}</span>
           </span>
           <div className="flex flex-wrap gap-2">
             {pickedCooking.length > 0 && (
-              <Button disabled={bulkBusy} onClick={() => void bulk(pickedCooking)} className="bg-sky-600 font-bold text-white hover:bg-sky-700">
+              <Button disabled={bulkBusy} onClick={() => void bulk(pickedCooking)} className="bg-sky-600 font-medium text-white hover:bg-sky-700">
                 <ChefHat className="size-4" /> Siap ({pickedCooking.length})
               </Button>
             )}
             {pickedReady.length > 0 && (
-              <Button disabled={bulkBusy} onClick={() => void bulk(pickedReady)} className="bg-emerald-600 font-bold text-white hover:bg-emerald-700">
+              <Button disabled={bulkBusy} onClick={() => void bulk(pickedReady)} className="bg-emerald-600 font-medium text-white hover:bg-emerald-700">
                 <HandPlatter className="size-4" /> Sudah diambil ({pickedReady.length})
               </Button>
             )}
@@ -659,9 +659,9 @@ function ListView({ rows, now, act, selected, onSelect }: { rows: Order[]; now: 
     await act.onAdvance(o)
     setBusyId(null)
   }
-  if (rows.length === 0) return <p className="rounded-2xl border-2 border-dashed px-4 py-8 text-center text-muted-foreground">Tidak ada pesanan yang cocok.</p>
+  if (rows.length === 0) return <p className="rounded-xl border border-dashed px-4 py-8 text-center text-muted-foreground">Tidak ada pesanan yang cocok.</p>
   return (
-    <div className="overflow-hidden rounded-2xl border-2 bg-card">
+    <div className="overflow-hidden rounded-xl border bg-card">
       <ul className="divide-y">
         {shown.map((o) => {
           const st = o.status as St
@@ -676,7 +676,7 @@ function ListView({ rows, now, act, selected, onSelect }: { rows: Order[]; now: 
                 aria-checked={selected.has(o.id)}
                 aria-label={`Pilih ${o.queue_code}`}
                 onClick={() => onSelect(o.id)}
-                className="grid h-10 min-w-14 place-items-center rounded-lg bg-muted font-mono font-bold disabled:cursor-default"
+                className="grid h-10 min-w-14 place-items-center rounded-lg bg-muted font-mono font-medium disabled:cursor-default"
               >
                 {selected.has(o.id) ? <Check className="size-5 text-primary" /> : o.queue_code}
               </button>
@@ -688,11 +688,11 @@ function ListView({ rows, now, act, selected, onSelect }: { rows: Order[]; now: 
                 <p className="truncate text-sm text-muted-foreground">{itemsText(o)}</p>
               </div>
               <span className={`w-20 text-right text-sm font-semibold tabular-nums ${isLate ? 'text-red-700 dark:text-red-300' : 'text-muted-foreground'}`}>{mins < 1 ? 'baru' : dur(mins)}</span>
-              <span className="w-24 text-right font-bold tabular-nums">{rupiah(o.total)}</span>
+              <span className="w-24 text-right font-medium tabular-nums">{rupiah(o.total)}</span>
               <div className="w-36">
                 {st === 'UNPAID' ? (
                   <div className="flex gap-1">
-                    <Button size="sm" className="flex-1 font-bold" onClick={() => act.onPay(o.id)}>
+                    <Button size="sm" className="flex-1 font-medium" onClick={() => act.onPay(o.id)}>
                       {isCustomerQrisPending(o) ? 'QRIS' : 'Bayar'}
                     </Button>
                     {act.onCancel && (
@@ -706,7 +706,7 @@ function ListView({ rows, now, act, selected, onSelect }: { rows: Order[]; now: 
                     size="sm"
                     disabled={busyId === o.id}
                     onClick={() => void run(o)}
-                    className={`w-full font-bold text-white ${st === 'IN_KITCHEN' ? 'bg-sky-600 hover:bg-sky-700' : 'bg-emerald-600 hover:bg-emerald-700'}`}
+                    className={`w-full font-medium text-white ${st === 'IN_KITCHEN' ? 'bg-sky-600 hover:bg-sky-700' : 'bg-emerald-600 hover:bg-emerald-700'}`}
                   >
                     {busyId === o.id ? '…' : st === 'IN_KITCHEN' ? 'Makanan siap' : 'Sudah diambil'}
                   </Button>

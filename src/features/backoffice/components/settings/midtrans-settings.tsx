@@ -286,8 +286,8 @@ export function MidtransSettings({ storeId }: { storeId: string }) {
       </SectionCard>
 
       {/* Info Webhook Midtrans */}
-      <div className="rounded-2xl border border-primary/20 bg-primary/[0.03] p-4 text-xs text-muted-foreground space-y-2">
-        <h4 className="font-bold text-foreground flex items-center gap-2">
+      <div className="rounded-xl border border-primary/20 bg-primary/[0.03] p-4 text-xs text-muted-foreground space-y-2">
+        <h4 className="font-medium text-foreground flex items-center gap-2">
           <ShieldCheck className="size-4 text-primary" />
           Konfigurasi Webhook / Notifikasi HTTP Midtrans (Opsional)
         </h4>

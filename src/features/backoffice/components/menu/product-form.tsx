@@ -152,7 +152,7 @@ export function ProductForm({ product, categories, onDone }: Props) {
                 <div key={url} className="relative size-20 rounded-xl overflow-hidden border bg-muted group">
                   <img src={url} alt={`Preview ${idx + 1}`} className="size-full object-cover" referrerPolicy="no-referrer" />
                   {idx === 0 && (
-                    <span className="absolute bottom-0 inset-x-0 bg-primary/90 text-primary-foreground text-[9px] font-bold text-center py-0.5">
+                    <span className="absolute bottom-0 inset-x-0 bg-primary/90 text-primary-foreground text-[9px] font-medium text-center py-0.5">
                       Utama
                     </span>
                   )}
@@ -173,7 +173,7 @@ export function ProductForm({ product, categories, onDone }: Props) {
                   <img src={pending.blobUrl} alt="Mengunggah..." className="size-full object-cover" />
                   <div className="absolute inset-0 bg-black/60 backdrop-blur-[1px] flex flex-col items-center justify-center gap-1 text-white">
                     <Loader2 className="size-5 animate-spin text-white" />
-                    <span className="text-[8px] font-semibold tracking-wider uppercase">Upload</span>
+                    <span className="text-[8px] font-semibold ">Upload</span>
                   </div>
                 </div>
               ))}
@@ -201,7 +201,7 @@ export function ProductForm({ product, categories, onDone }: Props) {
           </div>
 
           {/* Video Section */}
-          <div className="space-y-2 rounded-2xl border p-3.5 bg-muted/20">
+          <div className="space-y-2 rounded-xl border p-3.5 bg-muted/20">
             <div className="flex items-center justify-between">
               <Label className="flex items-center gap-1.5 text-xs font-semibold">
                 <Video className="size-4 text-primary" />
@@ -302,7 +302,7 @@ export function ProductForm({ product, categories, onDone }: Props) {
             </Select>
           </div>
 
-          <Label className="justify-between rounded-2xl border p-3 font-normal">
+          <Label className="justify-between rounded-xl border p-3 font-normal">
             <span>
               <span className="block font-medium">Tersedia</span>
               <span className="text-xs text-muted-foreground">Matikan jika menu sedang habis.</span>
@@ -310,7 +310,7 @@ export function ProductForm({ product, categories, onDone }: Props) {
             <Switch checked={form.is_available} onCheckedChange={(on) => set({ is_available: on })} />
           </Label>
 
-          <Label className="justify-between rounded-2xl border p-3 font-normal">
+          <Label className="justify-between rounded-xl border p-3 font-normal">
             <span>
               <span className="block font-medium">Menu andalan</span>
               <span className="text-xs text-muted-foreground">Diberi tanda “Andalan” dan tampil paling atas di halaman pembeli.</span>

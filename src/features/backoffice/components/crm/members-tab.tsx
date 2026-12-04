@@ -76,7 +76,7 @@ export function MembersTab({ config }: { config: StoreConfig | null }) {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold tracking-tight">Member &amp; Voucher</h2>
+        <h2 className="text-xl font-medium tracking-tight">Member &amp; Voucher</h2>
         <p className="text-sm text-muted-foreground">Poin didapat dari belanja dan bisa ditukar jadi potongan. Voucher dipakai sekali lewat kolom kode di kasir.</p>
       </div>
       {loyaltyOff && (

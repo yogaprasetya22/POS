@@ -97,7 +97,7 @@ export function RecipeEditor({
           <Search className="absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari menu…" aria-label="Cari menu" className="h-12 pl-11 text-base" />
         </div>
-        <ul className="max-h-72 min-h-0 space-y-1 overflow-y-auto overscroll-contain rounded-2xl border-2 bg-card p-2 lg:max-h-none lg:flex-1" aria-label="Daftar menu">
+        <ul className="max-h-72 min-h-0 space-y-1 overflow-y-auto overscroll-contain rounded-xl border bg-card p-2 lg:max-h-none lg:flex-1" aria-label="Daftar menu">
           {menu.map((p) => {
             const n = countOf(p.id)
             const on = p.id === productId
@@ -106,7 +106,7 @@ export function RecipeEditor({
                 <button type="button" aria-current={on} onClick={() => setProductId(p.id)} className={`flex min-h-14 w-full items-center gap-3 rounded-xl px-3 text-left ${on ? 'bg-primary/10' : 'hover:bg-muted'}`}>
                   {n > 0 ? <CheckCircle2 className="size-5 shrink-0 text-emerald-600" aria-hidden /> : <CircleDashed className="size-5 shrink-0 text-amber-600" aria-hidden />}
                   <span className="min-w-0 flex-1">
-                    <span className={`block truncate text-base ${on ? 'font-bold' : 'font-semibold'}`}>{p.name}</span>
+                    <span className={`block truncate text-base ${on ? 'font-medium' : 'font-semibold'}`}>{p.name}</span>
                     <span className="block text-sm text-muted-foreground">{n > 0 ? `${n} bahan` : 'Belum ada resep'}</span>
                   </span>
                 </button>
@@ -117,18 +117,18 @@ export function RecipeEditor({
       </aside>
 
       {product ? (
-        <section className="space-y-4 rounded-2xl border-2 bg-card p-4 md:p-5">
+        <section className="space-y-4 rounded-xl border bg-card p-4 md:p-5">
           <div>
-            <h3 className="text-2xl font-extrabold">{product.name}</h3>
+            <h3 className="text-2xl font-semibold">{product.name}</h3>
             <p className="text-base text-muted-foreground">Bahan yang terpakai untuk <strong className="text-foreground">1 porsi</strong>. Stok berkurang otomatis saat menu ini dibayar.</p>
           </div>
 
           <ErrorAlert message={error} />
 
           {rows.length === 0 ? (
-            <p className="rounded-xl border-2 border-dashed px-4 py-6 text-center text-base text-muted-foreground">Menu ini belum punya resep. Tambahkan bahan pertamanya di bawah.</p>
+            <p className="rounded-xl border border-dashed px-4 py-6 text-center text-base text-muted-foreground">Menu ini belum punya resep. Tambahkan bahan pertamanya di bawah.</p>
           ) : (
-            <ul className="divide-y rounded-xl border-2">
+            <ul className="divide-y rounded-xl border">
               {rows.map((r) => (
                 <li key={r.ingredient_id} className="flex flex-wrap items-center gap-3 px-3 py-2.5">
                   <span className="min-w-0 flex-1">
@@ -156,7 +156,7 @@ export function RecipeEditor({
                 <SelectContent>{unused.map((i) => <SelectItem key={i.id} value={i.id}>{i.name} ({i.unit})</SelectItem>)}</SelectContent>
               </Select>
               <Input inputMode="decimal" value={qty} onChange={(e) => setQty(onlyNum(e.target.value))} onKeyDown={(e) => e.key === 'Enter' && void add()} placeholder={ing ? `takaran (${byId.get(ing)?.unit})` : 'takaran'} aria-label="Takaran per porsi" className="h-12 bg-background text-base" />
-              <Button className="h-12 px-5 text-base font-bold" onClick={() => void add()}><Plus /> Tambah</Button>
+              <Button className="h-12 px-5 text-base font-medium" onClick={() => void add()}><Plus /> Tambah</Button>
             </div>
             <button type="button" className="min-h-10 text-base font-semibold text-primary underline-offset-4 hover:underline" onClick={onNewIngredient}>
               Bahannya belum ada? Buat bahan baru
@@ -164,20 +164,20 @@ export function RecipeEditor({
           </div>
 
           <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            <div className="rounded-xl border-2 p-3"><dt className="text-sm font-semibold text-muted-foreground">Modal / porsi</dt><dd className="text-xl font-extrabold tabular-nums">{rupiah(Math.round(modal))}</dd></div>
-            <div className="rounded-xl border-2 p-3"><dt className="text-sm font-semibold text-muted-foreground">Harga jual</dt><dd className="text-xl font-extrabold tabular-nums">{rupiah(product.price)}</dd></div>
-            <div className="rounded-xl border-2 p-3">
+            <div className="rounded-xl border p-3"><dt className="text-sm font-semibold text-muted-foreground">Modal / porsi</dt><dd className="text-xl font-semibold tabular-nums">{rupiah(Math.round(modal))}</dd></div>
+            <div className="rounded-xl border p-3"><dt className="text-sm font-semibold text-muted-foreground">Harga jual</dt><dd className="text-xl font-semibold tabular-nums">{rupiah(product.price)}</dd></div>
+            <div className="rounded-xl border p-3">
               <dt className="text-sm font-semibold text-muted-foreground">Untung / porsi</dt>
-              <dd className={`text-xl font-extrabold tabular-nums ${product.price - modal < 0 ? 'text-destructive' : 'text-emerald-700 dark:text-emerald-400'}`}>
+              <dd className={`text-xl font-semibold tabular-nums ${product.price - modal < 0 ? 'text-destructive' : 'text-emerald-700 dark:text-emerald-400'}`}>
                 {rupiah(Math.round(product.price - modal))}
                 {product.price > 0 && <span className="ml-1 text-sm font-semibold">({Math.round(((product.price - modal) / product.price) * 100)}%)</span>}
               </dd>
             </div>
-            <div className="rounded-xl border-2 p-3"><dt className="text-sm font-semibold text-muted-foreground">Bisa dibuat</dt><dd className="text-xl font-extrabold tabular-nums">{portions === null ? '—' : `${fmtQty(portions)} porsi`}</dd></div>
+            <div className="rounded-xl border p-3"><dt className="text-sm font-semibold text-muted-foreground">Bisa dibuat</dt><dd className="text-xl font-semibold tabular-nums">{portions === null ? '—' : `${fmtQty(portions)} porsi`}</dd></div>
           </dl>
         </section>
       ) : (
-        <p className="rounded-2xl border-2 border-dashed p-8 text-center text-base text-muted-foreground">Belum ada menu. Tambahkan menu dulu di halaman Menu.</p>
+        <p className="rounded-xl border border-dashed p-8 text-center text-base text-muted-foreground">Belum ada menu. Tambahkan menu dulu di halaman Menu.</p>
       )}
     </div>
   )

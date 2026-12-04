@@ -143,7 +143,7 @@ function Person({ email }: { email: string }) {
   )
 }
 
-const TH = 'h-11 whitespace-nowrap text-xs font-medium uppercase tracking-wide text-muted-foreground'
+const TH = 'h-11 whitespace-nowrap text-xs font-medium text-muted-foreground'
 
 /** Shift & audit: selisih kas per periode, riwayat shift dengan rincian, selisih per kasir, dan log audit. */
 export function OpsTab() {
@@ -276,17 +276,17 @@ export function OpsTab() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Shift & laci kasir</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Shift & laci kasir</h1>
           <p className="mt-1 text-lg text-muted-foreground">Siapa yang memegang laci, berapa uang yang seharusnya ada, dan apakah hasil hitungnya cocok.</p>
         </div>
-        <Button variant="outline" className="h-11 border-2 text-base" disabled={exporting} onClick={() => void exportShifts()}>
+        <Button variant="outline" className="h-11 border text-base" disabled={exporting} onClick={() => void exportShifts()}>
           <Download /> {exporting ? 'Menyiapkan…' : 'Unduh catatan shift'}
         </Button>
       </div>
 
       {/* 1. Shift yang sedang berjalan */}
-      <section className="rounded-3xl border-2 bg-card p-5 shadow-xs">
-        <h2 className="flex items-center gap-2 text-lg font-extrabold">
+      <section className="rounded-xl border bg-card p-5 shadow-xs">
+        <h2 className="flex items-center gap-2 text-lg font-semibold">
           <span className="size-2.5 animate-pulse rounded-full bg-sky-500" aria-hidden /> Sedang berjalan sekarang
         </h2>
         {openShifts === null ? (
@@ -299,12 +299,12 @@ export function OpsTab() {
               const handoverDiff = o.opening_expected != null && o.opening_cash !== o.opening_expected ? o.opening_cash - o.opening_expected : 0
               return (
                 <li key={o.id}>
-                  <button type="button" onClick={() => setDetailId(o.id)} className="flex w-full flex-wrap items-center gap-4 rounded-2xl border-2 border-sky-200 bg-sky-50/60 p-4 text-left transition-colors hover:bg-sky-50 dark:border-sky-500/30 dark:bg-sky-500/10">
+                  <button type="button" onClick={() => setDetailId(o.id)} className="flex w-full flex-wrap items-center gap-4 rounded-xl border border-sky-200 bg-sky-50/60 p-4 text-left transition-colors hover:bg-sky-50 dark:border-sky-500/30 dark:bg-sky-500/10">
                     <Person email={name(o.opened_by)} />
                     <div className="flex flex-1 flex-wrap gap-x-6 gap-y-1 text-sm">
                       <span className="flex items-center gap-1.5"><Clock className="size-4 text-muted-foreground" /> Mulai {clock(o.opened_at)} · {duration(o.opened_at, new Date(now).toISOString())}</span>
                       <span className="flex items-center gap-1.5"><Wallet className="size-4 text-muted-foreground" /> Modal awal <strong>{rupiah(o.opening_cash)}</strong></span>
-                      {o.shift_name && <span className="font-bold">Shift {o.shift_name}</span>}
+                      {o.shift_name && <span className="font-medium">Shift {o.shift_name}</span>}
                     </div>
                     <span className="text-sm font-semibold text-primary">Lihat rincian →</span>
                     {handoverDiff !== 0 && (
@@ -327,13 +327,13 @@ export function OpsTab() {
         if (stats.handover_mismatch > 0) issues.push({ text: `${stats.handover_mismatch} kali modal awal shift tidak sama dengan uang yang diserahkan shift sebelumnya.` })
         if (stats.forced > 0) issues.push({ text: `${stats.forced} shift ditutup paksa (tanpa hitung uang oleh kasir).` })
         return issues.length === 0 ? (
-          <div className="flex items-center gap-3 rounded-2xl border-2 border-emerald-300 bg-emerald-50 p-4 text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200">
+          <div className="flex items-center gap-3 rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200">
             <CheckCircle2 className="size-6 shrink-0" />
             <p><strong>Semua beres.</strong> Tidak ada selisih atau serah terima yang perlu dicek di periode ini.</p>
           </div>
         ) : (
-          <div className="space-y-2 rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100">
-            <p className="flex items-center gap-2 font-extrabold"><AlertTriangle className="size-5 text-amber-600" /> Perlu perhatian</p>
+          <div className="space-y-2 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100">
+            <p className="flex items-center gap-2 font-semibold"><AlertTriangle className="size-5 text-amber-600" /> Perlu perhatian</p>
             <ul className="space-y-1.5 pl-7">
               {issues.map((i) => (
                 <li key={i.text} className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -347,7 +347,7 @@ export function OpsTab() {
       })()}
 
       <div className="flex flex-wrap items-center gap-3 border-t pt-5">
-        <h2 className="text-lg font-extrabold">Rekap periode <span className="font-semibold text-muted-foreground">· {rangeText(from, to)}</span></h2>
+        <h2 className="text-lg font-semibold">Rekap periode <span className="font-semibold text-muted-foreground">· {rangeText(from, to)}</span></h2>
         <div className="ml-auto">
           <RangePicker value={period} presets={['today', '7d', '30d', 'month', 'custom']} from={from} to={to} label="Periode" onChange={(p, r) => { setPeriod(p); setRange(r) }} />
         </div>
@@ -389,7 +389,7 @@ export function OpsTab() {
       {daily === null ? (
         <ChartSkeleton />
       ) : daily.every((d) => d.short === 0 && d.over === 0) ? (
-        <p className="flex items-center gap-2 rounded-2xl border-2 border-dashed px-4 py-3 text-sm text-muted-foreground">
+        <p className="flex items-center gap-2 rounded-xl border border-dashed px-4 py-3 text-sm text-muted-foreground">
           <CheckCircle2 className="size-4 text-emerald-600" /> Grafik selisih per hari tidak ditampilkan karena semua shift di periode ini pas.
         </p>
       ) : (
@@ -446,7 +446,7 @@ export function OpsTab() {
                     <TableCell>
                       <Person email={name(s.opened_by)} />
                       <p className="mt-0.5 flex flex-wrap gap-x-2 pl-[2.625rem] text-xs text-muted-foreground">
-                        {s.shift_name && <span className="font-bold text-foreground">Shift {s.shift_name}</span>}
+                        {s.shift_name && <span className="font-medium text-foreground">Shift {s.shift_name}</span>}
                         <ScheduleFlags s={s} />
                         {s.forced && <span className="text-amber-700 dark:text-amber-400">ditutup paksa</span>}
                         {s.opening_expected != null && s.opening_cash !== s.opening_expected && <span className="text-amber-700 dark:text-amber-400" title="Modal awal shift ini tidak sama dengan uang yang diserahkan shift sebelumnya">modal awal tidak sama ({signed(s.opening_cash - s.opening_expected)})</span>}
@@ -479,7 +479,7 @@ export function OpsTab() {
                   <button type="button" onClick={() => setDetailId(s.id)} className="w-full space-y-2 p-4 text-left">
                     <div className="flex items-center justify-between gap-3">
                       <Person email={name(s.opened_by)} />
-                      {s.shift_name && <span className="rounded-full bg-muted px-2.5 py-0.5 text-sm font-bold">Shift {s.shift_name}</span>}
+                      {s.shift_name && <span className="rounded-full bg-muted px-2.5 py-0.5 text-sm font-medium">Shift {s.shift_name}</span>}
                       <Diff s={s} />
                     </div>
                     <p className="text-sm text-muted-foreground tabular-nums">
@@ -523,7 +523,7 @@ export function OpsTab() {
                 </TableHeader>
                 <TableBody>
                   {stats.by_cashier.map((c) => (
-                    <TableRow key={c.cashier} className="h-14">
+                    <TableRow key={c.cashier} className="h-12">
                       <TableCell><Person email={c.cashier} /></TableCell>
                       <TableCell className="text-right tabular-nums">{c.shifts}</TableCell>
                       <TableCell className="text-right tabular-nums">{c.with_diff}</TableCell>
@@ -567,7 +567,7 @@ export function OpsTab() {
                 {logs.rows.map((l) => {
                   const a = ACTION[l.action] ?? { label: l.action, tone: 'neutral' as Tone }
                   return (
-                    <TableRow key={l.id} className="h-14">
+                    <TableRow key={l.id} className="h-12">
                       <TableCell className="whitespace-nowrap tabular-nums">
                         <span className="font-medium">{day(l.created_at)}</span> <span className="text-muted-foreground">{clock(l.created_at)}</span>
                       </TableCell>

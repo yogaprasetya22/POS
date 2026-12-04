@@ -52,11 +52,11 @@ export function PrintPanel({ order, store, onClose }: { order: Order; store: Rec
                 type="button"
                 aria-pressed={on}
                 onClick={() => { setKind(k); setSent(false) }}
-                className={`flex items-center gap-2.5 rounded-xl border-2 p-3 text-left transition-colors ${on ? 'border-primary bg-primary/10' : 'hover:bg-muted'}`}
+                className={`flex items-center gap-2.5 rounded-xl border p-3 text-left transition-colors ${on ? 'border-primary bg-primary/10' : 'hover:bg-muted'}`}
               >
                 <Icon className={`size-5 shrink-0 ${on ? 'text-primary' : 'text-muted-foreground'}`} />
                 <span>
-                  <span className="block text-sm font-bold">{k === 'receipt' ? 'Struk pelanggan' : 'Tiket dapur'}</span>
+                  <span className="block text-sm font-medium">{k === 'receipt' ? 'Struk pelanggan' : 'Tiket dapur'}</span>
                   <span className="block text-xs text-muted-foreground">{k === 'receipt' ? 'Bukti bayar, ada harga' : 'Untuk dapur, tanpa harga'}</span>
                 </span>
               </button>
@@ -66,7 +66,7 @@ export function PrintPanel({ order, store, onClose }: { order: Order; store: Rec
       </div>
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm font-semibold">Ukuran kertas</p>
-        <div className="inline-flex rounded-xl border-2 bg-muted/50 p-1">
+        <div className="inline-flex rounded-xl border bg-muted/50 p-1">
           {([32, 48] as const).map((n) => (
             <button
               key={n}
@@ -80,7 +80,7 @@ export function PrintPanel({ order, store, onClose }: { order: Order; store: Rec
           ))}
         </div>
       </div>
-      <div className="rounded-2xl bg-muted/50 p-4">
+      <div className="rounded-xl bg-muted/50 p-4">
       <ThermalPaper lines={lines} chars={chars} logo={kind === 'receipt' ? store.logo : undefined} />
       </div>
       <ErrorAlert message={error} />

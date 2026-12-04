@@ -25,7 +25,7 @@ export function PageSkeleton() {
       {/* 4 Metric KPI Cards Skeleton */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="rounded-2xl border bg-card p-4 shadow-xs space-y-3">
+          <div key={i} className="rounded-xl border bg-card p-4 shadow-xs space-y-3">
             <div className="flex items-center justify-between">
               <span className="h-3 w-24 rounded-md" />
               <div className="size-8 rounded-lg bg-muted" />
@@ -47,7 +47,7 @@ export function PageSkeleton() {
       {/* Grid Content Cards Skeleton */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-          <div key={i} className="rounded-2xl border bg-card p-4 space-y-4 shadow-xs">
+          <div key={i} className="rounded-xl border bg-card p-4 space-y-4 shadow-xs">
             <div className="aspect-4/3 w-full rounded-xl bg-muted" />
             <div className="space-y-2">
               <div className="h-5 w-3/4 rounded-md" />
@@ -112,7 +112,7 @@ export function MenuSkeleton() {
       <div className="sticky top-0 z-20 border-b bg-background/90 px-4 py-3 sm:px-6 lg:px-8">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="size-10 rounded-2xl bg-muted" />
+            <div className="size-10 rounded-xl bg-muted" />
             <div className="space-y-1.5">
               <div className="h-4 w-32 rounded-md" />
               <div className="h-3 w-20 rounded-md" />
@@ -126,7 +126,7 @@ export function MenuSkeleton() {
       {/* Main Content */}
       <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8 space-y-6">
         {/* Banner Hero */}
-        <div className="h-36 sm:h-44 w-full rounded-3xl bg-muted" />
+        <div className="h-36 sm:h-44 w-full rounded-xl bg-muted" />
 
         {/* Categories Bar */}
         <div className="flex items-center gap-2 overflow-x-auto pb-2">
@@ -138,7 +138,7 @@ export function MenuSkeleton() {
         {/* Product Grid */}
         <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 sm:gap-5">
           {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => (
-            <div key={i} className="rounded-2xl sm:rounded-3xl border bg-card overflow-hidden">
+            <div key={i} className="rounded-xl sm:rounded-xl border bg-card overflow-hidden">
               <div className="aspect-4/3 w-full bg-muted" />
               <div className="p-3 sm:p-4 space-y-2">
                 <div className="h-4 w-3/4 rounded-md" />
@@ -174,7 +174,7 @@ export function CashierSkeleton() {
           </div>
           <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-none">
             {[0, 1, 2].map((i) => (
-              <div key={i} className="w-60 shrink-0 rounded-2xl border bg-card p-4 space-y-3 shadow-2xs">
+              <div key={i} className="w-60 shrink-0 rounded-xl border bg-card p-4 space-y-3 shadow-2xs">
                 <div className="flex items-center justify-between">
                   <div className="h-4 w-20 rounded-md bg-muted" />
                   <div className="h-3 w-12 rounded-md bg-muted" />
@@ -200,7 +200,7 @@ export function CashierSkeleton() {
           {/* Products Grid Skeleton */}
           <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-3 2xl:grid-cols-4">
             {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-              <div key={i} className="rounded-2xl border bg-card p-3 space-y-3 shadow-2xs">
+              <div key={i} className="rounded-xl border bg-card p-3 space-y-3 shadow-2xs">
                 <div className="aspect-4/3 w-full rounded-xl bg-muted" />
                 <div className="space-y-1.5">
                   <div className="h-4 w-3/4 rounded-md bg-muted" />
@@ -215,7 +215,7 @@ export function CashierSkeleton() {
 
       {/* Right Aside: Ringkasan Pesanan Skeleton */}
       <aside className="lg:sticky lg:top-20 lg:self-start">
-        <div className="rounded-3xl border bg-card p-4 space-y-4 shadow-sm">
+        <div className="rounded-xl border bg-card p-4 space-y-4 shadow-sm">
           <div className="border-b pb-3 space-y-1.5">
             <div className="h-5 w-36 rounded-md bg-muted" />
             <div className="h-3.5 w-44 rounded-md bg-muted" />
@@ -229,7 +229,7 @@ export function CashierSkeleton() {
             <div className="size-10 rounded-xl bg-muted" />
             <div className="h-3.5 w-48 rounded-md bg-muted" />
           </div>
-          <div className="rounded-2xl border bg-muted/30 p-3 space-y-2">
+          <div className="rounded-xl border bg-muted/30 p-3 space-y-2">
             <div className="h-3.5 w-24 rounded-md bg-muted" />
             <div className="grid grid-cols-3 gap-1.5">
               <div className="h-8 rounded-lg bg-muted" />
@@ -242,7 +242,7 @@ export function CashierSkeleton() {
               <div className="h-4 w-16 rounded-md bg-muted" />
               <div className="h-4 w-20 rounded-md bg-muted" />
             </div>
-            <div className="h-12 w-full rounded-2xl bg-muted" />
+            <div className="h-12 w-full rounded-xl bg-muted" />
           </div>
         </div>
       </aside>
@@ -260,7 +260,7 @@ export function KitchenSkeleton() {
       {/* Header Banner Skeleton */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-2">
-          <div className="h-8 sm:h-9 w-60 rounded-2xl bg-muted" />
+          <div className="h-8 sm:h-9 w-60 rounded-xl bg-muted" />
           <div className="h-4 w-72 rounded-md bg-muted" />
         </div>
         <div className="flex items-center gap-2.5">
@@ -272,7 +272,7 @@ export function KitchenSkeleton() {
       {/* Grid Kartu Pesanan Dapur Tablet (KDS Cards) */}
       <div className="grid gap-4 sm:gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {[0, 1, 2, 3, 4, 5].map((i) => (
-          <div key={i} className="rounded-3xl border-2 bg-card shadow-xs overflow-hidden flex flex-col justify-between">
+          <div key={i} className="rounded-xl border bg-card shadow-xs overflow-hidden flex flex-col justify-between">
             {/* Card Header */}
             <div className="p-4 sm:p-5 pb-3 border-b space-y-2">
               <div className="flex items-center justify-between">
@@ -287,7 +287,7 @@ export function KitchenSkeleton() {
               <div className="h-8 w-full rounded-xl bg-muted" />
               <div className="space-y-2.5">
                 {[0, 1].map((j) => (
-                  <div key={j} className="rounded-2xl border bg-muted/40 p-3 space-y-2">
+                  <div key={j} className="rounded-xl border bg-muted/40 p-3 space-y-2">
                     <div className="flex items-center gap-2">
                       <div className="size-7 rounded-lg bg-muted shrink-0" />
                       <div className="h-5 w-48 rounded-md bg-muted" />
@@ -300,7 +300,7 @@ export function KitchenSkeleton() {
 
             {/* Card Footer (Action button jumbo tablet) */}
             <div className="p-4 sm:p-5 pt-0">
-              <div className="h-13 sm:h-14 w-full rounded-2xl bg-muted" />
+              <div className="h-13 sm:h-14 w-full rounded-xl bg-muted" />
             </div>
           </div>
         ))}

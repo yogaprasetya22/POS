@@ -45,8 +45,8 @@ export function StockOpname({ items, barcodes, storeId, onDone, onNeedNewIngredi
 
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border-2 bg-card p-4">
-        <p className="text-lg font-bold">Hitung stok di rak</p>
+      <div className="rounded-xl border bg-card p-4">
+        <p className="text-lg font-medium">Hitung stok di rak</p>
         <p className="text-base text-muted-foreground">
           Isi jumlah yang benar-benar ada untuk bahan yang kamu hitung. Bahan yang dikosongkan tidak diubah. Scan barcode kemasan = tambah 1 kemasan.
         </p>
@@ -61,7 +61,7 @@ export function StockOpname({ items, barcodes, storeId, onDone, onNeedNewIngredi
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari bahan…" aria-label="Cari bahan untuk dihitung" className="h-12 pl-11 text-base" />
         </div>
         {filled.length > 0 && (
-          <Button variant="outline" className="h-12 border-2 px-4 text-base" onClick={() => setCounts({})}>
+          <Button variant="outline" className="h-12 border px-4 text-base" onClick={() => setCounts({})}>
             <RotateCcw /> Kosongkan hitungan
           </Button>
         )}
@@ -69,7 +69,7 @@ export function StockOpname({ items, barcodes, storeId, onDone, onNeedNewIngredi
 
       <ul className="grid gap-2 md:grid-cols-2">
         {shown.map((i) => (
-          <li key={i.id} id={`op-${i.id}`} className={`flex items-center gap-3 rounded-xl border-2 bg-card px-3 py-2 transition-colors ${flash === i.id ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-500/10' : counts[i.id] ? 'border-primary/50' : ''}`}>
+          <li key={i.id} id={`op-${i.id}`} className={`flex items-center gap-3 rounded-xl border bg-card px-3 py-2 transition-colors ${flash === i.id ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-500/10' : counts[i.id] ? 'border-primary/50' : ''}`}>
             <label htmlFor={`opi-${i.id}`} className="min-w-0 flex-1 truncate text-base font-semibold">{i.name}</label>
             <Input
               id={`opi-${i.id}`}
@@ -84,11 +84,11 @@ export function StockOpname({ items, barcodes, storeId, onDone, onNeedNewIngredi
         ))}
       </ul>
 
-      <div className="sticky bottom-(--bottom-nav) z-10 -mx-1 flex items-center justify-between gap-3 rounded-2xl border-2 bg-background/95 p-3 backdrop-blur md:bottom-3">
+      <div className="sticky bottom-(--bottom-nav) z-10 -mx-1 flex items-center justify-between gap-3 rounded-xl border bg-background/95 p-3 backdrop-blur md:bottom-3">
         <p className="text-base">
           <strong className="tabular-nums">{filled.length}</strong> bahan dihitung
         </p>
-        <Button className="h-12 px-6 text-base font-bold" disabled={filled.length === 0} onClick={() => setPreview(true)}>
+        <Button className="h-12 px-6 text-base font-medium" disabled={filled.length === 0} onClick={() => setPreview(true)}>
           <ClipboardCheck /> Lihat hasil
         </Button>
       </div>
@@ -155,8 +155,8 @@ function OpnamePreview({ rows, onClose, onSaved }: { rows: { item: Ingredient; c
         <div className="flex w-full flex-col gap-2">
           <ErrorAlert message={error} />
           <div className="grid grid-cols-2 gap-2">
-            <Button variant="outline" className="h-12 border-2 text-base" onClick={onClose}>Hitung lagi</Button>
-            <Button className="h-12 text-base font-bold" disabled={busy} onClick={save}>{busy ? 'Menyimpan…' : 'Simpan hasil'}</Button>
+            <Button variant="outline" className="h-12 border text-base" onClick={onClose}>Hitung lagi</Button>
+            <Button className="h-12 text-base font-medium" disabled={busy} onClick={save}>{busy ? 'Menyimpan…' : 'Simpan hasil'}</Button>
           </div>
         </div>
       }
@@ -166,11 +166,11 @@ function OpnamePreview({ rows, onClose, onSaved }: { rows: { item: Ingredient; c
           Total selisih: {total < 0 ? 'kurang' : 'lebih'} {rupiah(Math.abs(Math.round(total)))}
         </p>
       )}
-      <ul className="divide-y rounded-xl border-2">
+      <ul className="divide-y rounded-xl border">
         {lines.map((l) => (
           <li key={l.item.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 px-3 py-2.5">
             <span className="truncate text-base font-semibold">{l.item.name}</span>
-            <span className={`text-right text-base font-bold tabular-nums ${l.delta < 0 ? 'text-red-700 dark:text-red-400' : l.delta > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-muted-foreground'}`}>
+            <span className={`text-right text-base font-medium tabular-nums ${l.delta < 0 ? 'text-red-700 dark:text-red-400' : l.delta > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-muted-foreground'}`}>
               {l.delta === 0 ? 'Cocok' : `${l.delta > 0 ? '+' : '−'}${fmtQty(Math.abs(l.delta))} ${l.item.unit}`}
             </span>
             <span className="text-sm text-muted-foreground">

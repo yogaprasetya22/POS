@@ -138,7 +138,7 @@ export function ReversePanel({ order, role, onClose, onDone }: { order: Order; r
       {needsPin && (
         <div className="space-y-1.5">
           <Label htmlFor="pin">PIN supervisor</Label>
-          <Input id="pin" type="password" inputMode="numeric" autoComplete="off" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 8))} className="h-11 tracking-widest" placeholder="••••" />
+          <Input id="pin" type="password" inputMode="numeric" autoComplete="off" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 8))} className="h-11" placeholder="••••" />
         </div>
       )}
       <p className="text-xs text-muted-foreground">Stok bahan, poin member, dan voucher dikembalikan. Tindakan ini tercatat di log audit.</p>

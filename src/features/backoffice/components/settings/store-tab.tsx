@@ -397,7 +397,7 @@ export function StoreTab({ store, run, fail }: Props) {
               <div className="flex gap-2">
                 <div className="relative flex-1">
                   <KeyRound className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-                  <Input id="st-pin" type="password" inputMode="numeric" autoComplete="off" value={pin} onChange={(e) => setPin(digits(e.target.value).slice(0, 8))} placeholder="••••" className="h-11 pl-9 tracking-widest" />
+                  <Input id="st-pin" type="password" inputMode="numeric" autoComplete="off" value={pin} onChange={(e) => setPin(digits(e.target.value).slice(0, 8))} placeholder="••••" className="h-11 pl-9" />
                 </div>
                 <Button variant="outline" className="h-11" disabled={pin.length < 4} onClick={savePin}>Simpan PIN</Button>
               </div>
@@ -415,7 +415,7 @@ export function StoreTab({ store, run, fail }: Props) {
             exit={{ y: 80, opacity: 0 }}
             transition={liquid}
             role="status"
-            className="fixed inset-x-4 bottom-4 z-30 mx-auto flex max-w-xl items-center justify-between gap-3 rounded-2xl border bg-card px-4 py-3 shadow-lg md:left-[calc(var(--sidebar-width,16rem)+1rem)]"
+            className="fixed inset-x-4 bottom-4 z-30 mx-auto flex max-w-xl items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3 shadow-lg md:left-[calc(var(--sidebar-width,16rem)+1rem)]"
           >
             {dirty.length > 0 ? (
               <>

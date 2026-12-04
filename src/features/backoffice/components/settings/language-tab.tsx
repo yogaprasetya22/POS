@@ -60,7 +60,7 @@ export function LanguageTab() {
 
       <section className="space-y-3">
         <div>
-          <h2 className="text-xl font-bold">1. Bahasa toko</h2>
+          <h2 className="text-xl font-medium">1. Bahasa toko</h2>
           <p className="text-base text-muted-foreground">Dipakai semua staf, kecuali yang memilih bahasa sendiri dari menu akun.</p>
         </div>
         <div className="grid gap-3 sm:grid-cols-3" role="radiogroup" aria-label="Bahasa toko">
@@ -73,9 +73,9 @@ export function LanguageTab() {
                 role="radio"
                 aria-checked={on}
                 onClick={() => !on && void setStoreLocale(l.value)}
-                className={`rounded-2xl border-2 bg-card p-4 text-left transition-colors ${on ? 'border-primary bg-primary/5' : 'hover:bg-muted'}`}
+                className={`rounded-xl border bg-card p-4 text-left transition-colors ${on ? 'border-primary bg-primary/5' : 'hover:bg-muted'}`}
               >
-                <span className="flex items-center justify-between gap-2 text-lg font-bold">
+                <span className="flex items-center justify-between gap-2 text-lg font-medium">
                   {l.label}
                   {on && <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-sm text-primary-foreground"><Check className="size-4" aria-hidden /> Dipakai</span>}
                 </span>
@@ -88,7 +88,7 @@ export function LanguageTab() {
 
       <section className="space-y-4">
         <div>
-          <h2 className="text-xl font-bold">2. Kalimat peringatan</h2>
+          <h2 className="text-xl font-medium">2. Kalimat peringatan</h2>
           <p className="text-base text-muted-foreground">Kalimat yang muncul saat ada masalah. Tekan “Ubah” untuk menggantinya.</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -105,8 +105,8 @@ export function LanguageTab() {
           if (!keys.length) return null
           return (
             <div key={g} className="space-y-2">
-              <h3 className="text-base font-bold text-muted-foreground">{g}</h3>
-              <ul className="divide-y rounded-2xl border-2 bg-card">
+              <h3 className="text-base font-medium text-muted-foreground">{g}</h3>
+              <ul className="divide-y rounded-xl border bg-card">
                 {keys.map((k) => {
                   const m = MESSAGES[k] as Msg
                   return (
@@ -114,11 +114,11 @@ export function LanguageTab() {
                       <div className="min-w-0 flex-1">
                         <p className="text-base font-semibold">
                           {m.desc}
-                          {isOverridden(k, lang) && <span className="ml-2 rounded-full bg-sky-100 px-2 py-0.5 text-sm font-bold text-sky-900 dark:bg-sky-500/20 dark:text-sky-200">Sudah diubah</span>}
+                          {isOverridden(k, lang) && <span className="ml-2 rounded-full bg-sky-100 px-2 py-0.5 text-sm font-medium text-sky-900 dark:bg-sky-500/20 dark:text-sky-200">Sudah diubah</span>}
                         </p>
                         <p className="text-base text-muted-foreground">“{render(template(k, lang), m.params)}”</p>
                       </div>
-                      <Button variant="outline" className="h-12 shrink-0 border-2 px-4 text-base" aria-label={`Ubah kalimat: ${m.desc}`} onClick={() => setOpen(k)}>
+                      <Button variant="outline" className="h-12 shrink-0 border px-4 text-base" aria-label={`Ubah kalimat: ${m.desc}`} onClick={() => setOpen(k)}>
                         <Pencil /> Ubah
                       </Button>
                     </li>
@@ -129,7 +129,7 @@ export function LanguageTab() {
           )
         })}
         {GROUPS.every((g) => !KEYS.some((k) => MESSAGES[k].group === g && match(k))) && (
-          <p className="rounded-2xl border-2 border-dashed p-6 text-center text-base text-muted-foreground">Tidak ada kalimat yang cocok. Coba kata lain.</p>
+          <p className="rounded-xl border border-dashed p-6 text-center text-base text-muted-foreground">Tidak ada kalimat yang cocok. Coba kata lain.</p>
         )}
       </section>
 
@@ -165,11 +165,11 @@ function MessageEditor({ k, lang, onClose }: { k: MsgKey; lang: Locale; onClose:
       footer={
         <div className="flex w-full flex-col gap-2">
           <ErrorAlert message={error} />
-          <Button className="h-12 w-full text-base font-bold" disabled={busy || !text.trim() || text === template(k, lang)} onClick={() => void save(text)}>
+          <Button className="h-12 w-full text-base font-medium" disabled={busy || !text.trim() || text === template(k, lang)} onClick={() => void save(text)}>
             {busy ? 'Menyimpan…' : 'Simpan kalimat'}
           </Button>
           {custom && (
-            <Button variant="outline" className="h-12 w-full border-2 text-base" disabled={busy} onClick={() => void save('')}>
+            <Button variant="outline" className="h-12 w-full border text-base" disabled={busy} onClick={() => void save('')}>
               <RotateCcw /> Kembalikan ke kalimat bawaan
             </Button>
           )}
@@ -182,7 +182,7 @@ function MessageEditor({ k, lang, onClose }: { k: MsgKey; lang: Locale; onClose:
           <p className="text-base font-semibold">Bagian yang terisi otomatis (ketuk untuk menyisipkan):</p>
           <div className="flex flex-wrap gap-2">
             {Object.entries(m.params).map(([p, v]) => (
-              <Button key={p} variant="outline" className="h-11 border-2 text-base" onClick={() => setText((t) => `${t}{${p}}`)}>
+              <Button key={p} variant="outline" className="h-11 border text-base" onClick={() => setText((t) => `${t}{${p}}`)}>
                 {`{${p}}`} <span className="text-muted-foreground">= {String(v)}</span>
               </Button>
             ))}

@@ -18,8 +18,8 @@ import { OrderPanel, PayPanel, ReceivePanel, SupplierPanel } from './panels'
 type Tab = 'jalan' | 'utang' | 'riwayat' | 'pemasok'
 
 const Empty = ({ title, hint }: { title: string; hint: string }) => (
-  <div className="rounded-2xl border-2 border-dashed px-6 py-10 text-center">
-    <p className="text-xl font-bold">{title}</p>
+  <div className="rounded-xl border border-dashed px-6 py-10 text-center">
+    <p className="text-xl font-medium">{title}</p>
     <p className="mt-1 text-lg text-muted-foreground">{hint}</p>
   </div>
 )
@@ -97,18 +97,18 @@ export function PurchasingPage() {
     const wa = sup?.phone ? waLink(sup.phone, p.status === 'DRAFT' ? `Halo ${sup.name}, saya mau pesan: ${lines(rows)}. Terima kasih.` : undefined) : null
     const btn = 'h-12 px-4 text-base'
     return (
-      <li className="space-y-3 rounded-2xl border-2 bg-card p-4">
+      <li className="space-y-3 rounded-xl border bg-card p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 space-y-1.5">
-            <p className="text-lg font-bold leading-tight">{p.supplier || 'Tanpa pemasok'}</p>
+            <p className="text-lg font-medium leading-tight">{p.supplier || 'Tanpa pemasok'}</p>
             <p className="flex flex-wrap gap-1.5">
-              <span className={`rounded-full px-2.5 py-0.5 text-sm font-bold ${STATUS[p.status].pill}`}>{STATUS[p.status].label}</span>
-              {p.unpaid > 0 && <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-sm font-bold text-red-900 dark:bg-red-500/20 dark:text-red-200">Utang {rupiah(p.unpaid)}</span>}
+              <span className={`rounded-full px-2.5 py-0.5 text-sm font-medium ${STATUS[p.status].pill}`}>{STATUS[p.status].label}</span>
+              {p.unpaid > 0 && <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-sm font-medium text-red-900 dark:bg-red-500/20 dark:text-red-200">Utang {rupiah(p.unpaid)}</span>}
             </p>
           </div>
           <p className="shrink-0 text-right">
             <span className="block text-sm font-semibold text-muted-foreground">{p.status === 'RECEIVED' ? 'Total belanja' : 'Total pesanan'}</span>
-            <span className="block text-xl font-extrabold tabular-nums">{rupiah(p.total)}</span>
+            <span className="block text-xl font-semibold tabular-nums">{rupiah(p.total)}</span>
           </p>
         </div>
         <p className="text-base">{lines(rows) || 'Tanpa rincian'}</p>
@@ -121,20 +121,20 @@ export function PurchasingPage() {
           <div className="flex flex-wrap gap-2">
             {p.status === 'DRAFT' ? (
               <>
-                <Button className={`${btn} font-bold`} disabled={busyId === p.id} onClick={() => void markOrdered(p)}><Send /> {busyId === p.id ? 'Menyimpan…' : 'Sudah saya pesan'}</Button>
-                <Button variant="outline" className={`${btn} border-2`} onClick={() => setReceiving(p)}><PackageCheck /> Barang sudah datang</Button>
+                <Button className={`${btn} font-medium`} disabled={busyId === p.id} onClick={() => void markOrdered(p)}><Send /> {busyId === p.id ? 'Menyimpan…' : 'Sudah saya pesan'}</Button>
+                <Button variant="outline" className={`${btn} border`} onClick={() => setReceiving(p)}><PackageCheck /> Barang sudah datang</Button>
               </>
             ) : p.status === 'ORDERED' ? (
-              <Button className={`${btn} font-bold`} onClick={() => setReceiving(p)}><PackageCheck /> Terima barang</Button>
+              <Button className={`${btn} font-medium`} onClick={() => setReceiving(p)}><PackageCheck /> Terima barang</Button>
             ) : null}
-            {p.unpaid > 0 && <Button variant={p.status === 'RECEIVED' ? 'default' : 'outline'} className={`${btn} ${p.status === 'RECEIVED' ? 'font-bold' : 'border-2'}`} onClick={() => setPaying(p)}><Wallet /> Bayar utang</Button>}
+            {p.unpaid > 0 && <Button variant={p.status === 'RECEIVED' ? 'default' : 'outline'} className={`${btn} ${p.status === 'RECEIVED' ? 'font-medium' : 'border'}`} onClick={() => setPaying(p)}><Wallet /> Bayar utang</Button>}
             {wa && (p.status === 'DRAFT' || p.status === 'ORDERED') && (
-              <a href={wa} target="_blank" rel="noreferrer" className={`inline-flex items-center gap-2 rounded-full border-2 ${btn} font-medium hover:bg-muted`}><MessageCircle className="size-5" aria-hidden /> {p.status === 'DRAFT' ? 'Pesan lewat WhatsApp' : 'Chat pemasok'}</a>
+              <a href={wa} target="_blank" rel="noreferrer" className={`inline-flex items-center gap-2 rounded-full border ${btn} font-medium hover:bg-muted`}><MessageCircle className="size-5" aria-hidden /> {p.status === 'DRAFT' ? 'Pesan lewat WhatsApp' : 'Chat pemasok'}</a>
             )}
             {!started && (p.status === 'DRAFT' || p.status === 'ORDERED') && (
               <>
-                <Button variant="outline" className={`${btn} border-2`} onClick={() => setEditing({ po: p })}><Pencil /> Ubah</Button>
-                <ConfirmButton variant="outline" className={`${btn} border-2 text-destructive`} title="Batalkan daftar belanja ini?" description="Stok tidak berubah. Daftar ini pindah ke Riwayat sebagai dibatalkan." confirmLabel="Ya, batalkan" cancelLabel="Jangan dibatalkan" onConfirm={() => void cancel(p)}>
+                <Button variant="outline" className={`${btn} border`} onClick={() => setEditing({ po: p })}><Pencil /> Ubah</Button>
+                <ConfirmButton variant="outline" className={`${btn} border text-destructive`} title="Batalkan daftar belanja ini?" description="Stok tidak berubah. Daftar ini pindah ke Riwayat sebagai dibatalkan." confirmLabel="Ya, batalkan" cancelLabel="Jangan dibatalkan" onConfirm={() => void cancel(p)}>
                   Batalkan
                 </ConfirmButton>
               </>
@@ -156,23 +156,23 @@ export function PurchasingPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Pembelian</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Pembelian</h1>
           <p className="mt-1 hidden text-lg text-muted-foreground sm:block">Rencanakan belanja, terima barang, dan catat utang ke pemasok.</p>
         </div>
         <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
-          <Button variant="outline" className="h-12 border-2 px-4 text-base" disabled={!inv.loaded || inv.items.length === 0} onClick={() => setQuick(true)}>
+          <Button variant="outline" className="h-12 border px-4 text-base" disabled={!inv.loaded || inv.items.length === 0} onClick={() => setQuick(true)}>
             <PackagePlus /> Belanja langsung
           </Button>
-          <Button className="h-12 px-5 text-base font-bold" disabled={!inv.loaded || inv.items.length === 0} onClick={() => setEditing({ po: null })}>
+          <Button className="h-12 px-5 text-base font-medium" disabled={!inv.loaded || inv.items.length === 0} onClick={() => setEditing({ po: null })}>
             <Plus /> Buat daftar belanja
           </Button>
         </div>
       </div>
 
-      <ol aria-label="Cara memakai" className="grid grid-cols-2 gap-x-3 gap-y-2 rounded-2xl bg-muted/60 px-4 py-3 text-base sm:flex sm:flex-wrap sm:items-center sm:gap-x-2">
+      <ol aria-label="Cara memakai" className="grid grid-cols-2 gap-x-3 gap-y-2 rounded-xl bg-muted/60 px-4 py-3 text-base sm:flex sm:flex-wrap sm:items-center sm:gap-x-2">
         {['Tulis daftar belanja', 'Pesan ke pemasok', 'Terima barang', 'Bayar'].map((t, i, all) => (
           <li key={t} className="flex items-center gap-2">
-            <span className="grid size-7 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{i + 1}</span>
+            <span className="grid size-7 place-items-center rounded-full bg-primary text-sm font-medium text-primary-foreground">{i + 1}</span>
             <span className="font-semibold">{t}</span>
             {i < all.length - 1 && <ChevronRight className="hidden size-4 text-muted-foreground sm:block" aria-hidden />}
           </li>
@@ -184,9 +184,9 @@ export function PurchasingPage() {
         <TabsList variant="line" className="grid h-auto w-full grid-cols-2 gap-1 border-b sm:flex sm:justify-start">
           {TABS.map(({ value, label, hint, icon: Icon, count }) => (
             <TabsTrigger key={value} value={value} className="h-auto min-h-14 flex-col items-start justify-center gap-0 px-3 py-2.5 sm:flex-none sm:px-4">
-              <span className="flex items-center gap-2 text-base font-bold">
+              <span className="flex items-center gap-2 text-base font-medium">
                 <Icon className="size-4" aria-hidden /> {label}
-                {!!count && <span className="rounded-full bg-red-600 px-2 text-sm font-extrabold text-white">{count}</span>}
+                {!!count && <span className="rounded-full bg-red-600 px-2 text-sm font-semibold text-white">{count}</span>}
               </span>
               <span className="text-sm font-normal text-muted-foreground">{hint}</span>
             </TabsTrigger>
@@ -216,7 +216,7 @@ export function PurchasingPage() {
                 <Empty title="Tidak ada utang ke pemasok" hint="Belanja yang dipilih “Bayar nanti” saat menerima barang akan muncul di sini." />
               ) : (
                 <>
-                  <p className="rounded-2xl border-2 border-red-400 bg-red-50 px-4 py-3 text-lg font-bold text-red-900 dark:bg-red-500/10 dark:text-red-100">Total utang: {rupiah(debtTotal)} ke {new Set(debts.map((d) => d.supplier)).size} pemasok</p>
+                  <p className="rounded-xl border border-red-400 bg-red-50 px-4 py-3 text-lg font-medium text-red-900 dark:bg-red-500/10 dark:text-red-100">Total utang: {rupiah(debtTotal)} ke {new Set(debts.map((d) => d.supplier)).size} pemasok</p>
                   <ul className="space-y-3">
                     {debts.map((p) => (
                       <Card key={p.id} p={p} actions />
@@ -238,21 +238,21 @@ export function PurchasingPage() {
             </TabsContent>
 
             <TabsContent value="pemasok" className="space-y-3">
-              <Button variant="outline" className="h-12 border-2 px-4 text-base" onClick={() => setSupplier({ item: null })}><Plus /> Pemasok baru</Button>
+              <Button variant="outline" className="h-12 border px-4 text-base" onClick={() => setSupplier({ item: null })}><Plus /> Pemasok baru</Button>
               {data.suppliers.length === 0 ? (
                 <Empty title="Belum ada pemasok" hint="Tambahkan tempat kamu biasa belanja, mis. Pasar atau Toko Makmur." />
               ) : (
-                <ul className="divide-y rounded-2xl border-2 bg-card">
+                <ul className="divide-y rounded-xl border bg-card">
                   {data.suppliers.map((s) => (
                     <li key={s.id} className="flex items-center gap-3 px-4 py-3">
                       <div className="min-w-0 flex-1">
-                        <p className="text-lg font-bold">{s.name}{!s.is_active && <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-sm">Tidak dipakai</span>}</p>
+                        <p className="text-lg font-medium">{s.name}{!s.is_active && <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-sm">Tidak dipakai</span>}</p>
                         <p className="text-base text-muted-foreground">{[s.phone, s.note].filter(Boolean).join(' · ') || 'Tanpa nomor HP'}</p>
                       </div>
                       {s.phone && waLink(s.phone) && (
-                        <a href={waLink(s.phone)!} target="_blank" rel="noreferrer" aria-label={`Chat WhatsApp ${s.name}`} className="inline-flex h-12 items-center gap-2 rounded-full border-2 px-4 text-base font-medium hover:bg-muted"><MessageCircle className="size-5" aria-hidden /> WhatsApp</a>
+                        <a href={waLink(s.phone)!} target="_blank" rel="noreferrer" aria-label={`Chat WhatsApp ${s.name}`} className="inline-flex h-12 items-center gap-2 rounded-full border px-4 text-base font-medium hover:bg-muted"><MessageCircle className="size-5" aria-hidden /> WhatsApp</a>
                       )}
-                      <Button variant="outline" className="h-12 border-2 px-4 text-base" aria-label={`Ubah ${s.name}`} onClick={() => setSupplier({ item: s })}><Pencil /> Ubah</Button>
+                      <Button variant="outline" className="h-12 border px-4 text-base" aria-label={`Ubah ${s.name}`} onClick={() => setSupplier({ item: s })}><Pencil /> Ubah</Button>
                     </li>
                   ))}
                 </ul>

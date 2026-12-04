@@ -55,8 +55,8 @@ export function MenuAdminPage() {
   return (
     <>
     {data.products.length === 0 && (
-      <section className="rounded-3xl border-2 border-primary/30 bg-primary/5 p-4 sm:p-6">
-        <h2 className="mb-1 text-xl font-extrabold">Belum ada menu</h2>
+      <section className="rounded-xl border border-primary/30 bg-primary/5 p-4 sm:p-6">
+        <h2 className="mb-1 text-xl font-semibold">Belum ada menu</h2>
         <p className="mb-3 text-base text-foreground/80">Mulai cepat pakai menu contoh, atau klik "Tambah menu" untuk mengetik sendiri.</p>
         <StarterMenuPicker onDone={reload} />
       </section>

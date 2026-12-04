@@ -174,7 +174,7 @@ export function TablesTab({ store }: { store: Store }) {
                   theme === t.key ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-background text-muted-foreground hover:text-foreground'
                 }`}
               >
-                <span className={`size-3 rounded-full border-2 ${t.dot}`} aria-hidden />
+                <span className={`size-3 rounded-full border ${t.dot}`} aria-hidden />
                 {t.label}
               </button>
             ))}

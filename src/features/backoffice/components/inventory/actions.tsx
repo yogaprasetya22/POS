@@ -94,7 +94,7 @@ export function PurchasePanel({
       footer={
         <div className="flex w-full flex-col gap-2">
           <ErrorAlert message={error} />
-          <Button size="lg" className="h-12 w-full text-base font-bold" disabled={busy || filled.length === 0} onClick={save}>
+          <Button size="lg" className="h-12 w-full text-base font-medium" disabled={busy || filled.length === 0} onClick={save}>
             {busy ? 'Menyimpan…' : `Simpan barang masuk${total > 0 ? ` · ${rupiah(total)}` : ''}`}
           </Button>
         </div>
@@ -114,7 +114,7 @@ export function PurchasePanel({
           const unit = ing ? buyUnit(ing) : 'satuan'
           const q = Number(l.qty)
           return (
-            <div key={l.key} className="space-y-2 rounded-xl border-2 p-3">
+            <div key={l.key} className="space-y-2 rounded-xl border p-3">
               <div className="flex gap-2">
                 <Select value={l.ingredient} onValueChange={(v) => set(l.key, { ingredient: v ?? '' })} items={active.map((i) => ({ value: i.id, label: i.name }))}>
                   <SelectTrigger aria-label="Pilih bahan" className="h-12 flex-1 text-base"><SelectValue placeholder="Pilih bahan" /></SelectTrigger>
@@ -146,7 +146,7 @@ export function PurchasePanel({
             </div>
           )
         })}
-        <Button variant="outline" className="h-12 w-full border-2 text-base" onClick={() => setLines((ls) => [...ls, newLine()])}>
+        <Button variant="outline" className="h-12 w-full border text-base" onClick={() => setLines((ls) => [...ls, newLine()])}>
           <Plus /> Tambah bahan lain
         </Button>
       </div>
@@ -155,8 +155,8 @@ export function PurchasePanel({
         <legend className="mb-2 text-base font-semibold">Dibayar pakai</legend>
         <div className="grid grid-cols-2 gap-2">
           {([['OTHER', 'Bukan dari laci', 'Uang pribadi / transfer'], ['CASH_DRAWER', 'Uang laci kasir', 'Dicatat sebagai kas keluar']] as const).map(([v, label, hint]) => (
-            <button key={v} type="button" aria-pressed={from === v} onClick={() => setFrom(v)} className={`rounded-xl border-2 p-3 text-left ${from === v ? 'border-primary bg-primary/5' : 'hover:bg-muted'}`}>
-              <span className="block text-base font-bold">{label}</span>
+            <button key={v} type="button" aria-pressed={from === v} onClick={() => setFrom(v)} className={`rounded-xl border p-3 text-left ${from === v ? 'border-primary bg-primary/5' : 'hover:bg-muted'}`}>
+              <span className="block text-base font-medium">{label}</span>
               <span className="block text-sm text-muted-foreground">{hint}</span>
             </button>
           ))}
@@ -212,7 +212,7 @@ export function WastePanel({ item, onClose, onDone }: { item: Ingredient; onClos
       footer={
         <div className="flex w-full flex-col gap-2">
           <ErrorAlert message={error} />
-          <Button size="lg" variant="destructive" className="h-12 w-full text-base font-bold" disabled={busy || !(n > 0) || tooMuch} onClick={save}>
+          <Button size="lg" variant="destructive" className="h-12 w-full text-base font-medium" disabled={busy || !(n > 0) || tooMuch} onClick={save}>
             {busy ? 'Menyimpan…' : 'Simpan bahan terbuang'}
           </Button>
         </div>
@@ -308,7 +308,7 @@ export function IngredientPanel({
       footer={
         <div className="flex w-full flex-col gap-2">
           <ErrorAlert message={error} />
-          <Button size="lg" className="h-12 w-full text-base font-bold" disabled={busy} onClick={save}>
+          <Button size="lg" className="h-12 w-full text-base font-medium" disabled={busy} onClick={save}>
             {busy ? 'Menyimpan…' : 'Simpan bahan'}
           </Button>
         </div>
@@ -326,7 +326,7 @@ export function IngredientPanel({
         ) : (
           <div className="flex flex-wrap gap-2">
             {UNITS.map((u) => (
-              <button key={u} type="button" aria-pressed={unit === u} onClick={() => setUnit(u)} className={`h-11 rounded-full border-2 px-5 text-base font-semibold ${unit === u ? 'border-foreground bg-foreground text-background' : 'hover:bg-muted'}`}>{u}</button>
+              <button key={u} type="button" aria-pressed={unit === u} onClick={() => setUnit(u)} className={`h-11 rounded-full border px-5 text-base font-semibold ${unit === u ? 'border-foreground bg-foreground text-background' : 'hover:bg-muted'}`}>{u}</button>
             ))}
             <Input aria-label="Satuan lain" placeholder="lainnya…" value={custom ? unit : ''} onChange={(e) => setUnit(e.target.value)} maxLength={12} className="h-11 w-32" />
           </div>
@@ -363,7 +363,7 @@ export function IngredientPanel({
         {codes.length > 0 && (
           <ul className="flex flex-wrap gap-2">
             {codes.map((c) => (
-              <li key={c} className="inline-flex items-center gap-1 rounded-full border-2 py-1 pr-1 pl-3 font-mono text-sm">
+              <li key={c} className="inline-flex items-center gap-1 rounded-full border py-1 pr-1 pl-3 font-mono text-sm">
                 {c}
                 <Button variant="ghost" className="h-8 px-2 text-sm" aria-label={`Hapus barcode ${c}`} onClick={() => setCodes((cs) => cs.filter((x) => x !== c))}>
                   <X /> Hapus

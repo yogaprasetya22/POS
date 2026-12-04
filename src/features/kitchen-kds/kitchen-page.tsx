@@ -74,7 +74,7 @@ export function KitchenPage() {
   return (
     <div className="space-y-4 p-3 lg:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-bold">
+        <h1 className="text-xl font-medium">
           Dapur <span className="font-normal text-muted-foreground">· {orders.length} aktif</span>
         </h1>
         <div className="flex flex-wrap items-center gap-2">
@@ -98,13 +98,13 @@ export function KitchenPage() {
       <ErrorAlert message={error || auto.error} />
 
       {todoList.length > 0 && (
-        <section aria-label="Yang perlu dimasak" className="rounded-2xl border-2 bg-card p-4">
-          <h2 className="text-lg font-bold">Yang perlu dimasak sekarang</h2>
+        <section aria-label="Yang perlu dimasak" className="rounded-xl border bg-card p-4">
+          <h2 className="text-lg font-medium">Yang perlu dimasak sekarang</h2>
           <p className="text-base text-muted-foreground">Gabungan dari semua pesanan. Ketuk menu di tiap pesanan saat sudah jadi.</p>
           <ul className="mt-3 flex flex-wrap gap-2">
             {todoList.map(([name, qty]) => (
               <li key={name} className="rounded-xl bg-amber-100 px-3 py-2 text-base font-semibold text-amber-950 dark:bg-amber-500/20 dark:text-amber-100">
-                <span className="text-lg font-extrabold tabular-nums">{qty}×</span> {name}
+                <span className="text-lg font-semibold tabular-nums">{qty}×</span> {name}
               </li>
             ))}
           </ul>
@@ -131,7 +131,7 @@ export function KitchenPage() {
               className={`flex flex-col rounded-lg border border-t-4 bg-card ${ready ? 'border-t-emerald-500' : 'border-t-amber-500'}`}>
               <header className="flex items-start justify-between gap-2 border-b px-4 py-3">
                 <div className="min-w-0">
-                  <p className="font-mono text-2xl font-bold leading-none">{o.queue_code}</p>
+                  <p className="font-mono text-2xl font-medium leading-none">{o.queue_code}</p>
                   <p className="mt-1.5 truncate text-sm text-muted-foreground">{o.customer_name}</p>
                 </div>
                 <div className="shrink-0 text-right">
@@ -153,10 +153,10 @@ export function KitchenPage() {
                         onClick={() => void toggleItem(o, n)}
                         className="flex min-h-12 w-full items-start gap-3 py-2.5 text-left"
                       >
-                        <span className={`mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg border-2 ${done ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-foreground/40'}`}>
+                        <span className={`mt-0.5 grid size-7 shrink-0 place-items-center rounded-lg border ${done ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-foreground/40'}`}>
                           {done && <Check className="size-5" aria-hidden />}
                         </span>
-                        <span className="w-7 shrink-0 text-lg font-bold tabular-nums">{i.qty}×</span>
+                        <span className="w-7 shrink-0 text-lg font-medium tabular-nums">{i.qty}×</span>
                         <span className="min-w-0">
                           <span className={`block text-base font-medium leading-6 ${done ? 'text-muted-foreground line-through' : ''}`}>{i.name}</span>
                           {i.choices.length > 0 && <span className="block text-sm text-muted-foreground">{i.choices.map((c) => c.option).join(', ')}</span>}
@@ -175,7 +175,7 @@ export function KitchenPage() {
                     <Printer /> Cetak ulang
                   </Button>
                 </div>
-                <Button size="lg" variant={ready ? 'outline' : 'default'} onClick={() => advance(o)} className="h-14 w-full text-base font-semibold">
+                <Button size="lg" variant={ready ? 'outline' : 'default'} onClick={() => advance(o)} className="h-12 w-full text-base font-semibold">
                   {ready ? step.action : 'Semua sudah jadi'}
                 </Button>
               </div>

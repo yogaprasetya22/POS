@@ -163,7 +163,7 @@ export function FinancePageView() {
         return
       }
 
-      toast.success('Rekening bank toko berhasil disimpan!')
+      toast.success('Rekening bank toko berhasil disimpan')
       void fetchData(false)
     } finally {
       setSavingBank(false)
@@ -256,11 +256,11 @@ export function FinancePageView() {
   if (loading && !summary) {
     return (
       <div className="space-y-8">
-        <div className="h-10 w-64 animate-pulse rounded-2xl bg-muted" />
-        <div className="h-48 animate-pulse rounded-3xl bg-muted/60" />
+        <div className="h-10 w-64 animate-pulse rounded-xl bg-muted" />
+        <div className="h-48 animate-pulse rounded-xl bg-muted/60" />
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <div className="h-72 animate-pulse rounded-3xl bg-muted/60" />
-          <div className="h-72 animate-pulse rounded-3xl bg-muted/60" />
+          <div className="h-72 animate-pulse rounded-xl bg-muted/60" />
+          <div className="h-72 animate-pulse rounded-xl bg-muted/60" />
         </div>
       </div>
     )
@@ -271,7 +271,7 @@ export function FinancePageView() {
       {/* ─── Header ─── */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="flex items-center gap-2.5 text-2xl font-black tracking-tight sm:text-3xl">
+          <h1 className="flex items-center gap-2.5 text-2xl font-semibold tracking-tight sm:text-3xl">
             <Coins className="size-7 text-primary" /> Keuangan
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -305,7 +305,7 @@ export function FinancePageView() {
 
       {/* ─── Peringatan rekening belum diatur ─── */}
       {!hasBank && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-900 dark:text-amber-200">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-900 dark:text-amber-200">
           <span className="flex items-start gap-2.5">
             <AlertTriangle className="mt-0.5 size-5 shrink-0 text-amber-600" />
             <span>
@@ -319,11 +319,11 @@ export function FinancePageView() {
       )}
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'overview' | 'settings')} className="w-full space-y-6">
-        <TabsList className="grid h-11 w-full max-w-sm grid-cols-2 rounded-2xl bg-muted/60 p-1">
-          <TabsTrigger value="overview" className="gap-2 rounded-xl text-sm font-bold">
+        <TabsList className="grid h-11 w-full max-w-sm grid-cols-2 rounded-xl bg-muted/60 p-1">
+          <TabsTrigger value="overview" className="gap-2 rounded-xl text-sm font-medium">
             <Coins className="size-4" /> Ringkasan
           </TabsTrigger>
-          <TabsTrigger value="settings" className="gap-2 rounded-xl text-sm font-bold">
+          <TabsTrigger value="settings" className="gap-2 rounded-xl text-sm font-medium">
             <Settings className="size-4" /> Pengaturan
           </TabsTrigger>
         </TabsList>
@@ -332,11 +332,11 @@ export function FinancePageView() {
         <TabsContent value="overview" className="mt-2">
           <div className="flex flex-col gap-8">
           {/* 1. Uang yang dimiliki sekarang */}
-          <section className="overflow-hidden rounded-3xl border-2 bg-card shadow-xs">
+          <section className="overflow-hidden rounded-xl border bg-card shadow-xs">
             <div className="flex flex-wrap items-end justify-between gap-4 bg-gradient-to-br from-primary/[0.07] to-transparent p-5 sm:p-6">
               <div>
                 <p className="text-sm font-semibold text-muted-foreground">Total uang toko saat ini</p>
-                <p className="mt-1 text-4xl font-black tracking-tight tabular-nums sm:text-5xl">{rupiah(totalLiquidFunds)}</p>
+                <p className="mt-1 text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">{rupiah(totalLiquidFunds)}</p>
                 <p className="mt-1 text-xs text-muted-foreground">Gabungan uang tunai di laci + saldo QRIS yang bisa ditarik</p>
               </div>
             </div>
@@ -348,7 +348,7 @@ export function FinancePageView() {
                 title="Uang tunai di laci"
                 amount={s.cash_drawer_balance}
                 badge={
-                  <Badge variant={s.has_active_shift ? 'default' : 'secondary'} className="text-[10px] font-bold">
+                  <Badge variant={s.has_active_shift ? 'default' : 'secondary'} className="text-[10px] font-medium">
                     {s.has_active_shift ? '● Shift aktif' : 'Shift tutup'}
                   </Badge>
                 }
@@ -365,7 +365,7 @@ export function FinancePageView() {
                 amount={s.midtrans_available_balance}
                 badge={
                   s.midtrans_auto_payout ? (
-                    <span className="rounded-full bg-sky-500/10 px-2 py-0.5 text-[10px] font-bold text-sky-700 dark:text-sky-300">
+                    <span className="rounded-full bg-sky-500/10 px-2 py-0.5 text-[10px] font-medium text-sky-700 dark:text-sky-300">
                       Cair otomatis harian
                     </span>
                   ) : null
@@ -387,10 +387,10 @@ export function FinancePageView() {
 
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-5">
             {/* 2. Untung / rugi hari ini */}
-            <section className="space-y-4 rounded-3xl border-2 bg-card p-5 shadow-xs sm:p-6 lg:col-span-3">
+            <section className="space-y-4 rounded-xl border bg-card p-5 shadow-xs sm:p-6 lg:col-span-3">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-black tracking-tight">Untung hari ini</h2>
+                  <h2 className="text-lg font-semibold tracking-tight">Untung hari ini</h2>
                   <p className="text-sm text-muted-foreground">Dari penjualan sampai sisa uang yang benar-benar jadi untung.</p>
                 </div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">
@@ -399,7 +399,7 @@ export function FinancePageView() {
               </div>
 
               <div
-                className={`rounded-2xl p-4 ${
+                className={`rounded-xl p-4 ${
                   isNetPositive ? 'bg-emerald-500/10 text-emerald-800 dark:text-emerald-300' : 'bg-destructive/10 text-destructive'
                 }`}
               >
@@ -408,7 +408,7 @@ export function FinancePageView() {
                   {isNetPositive ? 'Laba bersih' : 'Rugi bersih'}
                 </p>
                 <div className="mt-1 flex flex-wrap items-baseline gap-x-3">
-                  <p className="text-3xl font-black tabular-nums sm:text-4xl">{rupiah(s.today_net_profit)}</p>
+                  <p className="text-3xl font-semibold tabular-nums sm:text-4xl">{rupiah(s.today_net_profit)}</p>
                   <span className="text-sm font-semibold opacity-80">margin {s.net_margin_percent}%</span>
                 </div>
               </div>
@@ -433,9 +433,9 @@ export function FinancePageView() {
             </section>
 
             {/* 3. Potongan QRIS */}
-            <section className="space-y-4 rounded-3xl border-2 bg-card p-5 shadow-xs sm:p-6 lg:col-span-2">
+            <section className="space-y-4 rounded-xl border bg-card p-5 shadow-xs sm:p-6 lg:col-span-2">
               <div>
-                <h2 className="flex items-center gap-2 text-lg font-black tracking-tight">
+                <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
                   <Receipt className="size-5 text-primary" /> Pembayaran QRIS
                 </h2>
                 <p className="text-sm text-muted-foreground">Dari uang yang dibayar pelanggan sampai yang masuk ke saldo.</p>
@@ -454,9 +454,9 @@ export function FinancePageView() {
                 <QrisStep n={4} label="Sudah dicairkan ke bank" value={`− ${rupiah(s.midtrans_total_withdrawn)}`} negative />
               </ol>
 
-              <div className="flex items-center justify-between rounded-2xl border-2 border-primary/30 bg-primary/[0.06] p-3.5">
-                <span className="text-sm font-bold text-primary">Sisa saldo siap tarik</span>
-                <span className="text-xl font-black text-primary tabular-nums">{rupiah(s.midtrans_available_balance)}</span>
+              <div className="flex items-center justify-between rounded-xl border border-primary/30 bg-primary/[0.06] p-3.5">
+                <span className="text-sm font-medium text-primary">Sisa saldo siap tarik</span>
+                <span className="text-xl font-semibold text-primary tabular-nums">{rupiah(s.midtrans_available_balance)}</span>
               </div>
 
               <button
@@ -470,22 +470,22 @@ export function FinancePageView() {
           </div>
 
           {/* 4. Riwayat penarikan */}
-          <Card className="rounded-3xl border-2 shadow-xs">
+          <Card className="rounded-xl border shadow-xs">
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-lg font-black">
+              <CardTitle className="flex items-center gap-2 text-lg font-semibold">
                 <History className="size-5 text-primary" /> Riwayat Pencairan
               </CardTitle>
               <CardDescription>Penarikan saldo QRIS ke rekening bank toko.</CardDescription>
             </CardHeader>
             <CardContent>
               {withdrawals.length === 0 ? (
-                <div className="rounded-2xl border border-dashed py-10 text-center">
+                <div className="rounded-xl border border-dashed py-10 text-center">
                   <Landmark className="mx-auto mb-2 size-9 text-muted-foreground/50" />
                   <p className="text-sm font-semibold">Belum ada pencairan</p>
                   <p className="text-xs text-muted-foreground">Pencairan saldo QRIS akan tampil di sini.</p>
                 </div>
               ) : (
-                <div className="divide-y overflow-hidden rounded-2xl border">
+                <div className="divide-y overflow-hidden rounded-xl border">
                   {withdrawals.map((w) => {
                     const st = WD_STATUS[w.status]
                     return (
@@ -503,7 +503,7 @@ export function FinancePageView() {
                           </div>
                         </div>
                         <div className="text-right">
-                          <p className="text-base font-black tabular-nums">{rupiah(w.net_amount || w.amount)}</p>
+                          <p className="text-base font-semibold tabular-nums">{rupiah(w.net_amount || w.amount)}</p>
                           <p className="text-xs text-muted-foreground">
                             <span className={`font-semibold ${st.text}`}>{st.label}</span>
                             {w.fee > 0 && <> · biaya {rupiah(w.fee)}</>}
@@ -523,9 +523,9 @@ export function FinancePageView() {
         <TabsContent value="settings" className="mt-2">
           <div className="flex flex-col gap-8">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
-            <Card className="rounded-3xl border-2 shadow-xs">
+            <Card className="rounded-xl border shadow-xs">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-lg font-black">
+                <CardTitle className="flex items-center gap-2 text-lg font-semibold">
                   <Landmark className="size-5 text-primary" /> Rekening Bank Toko
                 </CardTitle>
                 <CardDescription>Ke rekening ini saldo QRIS akan dicairkan.</CardDescription>
@@ -570,7 +570,7 @@ export function FinancePageView() {
                       value={accountNumber}
                       onChange={(e) => setAccountNumber(e.target.value.replace(/\D/g, ''))}
                       placeholder="1234567890"
-                      className="h-11 rounded-xl font-mono tracking-wide"
+                      className="h-11 rounded-xl font-mono"
                       required
                     />
                   </div>
@@ -582,7 +582,7 @@ export function FinancePageView() {
                       value={accountHolder}
                       onChange={(e) => setAccountHolder(e.target.value.toUpperCase())}
                       placeholder="WARUNG KOPI NUSANTARA"
-                      className="h-11 rounded-xl font-semibold uppercase"
+                      className="h-11 rounded-xl font-semibold "
                       required
                     />
                     <p className="text-xs text-muted-foreground">Tulis persis seperti di buku tabungan.</p>
@@ -595,7 +595,7 @@ export function FinancePageView() {
                     </span>
                   </div>
 
-                  <Button type="submit" disabled={savingBank} className="h-11 w-full gap-2 rounded-xl font-bold">
+                  <Button type="submit" disabled={savingBank} className="h-11 w-full gap-2 rounded-xl font-medium">
                     {savingBank ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
                     Simpan Rekening
                   </Button>
@@ -603,9 +603,9 @@ export function FinancePageView() {
               </CardContent>
             </Card>
 
-            <Card className="rounded-3xl border-2 shadow-xs">
+            <Card className="rounded-xl border shadow-xs">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-lg font-black">
+                <CardTitle className="flex items-center gap-2 text-lg font-semibold">
                   <Wallet className="size-5 text-primary" /> Pencairan & Potongan QRIS
                 </CardTitle>
                 <CardDescription>Atur cara pencairan dan tarif yang dipotong Midtrans.</CardDescription>
@@ -639,19 +639,19 @@ export function FinancePageView() {
                   <AffixInput id="payout-fee" label="Biaya transfer ke bank" prefix="Rp" step="500" value={payoutFee} onChange={setPayoutFee} hint="Dipotong setiap kali pencairan" />
 
                   {/* Simulasi */}
-                  <div className="space-y-1.5 rounded-2xl border bg-muted/30 p-3.5 text-sm">
-                    <p className="flex items-center gap-1.5 text-xs font-bold text-muted-foreground">
+                  <div className="space-y-1.5 rounded-xl border bg-muted/30 p-3.5 text-sm">
+                    <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                       <Info className="size-3.5" /> Contoh: pelanggan bayar {rupiah(SAMPLE)}
                     </p>
                     <SimRow label={`MDR ${qrisMdr || 0}%`} value={-sampleMdr} />
                     <SimRow label={`PPN ${taxRate || 0}% dari MDR`} value={-sampleTax} />
-                    <div className="flex justify-between border-t pt-1.5 font-bold">
+                    <div className="flex justify-between border-t pt-1.5 font-medium">
                       <span>Masuk ke saldo</span>
                       <span className="text-primary tabular-nums">{rupiah(sampleNet)}</span>
                     </div>
                   </div>
 
-                  <Button type="submit" disabled={savingSettings} className="h-11 w-full gap-2 rounded-xl font-bold">
+                  <Button type="submit" disabled={savingSettings} className="h-11 w-full gap-2 rounded-xl font-medium">
                     {savingSettings ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
                     Simpan Pengaturan
                   </Button>
@@ -711,7 +711,7 @@ function WalletTile({
         {badge}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-2xl font-black tabular-nums sm:text-3xl">{rupiah(amount || 0)}</p>
+        <p className="text-2xl font-semibold tabular-nums sm:text-3xl">{rupiah(amount || 0)}</p>
         {action}
       </div>
     </div>
@@ -723,13 +723,13 @@ function FlowRow({ label, hint, value, subtotal, total }: { label: string; hint?
   const emphasis = subtotal || total
   return (
     <div
-      className={`flex items-center justify-between gap-3 px-1 py-2 ${emphasis ? 'border-t font-bold' : 'text-muted-foreground'} ${total ? 'text-base' : ''}`}
+      className={`flex items-center justify-between gap-3 px-1 py-2 ${emphasis ? 'border-t font-medium' : 'text-muted-foreground'} ${total ? 'text-base' : ''}`}
     >
       <dt className={emphasis ? 'text-foreground' : ''}>
         {label}
         {hint && <span className="ml-1.5 text-xs font-normal text-muted-foreground">({hint})</span>}
       </dt>
-      <dd className={`tabular-nums ${neg ? 'text-rose-600 dark:text-rose-400' : 'text-foreground'} ${emphasis ? 'font-black' : 'font-semibold'}`}>
+      <dd className={`tabular-nums ${neg ? 'text-rose-600 dark:text-rose-400' : 'text-foreground'} ${emphasis ? 'font-semibold' : 'font-semibold'}`}>
         {neg && !emphasis ? `− ${rupiah(-value)}` : rupiah(value)}
       </dd>
     </div>
@@ -739,12 +739,12 @@ function FlowRow({ label, hint, value, subtotal, total }: { label: string; hint?
 function QrisStep({ n, label, hint, value, negative }: { n: number; label: string; hint?: string; value: string; negative?: boolean }) {
   return (
     <li className="flex items-center gap-3">
-      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-muted text-xs font-bold text-muted-foreground">{n}</span>
+      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-muted text-xs font-medium text-muted-foreground">{n}</span>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold">{label}</p>
         {hint && <p className="truncate text-xs text-muted-foreground" title={hint}>{hint}</p>}
       </div>
-      <span className={`text-sm font-bold tabular-nums ${negative ? 'text-rose-600 dark:text-rose-400' : ''}`}>{value}</span>
+      <span className={`text-sm font-medium tabular-nums ${negative ? 'text-rose-600 dark:text-rose-400' : ''}`}>{value}</span>
     </li>
   )
 }
@@ -755,12 +755,12 @@ function ChoiceCard({ active, onClick, icon, title, desc }: { active: boolean; o
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`flex flex-col items-start gap-1 rounded-xl border-2 p-3 text-left transition ${
+      className={`flex flex-col items-start gap-1 rounded-xl border p-3 text-left transition ${
         active ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:border-primary/40'
       }`}
     >
       {icon}
-      <span className="text-sm font-bold">{title}</span>
+      <span className="text-sm font-medium">{title}</span>
       <span className="text-xs opacity-80">{desc}</span>
     </button>
   )
