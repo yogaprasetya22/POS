@@ -319,7 +319,7 @@ export function InlineQris({
       <div className="space-y-1">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400"> Nominal Otomatis Terisi
         </span>
-        <p className="text-3xl font-semibold tabular-nums tracking-tight text-foreground pt-1">
+        <p className="text-2xl sm:text-3xl font-semibold tabular-nums tracking-tight text-foreground pt-1">
           {rupiah(total)}
         </p>
         <p className="text-xs text-muted-foreground">

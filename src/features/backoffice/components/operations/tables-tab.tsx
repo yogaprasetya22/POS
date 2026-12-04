@@ -122,7 +122,7 @@ export function TablesTab({ store }: { store: Store }) {
   const active = tables.filter((t) => t.is_active)
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title="Meja & QR"
         description="Tempel QR di meja; pelanggan scan lalu memesan tanpa mengetik nomor meja. Kalau ada meja terdaftar, pesanan hanya diterima dari meja itu."
@@ -200,7 +200,7 @@ export function TablesTab({ store }: { store: Store }) {
           </div>
         </EmptyState>
       ) : (
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(11.5rem,1fr))] gap-3">
+        <ul className="grid grid-cols-3 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(11.5rem,1fr))] sm:gap-3">
           {tables.map((t) => (
             <li key={t.id} className={`flex flex-col items-center gap-3 rounded-xl border bg-card p-4 ${t.is_active ? '' : 'opacity-60'}`}>
               <div className="grid size-32 place-items-center rounded-lg border bg-white p-1.5">

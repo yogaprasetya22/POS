@@ -203,14 +203,14 @@ export function StoreTab({ store, run, fail }: Props) {
   const pv = Number(form.pointValue) || 0
 
   return (
-    <div className="space-y-6 pb-20">
+    <div className="space-y-4 sm:space-y-6 pb-20">
       <PageHeader
         title="Pengaturan toko"
         description="Profil usaha, pajak dan poin, tampilan struk, serta keamanan. Perubahan baru berlaku setelah disimpan."
         actions={<Chip tone={store.is_active ? 'good' : 'neutral'}>{store.is_active ? 'Toko aktif' : 'Toko nonaktif'}</Chip>}
       />
 
-      <Tabs value={tab} onValueChange={setTab} className="gap-5">
+      <Tabs value={tab} onValueChange={setTab} className="gap-3 sm:gap-5">
         <TabsList variant="line" className="w-full justify-start overflow-x-auto border-b scrollbar-none">
           {[
             ['profil', 'Profil'],
@@ -258,7 +258,7 @@ export function StoreTab({ store, run, fail }: Props) {
 
         {/* ===== Pajak & poin ===== */}
         <TabsContent value="pajak" className="space-y-5">
-          <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
+          <div className="grid gap-3 sm:gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
             <div className="space-y-5">
               <SectionCard title="Pajak & service" hint="Dihitung otomatis di tiap pesanan" className="[&>div]:divide-y [&>div]:p-0">
                 <Row label="Pajak" htmlFor="st-tax" hint="PB1 restoran biasanya 10%.">
@@ -307,7 +307,7 @@ export function StoreTab({ store, run, fail }: Props) {
 
         {/* ===== Struk ===== */}
         <TabsContent value="struk" className="space-y-5">
-          <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
+          <div className="grid gap-3 sm:gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
             <SectionCard title="Isi struk" hint="Tampil di struk cetak dan printer thermal" className="[&>div]:divide-y [&>div]:p-0">
               <Row label="Logo" hint="Tercetak hitam-putih di atas struk. Tersimpan langsung.">
                 <LogoPicker config={config} onSaved={reload} />

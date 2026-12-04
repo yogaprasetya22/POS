@@ -74,7 +74,7 @@ export function MembersTab({ config }: { config: StoreConfig | null }) {
   const loyaltyOff = !config || config.points_earn_per === 0
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div>
         <h2 className="text-xl font-medium tracking-tight">Member &amp; Voucher</h2>
         <p className="text-sm text-muted-foreground">Poin didapat dari belanja dan bisa ditukar jadi potongan. Voucher dipakai sekali lewat kolom kode di kasir.</p>
@@ -86,7 +86,7 @@ export function MembersTab({ config }: { config: StoreConfig | null }) {
       )}
       <ErrorAlert message={error} />
 
-      <div className="grid gap-5 xl:grid-cols-2">
+      <div className="grid gap-3 sm:gap-5 xl:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><Gift className="size-5" /> Member ({members.total.toLocaleString('id-ID')})</CardTitle>

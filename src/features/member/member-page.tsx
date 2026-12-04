@@ -59,7 +59,7 @@ export function MemberPage() {
       {cards === null ? (
         <div className="h-48 animate-pulse rounded-2xl bg-muted" />
       ) : cards.length === 0 ? (
-        <div className="space-y-3 rounded-2xl border border-dashed bg-card p-6 text-center">
+        <div className="space-y-3 rounded-2xl border border-dashed bg-card p-4 sm:p-6 text-center">
           <QrCode className="mx-auto size-12 text-muted-foreground" />
           <p className="text-lg font-medium">Belum terhubung ke member</p>
           <p className="text-muted-foreground">Saat bayar di kasir, sebutkan nomor HP-mu lalu minta <strong>QR member</strong>. Pindai QR itu dengan kamera HP ini</p>
@@ -67,7 +67,7 @@ export function MemberPage() {
       ) : (
         cards.map((c) => (
           <section key={c.member_id} className="space-y-4">
-            <div className="overflow-hidden rounded-2xl bg-primary p-5 text-primary-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_8px_24px_rgba(28,26,23,0.10)]">
+            <div className="overflow-hidden rounded-2xl bg-primary p-4 sm:p-5 text-primary-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.15),0_8px_24px_rgba(28,26,23,0.10)]">
               <p className="flex items-center gap-1.5 text-sm font-semibold opacity-90"><Store className="size-4" /> {c.store_name}</p>
               <p className="mt-4 text-sm opacity-80">Poin kamu</p>
               <p className="mt-1 font-mono text-5xl font-medium tabular-nums">{c.points.toLocaleString('id-ID')}</p>

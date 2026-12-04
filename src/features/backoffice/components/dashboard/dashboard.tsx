@@ -130,7 +130,7 @@ export function Dashboard({ products, run }: { products: Product[]; run: (p: Pro
       {/* Ringkasan Finansial Real-Time (Laba Kotor, Laba Bersih, Saldo Laci Kasir, Saldo Midtrans & Penarikan) */}
       <FinancialOverview />
 
-      <div className="grid gap-5">
+      <div className="grid gap-3 sm:gap-5">
         <Panel title="Penjualan per jam hari ini" description="Jam berapa paling ramai hari ini (garis tipis = kemarin di jam yang sama)">
           {hourly === null ? (
             <ChartSkeleton />
@@ -156,7 +156,7 @@ export function Dashboard({ products, run }: { products: Product[]; run: (p: Pro
         </Panel>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid gap-3 sm:gap-5 lg:grid-cols-3">
         <Panel
           title="Penjualan terakhir"
           description="5 penjualan terakhir hari ini yang sudah dibayar"

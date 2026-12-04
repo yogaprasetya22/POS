@@ -118,9 +118,10 @@ export function MenuTab({
       aria-pressed={p.is_featured}
       aria-label={p.is_featured ? `Lepas ${p.name} dari menu andalan` : `Jadikan ${p.name} menu andalan`}
       title={p.is_featured ? 'Menu andalan (ketuk untuk melepas)' : 'Jadikan menu andalan'}
-      className={`inline-flex h-9 shrink-0 items-center gap-1 rounded-full border px-2.5 text-sm font-semibold transition-colors ${p.is_featured ? 'border-amber-400 bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200' : 'text-muted-foreground hover:bg-muted'}`}
+      className={`inline-flex size-9 shrink-0 items-center justify-center gap-1 rounded-lg border text-sm transition-colors sm:w-auto sm:px-2.5 ${p.is_featured ? 'border-amber-400 bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200' : 'text-muted-foreground hover:bg-muted'}`}
     >
-      <Star className={`size-4 ${p.is_featured ? 'fill-amber-400 text-amber-500' : ''}`} aria-hidden /> {p.is_featured ? 'Andalan' : 'Andalan?'}
+      <Star className={`size-4 ${p.is_featured ? 'fill-amber-400 text-amber-500' : ''}`} aria-hidden />
+      <span className="hidden sm:inline">{p.is_featured ? 'Andalan' : 'Jadikan andalan'}</span>
     </button>
   )
 
@@ -274,7 +275,7 @@ export function MenuTab({
               </p>
             </Card>
           ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
               {paged.rows.map((p, idx) => {
                 const cat = categoryName(p.category_id)
                 return (
@@ -283,7 +284,7 @@ export function MenuTab({
                     whileTap={{ scale: 0.985 }}
                     key={p.id}
                     onClick={() => setEditing(p)}
-                    className="group relative cursor-pointer overflow-hidden rounded-xl border transition hover:border-primary/40 hover:shadow-md"
+                    className="group relative cursor-pointer gap-0 overflow-hidden rounded-xl border py-0 transition-colors hover:border-primary/40"
                   >
                     {/* Food Photo Container */}
                     <div className="relative aspect-4/3 w-full overflow-hidden bg-muted">
@@ -297,18 +298,18 @@ export function MenuTab({
                       />
 
                       {/* Top Floating Badges */}
-                      <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1">
+                      <div className="absolute top-2 left-2 hidden flex-wrap gap-1 sm:flex">
                         {cat && (
-                          <Badge variant="secondary" className="backdrop-blur-md bg-background/80 text-[11px] font-medium shadow-xs">
+                          <Badge variant="secondary" className="bg-background/90 text-[11px]">
                             {cat}
                           </Badge>
                         )}
                       </div>
 
-                      <div className="absolute top-2.5 right-2.5">
+                      <div className="absolute top-1.5 right-1.5 sm:top-2.5 sm:right-2.5">
                         <Badge
                           variant={isSellable(p) ? 'outline' : 'destructive'}
-                          className={`backdrop-blur-md text-[11px] font-semibold ${
+                          className={`text-[11px] ${
                             isSellable(p) ? 'bg-background/80 text-emerald-600 border-emerald-500/40' : 'bg-destructive/90 text-white'
                           }`}
                         >
@@ -318,15 +319,15 @@ export function MenuTab({
                     </div>
 
                     {/* Card Body */}
-                    <div className="p-4 space-y-3">
+                    <div className="space-y-2 p-2.5 sm:space-y-3 sm:p-4">
                       <div>
                         <div className="flex items-center justify-between gap-2">
-                          <h3 className="font-medium text-base text-foreground truncate group-hover:text-primary transition-colors">
+                          <h3 className="truncate text-sm font-medium text-foreground transition-colors group-hover:text-primary sm:text-base">
                             {p.name}
                           </h3>
                           <StarButton p={p} />
                         </div>
-                        <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
+                        <div className="mt-0.5 hidden items-center gap-2 text-xs text-muted-foreground sm:flex">
                           <span>{p.sku ? `SKU: ${p.sku}` : 'Tanpa SKU'}</span>
                           {p.modifiers.length > 0 && (
                             <span>· {p.modifiers.length} opsi varian</span>
@@ -335,7 +336,7 @@ export function MenuTab({
                       </div>
 
                       <div className="flex items-center justify-between pt-1 border-t">
-                        <span className="text-base font-semibold text-foreground tabular-nums">
+                        <span className="font-mono text-sm font-medium tabular-nums text-foreground sm:text-base">
                           {rupiah(p.price)}
                         </span>
 

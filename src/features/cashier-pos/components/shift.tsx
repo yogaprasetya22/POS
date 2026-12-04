@@ -198,7 +198,7 @@ export function OpenShiftCard({ status, role, onOpened }: { status: ShiftStatus 
             <Button
               type="submit"
               disabled={busy || (differs && note.trim().length < 3) || (shiftNames.length > 0 && !shiftName)}
-              className="h-11 w-full sm:w-auto px-6 rounded-xl font-medium shadow-sm transition hover:shadow-md active:scale-[0.98]"
+              className="h-11 w-full sm:w-auto px-4 sm:px-6 rounded-xl font-medium shadow-sm transition hover:shadow-md active:scale-[0.98]"
             >
               <LockOpen className="mr-1.5 size-4" />
               <span>{busy ? 'Membuka Shift…' : 'Buka Shift Sekarang'}</span>

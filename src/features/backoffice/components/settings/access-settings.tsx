@@ -87,7 +87,7 @@ export function ShiftNamesSettings() {
         </ul>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" className="h-12 border px-4 text-base" onClick={() => setRows((r) => [...r, { id: null, name: '', is_active: true, start_time: null, end_time: null }])}><Plus /> Tambah shift</Button>
-          <Button className="h-12 px-5 text-base font-medium" disabled={!dirty || busy} onClick={() => void save()}>{busy ? 'Menyimpan…' : 'Simpan daftar shift'}</Button>
+          <Button className="h-12 px-4 sm:px-5 text-base font-medium" disabled={!dirty || busy} onClick={() => void save()}>{busy ? 'Menyimpan…' : 'Simpan daftar shift'}</Button>
         </div>
       </div>
     </SectionCard>

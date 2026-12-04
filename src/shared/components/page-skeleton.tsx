@@ -2,11 +2,11 @@ import { SkeletonContainer } from '@shared/components/ui/skeleton-container'
 
 /**
  * Kerangka loading dashboard admin / super admin / staff
- * Menggunakan SkeletonContainer dengan kontainer standar (`space-y-6 p-4 md:p-6`).
+ * Menggunakan SkeletonContainer dengan kontainer standar (`space-y-4 sm:space-y-6 p-4 md:p-6`).
  */
 export function PageSkeleton() {
   return (
-    <SkeletonContainer isLoading={true} className="space-y-6 p-4 md:p-6">
+    <SkeletonContainer isLoading={true} className="space-y-4 sm:space-y-6 p-4 md:p-6">
       {/* Header Banner Skeleton */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-2">
@@ -71,7 +71,7 @@ export function ShellSkeleton() {
   return (
     <SkeletonContainer isLoading={true} className="flex min-h-dvh gap-0">
       {/* Sidebar Desktop Placeholder */}
-      <div className="hidden w-64 border-r bg-card p-4 space-y-6 md:block shrink-0">
+      <div className="hidden w-64 border-r bg-card p-4 space-y-4 sm:space-y-6 md:block shrink-0">
         <div className="flex items-center gap-3">
           <div className="size-9 rounded-xl bg-muted" />
           <div className="space-y-1.5 flex-1">
@@ -124,7 +124,7 @@ export function MenuSkeleton() {
       </div>
 
       {/* Main Content */}
-      <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8 space-y-6">
+      <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8 space-y-4 sm:space-y-6">
         {/* Banner Hero */}
         <div className="h-36 sm:h-44 w-full rounded-xl bg-muted" />
 
@@ -160,9 +160,9 @@ export function CashierSkeleton() {
   return (
     <SkeletonContainer
       isLoading={true}
-      className="grid gap-6 p-4 pb-24 md:p-6 lg:grid-cols-[1fr_22rem] lg:pb-6 xl:grid-cols-[1fr_25rem]"
+      className="grid gap-4 sm:gap-6 p-4 pb-24 md:p-6 lg:grid-cols-[1fr_22rem] lg:pb-6 xl:grid-cols-[1fr_25rem]"
     >
-      <div className="min-w-0 space-y-6">
+      <div className="min-w-0 space-y-4 sm:space-y-6">
         {/* Antrean Pesanan Skeleton */}
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -256,7 +256,7 @@ export function CashierSkeleton() {
  */
 export function KitchenSkeleton() {
   return (
-    <SkeletonContainer isLoading={true} className="space-y-6 p-4 md:p-6">
+    <SkeletonContainer isLoading={true} className="space-y-4 sm:space-y-6 p-4 md:p-6">
       {/* Header Banner Skeleton */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-2">

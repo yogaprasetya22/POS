@@ -233,10 +233,10 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
   const discountCount = promos.filter((p) => p.type === 'PERCENTAGE' || p.type === 'FIXED_AMOUNT').length
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header Banner Modern */}
       <div className="relative overflow-hidden rounded-xl bg-card border p-5 sm:p-7 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 relative z-10">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-5 relative z-10">
           <div className="space-y-1.5 max-w-xl">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 border border-primary/20 px-2.5 py-0.5 text-xs font-semibold text-primary">
               <Tag className="size-3" />
@@ -253,7 +253,7 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
           <Button
             onClick={openCreateDrawer}
             size="lg"
-            className="h-11 sm:h-12 px-6 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-medium shadow-lg shadow-primary/25 gap-2 shrink-0 cursor-pointer self-start sm:self-auto active:scale-95 transition-transform"
+            className="h-11 sm:h-12 px-4 sm:px-6 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-medium shadow-lg shadow-primary/25 gap-2 shrink-0 cursor-pointer self-start sm:self-auto active:scale-95 transition-transform"
           >
             <Plus className="size-5" />
             <span>Buat Promo Baru</span>
@@ -319,7 +319,7 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
           <p className="text-xs sm:text-sm text-muted-foreground max-w-md mx-auto mt-1 mb-5">
             Buat promo untuk menarik pelanggan.
           </p>
-          <Button onClick={openCreateDrawer} className="rounded-xl gap-2 font-medium px-5">
+          <Button onClick={openCreateDrawer} className="rounded-xl gap-2 font-medium px-4 sm:px-5">
             <Plus className="size-4" />
             <span>Mulai Buat Promo</span>
           </Button>
@@ -486,7 +486,7 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
           size="md"
           className="flex flex-col h-full rounded-l-3xl border-l"
         >
-          <DrawerHeader className="border-b px-5 py-4 text-left">
+          <DrawerHeader className="border-b px-4 sm:px-5 py-4 text-left">
             <div className="flex items-center justify-between">
               <div className="space-y-1">
                 <div className="inline-flex items-center gap-1.5 text-xs font-medium text-primary">
@@ -517,7 +517,7 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
           <form
             id="promo-form"
             onSubmit={handleSubmit}
-            className="min-h-0 flex-1 space-y-5 overflow-y-auto p-5 scrollbar-none"
+            className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4 sm:p-5 scrollbar-none"
           >
             {error && (
               <div className="rounded-xl bg-destructive/10 border border-destructive/20 p-3 text-xs text-destructive font-medium flex items-center gap-2">
@@ -1023,7 +1023,7 @@ export function PromoTab({ storeId, products, categories, reloadCatalog, run }: 
           </form>
           </TooltipProvider>
 
-          <DrawerFooter className="flex-row border-t px-5 py-3.5 gap-2.5">
+          <DrawerFooter className="flex-row border-t px-4 sm:px-5 py-3.5 gap-2.5">
             <Button
               type="button"
               variant="outline"

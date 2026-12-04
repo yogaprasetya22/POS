@@ -18,7 +18,7 @@ import { OrderPanel, PayPanel, ReceivePanel, SupplierPanel } from './panels'
 type Tab = 'jalan' | 'utang' | 'riwayat' | 'pemasok'
 
 const Empty = ({ title, hint }: { title: string; hint: string }) => (
-  <div className="rounded-xl border border-dashed px-6 py-10 text-center">
+  <div className="rounded-xl border border-dashed px-4 sm:px-6 py-10 text-center">
     <p className="text-xl font-medium">{title}</p>
     <p className="mt-1 text-lg text-muted-foreground">{hint}</p>
   </div>
@@ -163,7 +163,7 @@ export function PurchasingPage() {
           <Button variant="outline" className="h-12 border px-4 text-base" disabled={!inv.loaded || inv.items.length === 0} onClick={() => setQuick(true)}>
             <PackagePlus /> Belanja langsung
           </Button>
-          <Button className="h-12 px-5 text-base font-medium" disabled={!inv.loaded || inv.items.length === 0} onClick={() => setEditing({ po: null })}>
+          <Button className="h-12 px-4 sm:px-5 text-base font-medium" disabled={!inv.loaded || inv.items.length === 0} onClick={() => setEditing({ po: null })}>
             <Plus /> Buat daftar belanja
           </Button>
         </div>
@@ -180,10 +180,10 @@ export function PurchasingPage() {
         <li className="col-span-2 w-full text-muted-foreground">Belanja ke pasar dan langsung bawa pulang? Pakai “Belanja langsung”: stok langsung bertambah.</li>
       </ol>
 
-      <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="gap-5">
+      <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="gap-3 sm:gap-5">
         <TabsList variant="line" className="grid h-auto w-full grid-cols-2 gap-1 border-b sm:flex sm:justify-start">
           {TABS.map(({ value, label, hint, icon: Icon, count }) => (
-            <TabsTrigger key={value} value={value} className="h-auto min-h-14 flex-col items-start justify-center gap-0 px-3 py-2.5 sm:flex-none sm:px-4">
+            <TabsTrigger key={value} value={value} className="h-auto min-h-12 sm:min-h-14 flex-col items-start justify-center gap-0 px-3 py-2.5 sm:flex-none sm:px-4">
               <span className="flex items-center gap-2 text-base font-medium">
                 <Icon className="size-4" aria-hidden /> {label}
                 {!!count && <span className="rounded-full bg-red-600 px-2 text-sm font-semibold text-white">{count}</span>}

@@ -40,7 +40,7 @@ import { StoreInputSchema, StoreRowSchema, type StoreRow } from '@shared/types/c
 
 /**
  * Halaman Super Admin: Kelola Seluruh Toko (/super)
- * Menggunakan keseragaman kontainer (`space-y-6 p-4 md:p-6`), metrik KPI global,
+ * Menggunakan keseragaman kontainer (`space-y-4 sm:space-y-6 p-4 md:p-6`), metrik KPI global,
  * filter pencarian, dan Drawer formulir toko berbasis prinsip Ponytail.
  */
 export function SuperPage() {
@@ -151,7 +151,7 @@ export function SuperPage() {
   if (loading && stores.length === 0) return <PageSkeleton />
 
   return (
-    <div className="space-y-6 p-4 md:p-6">
+    <div className="space-y-4 sm:space-y-6 p-4 md:p-6">
       {/* Header Banner - Standardized with Backoffice */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">

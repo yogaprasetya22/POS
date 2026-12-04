@@ -223,7 +223,7 @@ export function StockDialog({
 
         {/* Footer */}
         <DrawerFooter className="border-t p-3 sm:p-4 flex-row justify-end bg-muted/10 shrink-0">
-          <DrawerClose render={<Button variant="outline" className="rounded-lg h-11 px-5 font-medium">Tutup</Button>} />
+          <DrawerClose render={<Button variant="outline" className="rounded-lg h-11 px-4 sm:px-5 font-medium">Tutup</Button>} />
         </DrawerFooter>
       </DrawerContent>
     </Drawer>

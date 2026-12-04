@@ -158,7 +158,7 @@ export function QrisModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="relative w-full max-w-sm overflow-hidden rounded-3xl border border-border bg-card shadow-2xl">
         {/* Header QRIS Nasional */}
-        <div className="border-b border-border/80 bg-muted/40 px-5 py-4 text-center relative">
+        <div className="border-b border-border/80 bg-muted/40 px-4 sm:px-5 py-4 text-center relative">
           <button
             type="button"
             onClick={onClose}
@@ -180,7 +180,7 @@ export function QrisModal({
         </div>
 
         {/* Konten QR & Nominal */}
-        <div className="p-5 text-center">
+        <div className="p-4 sm:p-5 text-center">
           {isPaid ? (
             <div className="py-10 space-y-3">
               <CheckCircle2 className="mx-auto size-16 text-emerald-500" />

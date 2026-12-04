@@ -76,7 +76,7 @@ export function KitchenSettings({ config, onSaved }: { config: StoreConfig | nul
 
       <ErrorAlert message={error} />
       {saved && !dirty && <p role="status" className="text-base font-semibold text-emerald-700 dark:text-emerald-400">Pengaturan dapur tersimpan.</p>}
-      <Button className="h-12 px-6 text-base font-medium" disabled={busy || !dirty || !valid} onClick={save}>
+      <Button className="h-12 px-4 sm:px-6 text-base font-medium" disabled={busy || !dirty || !valid} onClick={save}>
         {busy ? 'Menyimpan…' : 'Simpan pengaturan dapur'}
       </Button>
     </SectionCard>

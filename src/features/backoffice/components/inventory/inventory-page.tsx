@@ -75,13 +75,13 @@ export function InventoryPage({ store, products, onCatalogChanged }: { store: St
           <Button variant="outline" className="h-12 border px-4 text-base" onClick={() => setImporting(true)}>
             <Upload /> Import
           </Button>
-          <Button className="h-12 px-5 text-base font-medium" disabled={inv.items.length === 0} onClick={() => setBuying({})}>
+          <Button className="h-12 px-4 sm:px-5 text-base font-medium" disabled={inv.items.length === 0} onClick={() => setBuying({})}>
             <PackagePlus /> Barang masuk
           </Button>
         </div>
       </div>
 
-      <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="gap-5">
+      <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="gap-3 sm:gap-5">
         <TabsList variant="line" className="h-auto w-full justify-start overflow-x-auto border-b scrollbar-none">
           {TABS.map(({ value, label, hint, icon: Icon }) => (
             <TabsTrigger key={value} value={value} className="h-auto flex-none flex-col items-start gap-0 px-4 py-2.5">

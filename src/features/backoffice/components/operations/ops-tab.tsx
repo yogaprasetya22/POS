@@ -273,7 +273,7 @@ export function OpsTab() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Shift & laci kasir</h1>
@@ -285,7 +285,7 @@ export function OpsTab() {
       </div>
 
       {/* 1. Shift yang sedang berjalan */}
-      <section className="rounded-xl border bg-card p-5 shadow-xs">
+      <section className="rounded-xl border bg-card p-4 sm:p-5 shadow-xs">
         <h2 className="flex items-center gap-2 text-lg font-semibold">
           <span className="size-2.5 animate-pulse rounded-full bg-sky-500" aria-hidden /> Sedang berjalan sekarang
         </h2>
@@ -496,7 +496,7 @@ export function OpsTab() {
             </ul>
 
             {shifts.rows.length === 0 && !shifts.loading && (
-              <div className="p-6">
+              <div className="p-4 sm:p-6">
                 <EmptyState title={shiftFilter === 'all' ? 'Belum ada shift' : 'Tidak ada shift yang cocok'} hint={shiftFilter === 'all' ? 'Shift muncul setelah kasir membukanya di layar kasir.' : 'Coba ganti filter atau periode.'} />
               </div>
             )}
@@ -509,7 +509,7 @@ export function OpsTab() {
             {!stats ? (
               <RowsSkeleton rows={4} />
             ) : stats.by_cashier.length === 0 ? (
-              <div className="p-6"><EmptyState title="Belum ada data" hint="Belum ada shift di periode ini." /></div>
+              <div className="p-4 sm:p-6"><EmptyState title="Belum ada data" hint="Belum ada shift di periode ini." /></div>
             ) : (
               <Table>
                 <TableHeader>
@@ -598,7 +598,7 @@ export function OpsTab() {
             </ul>
 
             {logs.rows.length === 0 && !logs.loading && (
-              <div className="p-6">
+              <div className="p-4 sm:p-6">
                 <EmptyState title="Belum ada catatan" hint={auditGroup === 'all' ? 'Tindakan sensitif akan tercatat di sini.' : 'Tidak ada kejadian di kategori ini.'} />
               </div>
             )}

@@ -291,7 +291,7 @@ export function StoreIdentity({ config, onSaved }: { config: StoreConfig | null;
         <label htmlFor="st-tagline" className="block text-base font-semibold">Slogan / deskripsi singkat toko</label>
         <div className="flex flex-wrap gap-2">
           <Input id="st-tagline" value={text} maxLength={120} onChange={(e) => setTagline(e.target.value)} placeholder="Contoh: Kopi & masakan rumahan sejak 2015" className="h-12 min-w-56 flex-1 text-base" />
-          <Button className="h-12 px-5 text-base font-medium" disabled={busy || text === (config?.tagline ?? '')} onClick={() => void store(logo, text, 'Slogan tersimpan.')}>Simpan slogan</Button>
+          <Button className="h-12 px-4 sm:px-5 text-base font-medium" disabled={busy || text === (config?.tagline ?? '')} onClick={() => void store(logo, text, 'Slogan tersimpan.')}>Simpan slogan</Button>
         </div>
       </div>
     </div>

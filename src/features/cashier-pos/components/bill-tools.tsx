@@ -39,7 +39,7 @@ export function SplitPanel({ order, onClose, onDone }: { order: Order; onClose: 
       <ul className="divide-y">
         {order.items.map((it, i) => (
           <li key={i}>
-            <label className="flex min-h-14 cursor-pointer items-center gap-3 py-2">
+            <label className="flex min-h-12 sm:min-h-14 cursor-pointer items-center gap-3 py-2">
               <Checkbox checked={picked.includes(i)} onCheckedChange={() => toggle(i)} />
               <span className="min-w-0 flex-1">
                 <span className="block font-medium">{it.qty}× {it.name}</span>
@@ -73,12 +73,12 @@ export function MergePanel({ order, candidates, onClose, onDone }: { order: Orde
   return (
     <Panel onClose={onClose} title="Gabung bill" description={`Gabungkan ke ${order.queue_code}`} footer={<Button size="lg" variant="outline" className="h-12 w-full" onClick={onClose}>Batal</Button>}>
       {others.length === 0 ? (
-        <p className="py-6 text-center text-muted-foreground">Tidak ada pesanan lain yang menunggu pembayaran.</p>
+        <p className="py-4 sm:py-6 text-center text-muted-foreground">Tidak ada pesanan lain yang menunggu pembayaran.</p>
       ) : (
         <ul className="space-y-2">
           {others.map((o) => (
             <li key={o.id}>
-              <button type="button" disabled={busy} onClick={() => merge(o.id)} className="flex min-h-14 w-full items-center justify-between rounded-lg border px-3 text-left hover:bg-muted">
+              <button type="button" disabled={busy} onClick={() => merge(o.id)} className="flex min-h-12 sm:min-h-14 w-full items-center justify-between rounded-lg border px-3 text-left hover:bg-muted">
                 <span>
                   <span className="block font-mono font-semibold">{o.queue_code}</span>
                   <span className="block text-sm text-muted-foreground">{o.customer_name} · {o.order_type === 'DINE_IN' ? `Meja ${o.table_no}` : 'Bawa pulang'}</span>

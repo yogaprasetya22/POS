@@ -77,7 +77,7 @@ export function HistoryDrawer({ open, onOpenChange, role, onReprint }: { open: b
               )
             })}
             {orders.rows.length === 0 && !orders.loading && (
-              <li className="py-6">
+              <li className="py-4 sm:py-6">
                 <EmptyState title={orders.search ? 'Tidak ditemukan' : 'Belum ada transaksi'} hint={orders.search ? 'Coba kode atau nama lain.' : 'Transaksi yang sudah dibayar hari ini muncul di sini.'} />
               </li>
             )}

@@ -88,7 +88,7 @@ export function StockOpname({ items, barcodes, storeId, onDone, onNeedNewIngredi
         <p className="text-base">
           <strong className="tabular-nums">{filled.length}</strong> bahan dihitung
         </p>
-        <Button className="h-12 px-6 text-base font-medium" disabled={filled.length === 0} onClick={() => setPreview(true)}>
+        <Button className="h-12 px-4 sm:px-6 text-base font-medium" disabled={filled.length === 0} onClick={() => setPreview(true)}>
           <ClipboardCheck /> Lihat hasil
         </Button>
       </div>

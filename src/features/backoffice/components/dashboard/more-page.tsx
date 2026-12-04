@@ -67,7 +67,7 @@ export function MorePageView() {
   const loose = main.filter((i) => !GROUPS.some((g) => g.paths.includes(i.to)))
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="mx-auto max-w-5xl space-y-4 sm:space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Lainnya</h1>
         <p className="mt-1 text-lg text-muted-foreground">Fitur tambahan. Tidak perlu dipakai setiap hari. Pilih yang ingin dibuka.</p>
@@ -115,7 +115,7 @@ export function MorePageView() {
             href={`/s/${config.slug}`}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl border bg-card px-4 text-base font-medium hover:bg-muted"
+            className="inline-flex min-h-12 sm:min-h-14 items-center justify-center gap-2 rounded-xl border bg-card px-4 text-base font-medium hover:bg-muted"
           >
             <ExternalLink className="size-5" aria-hidden /> Lihat halaman pembeli
           </a>
@@ -123,7 +123,7 @@ export function MorePageView() {
         <button
           type="button"
           onClick={() => supabase.auth.signOut()}
-          className="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl border bg-card px-4 text-base font-medium hover:bg-muted"
+          className="inline-flex min-h-12 sm:min-h-14 items-center justify-center gap-2 rounded-xl border bg-card px-4 text-base font-medium hover:bg-muted"
         >
           <LogOut className="size-5" aria-hidden /> Keluar dari akun
         </button>

@@ -44,7 +44,7 @@ export function FinancialOverview({ className = '' }: { className?: string }) {
 
   if (loading && !summary) {
     return (
-      <div className={`rounded-xl border border-border/70 bg-card p-6 shadow-sm ${className}`}>
+      <div className={`rounded-xl border border-border/70 bg-card p-4 sm:p-6 shadow-sm ${className}`}>
         <div className="flex items-center justify-between pb-4">
           <div className="h-6 w-48 animate-pulse rounded-lg bg-muted" />
           <div className="h-9 w-24 animate-pulse rounded-lg bg-muted" />
@@ -60,7 +60,7 @@ export function FinancialOverview({ className = '' }: { className?: string }) {
 
   if (error && !summary) {
     return (
-      <div className={`rounded-xl border border-destructive/30 bg-destructive/5 p-6 ${className}`}>
+      <div className={`rounded-xl border border-destructive/30 bg-destructive/5 p-4 sm:p-6 ${className}`}>
         <div className="flex items-center justify-between">
           <p className="text-base font-semibold text-destructive">{error}</p>
           <Button variant="outline" size="sm" onClick={() => void fetchSummary(true)} className="gap-2">

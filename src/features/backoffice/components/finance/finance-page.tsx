@@ -255,7 +255,7 @@ export function FinancePageView() {
 
   if (loading && !summary) {
     return (
-      <div className="space-y-8">
+      <div className="space-y-5 sm:space-y-8">
         <div className="h-10 w-64 animate-pulse rounded-xl bg-muted" />
         <div className="h-48 animate-pulse rounded-xl bg-muted/60" />
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -267,7 +267,7 @@ export function FinancePageView() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* ─── Header ─── */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -318,7 +318,7 @@ export function FinancePageView() {
         </div>
       )}
 
-      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'overview' | 'settings')} className="w-full space-y-6">
+      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'overview' | 'settings')} className="w-full space-y-4 sm:space-y-6">
         <TabsList className="grid h-11 w-full max-w-sm grid-cols-2 rounded-xl bg-muted/60 p-1">
           <TabsTrigger value="overview" className="gap-2 rounded-xl text-sm font-medium">
             <Coins className="size-4" /> Ringkasan

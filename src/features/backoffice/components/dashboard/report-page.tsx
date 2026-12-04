@@ -269,7 +269,7 @@ function Transactions({ from, to, onOpen }: { from: string; to: string; onOpen: 
         </ul>
 
         {orders.rows.length === 0 && !orders.loading && (
-          <div className="p-6">
+          <div className="p-4 sm:p-6">
             <EmptyState title={orders.search ? 'Transaksi tidak ditemukan' : 'Tidak ada transaksi'} hint={orders.search ? 'Coba kode, nama, atau meja lain.' : 'Tidak ada transaksi dengan status ini di rentang tanggal terpilih.'} />
           </div>
         )}
@@ -351,7 +351,7 @@ export function ReportPageView({ storeName, config }: { storeName: string; confi
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Laporan penjualan</h1>
@@ -396,8 +396,8 @@ export function ReportPageView({ storeName, config }: { storeName: string; confi
         </TabsList>
 
         <TabsContent value="summary" className={`transition-opacity ${loading ? 'opacity-60' : ''}`}>
-          <div className="grid gap-5">
-          <div className="grid gap-5 lg:grid-cols-3">
+          <div className="grid gap-3 sm:gap-5">
+          <div className="grid gap-3 sm:gap-5 lg:grid-cols-3">
             <Panel
               title={single ? 'Penjualan per jam' : 'Penjualan per hari'}
               description={single ? 'Garis putus-putus = hari sebelumnya. Ketuk angka di atas untuk mengganti yang digambar.' : 'Garis putus-putus = periode sebelumnya dengan panjang yang sama.'}
@@ -416,7 +416,7 @@ export function ReportPageView({ storeName, config }: { storeName: string; confi
               {!report ? <RowsSkeleton rows={3} /> : methods.length === 0 ? <EmptyState title="Belum ada pembayaran" hint="Pilih rentang tanggal lain." /> : <MethodsChart rows={methods} />}
             </Panel>
           </div>
-          <div className="grid gap-5 lg:grid-cols-3">
+          <div className="grid gap-3 sm:gap-5 lg:grid-cols-3">
             <Panel title="Menu terlaris" description="10 teratas menurut pendapatan" className="lg:col-span-2">
               {!report ? (
                 <RowsSkeleton rows={5} />
@@ -426,7 +426,7 @@ export function ReportPageView({ storeName, config }: { storeName: string; confi
                 <RankBars rows={report.top_products.slice(0, 10).map((p) => ({ name: p.name, value: p.revenue, sub: `${p.qty} terjual` }))} />
               )}
             </Panel>
-            <div className="grid content-start gap-5">
+            <div className="grid content-start gap-3 sm:gap-5">
               <Panel title="Per kasir" description="Siapa yang menerima pembayaran">
                 {!report ? (
                   <RowsSkeleton rows={3} />

@@ -26,7 +26,7 @@ export function Receipt({ order, store, onClose }: { order: Order; store: Receip
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent id="receipt" showCloseButton={false} className="max-h-[92%] gap-5 overflow-y-auto bg-card p-6 sm:max-w-sm print:bg-white print:font-mono">
+      <DialogContent id="receipt" showCloseButton={false} className="max-h-[92%] gap-3 sm:gap-5 overflow-y-auto bg-card p-4 sm:p-6 sm:max-w-sm print:bg-white print:font-mono">
         <div className="text-center">
           <span className="mx-auto grid size-16 place-items-center rounded-full bg-emerald-500/10 print:hidden"><CheckCircle2 className="size-10 text-emerald-600" aria-hidden /></span>
           <p className="hidden font-bold print:block">{store.name}</p>
@@ -34,7 +34,7 @@ export function Receipt({ order, store, onClose }: { order: Order; store: Receip
           <DialogTitle className="mt-3 text-xl font-bold print:hidden">Pembayaran Berhasil</DialogTitle>
           <DialogDescription className="sr-only">Struk pesanan {order.queue_code}</DialogDescription>
           <p className="mt-2 text-sm text-muted-foreground print:hidden">Nomor antrean</p>
-          <p className="font-mono text-4xl font-black tracking-wider text-primary print:text-black">{order.queue_code}</p>
+          <p className="font-mono text-3xl sm:text-4xl font-black tracking-wider text-primary print:text-black">{order.queue_code}</p>
         </div>
 
         <div className="space-y-2 text-sm">

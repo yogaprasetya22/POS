@@ -54,7 +54,7 @@ export function LanguageTab() {
   const edited = KEYS.filter((k) => isOverridden(k, lang)).length
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5 sm:space-y-8">
       <PageHeader title="Bahasa & pesan" description="Pilih bahasa toko, lalu ubah kalimat peringatan supaya mudah dimengerti timmu." />
       <ErrorAlert message={error} />
 
@@ -129,7 +129,7 @@ export function LanguageTab() {
           )
         })}
         {GROUPS.every((g) => !KEYS.some((k) => MESSAGES[k].group === g && match(k))) && (
-          <p className="rounded-xl border border-dashed p-6 text-center text-base text-muted-foreground">Tidak ada kalimat yang cocok. Coba kata lain.</p>
+          <p className="rounded-xl border border-dashed p-4 sm:p-6 text-center text-base text-muted-foreground">Tidak ada kalimat yang cocok. Coba kata lain.</p>
         )}
       </section>
 

@@ -7,10 +7,10 @@ import { lastMenu } from '@shared/lib/last-menu'
 
 function Shell({ icon, title, children, actions }: { icon: ReactNode; title: string; children: ReactNode; actions: ReactNode }) {
   return (
-    <main className="grid min-h-[70dvh] place-items-center px-6 py-12">
+    <main className="grid min-h-[70dvh] place-items-center px-4 sm:px-6 py-12">
       <div className="w-full max-w-md text-center">
         <div className="mx-auto grid size-20 place-items-center rounded-full bg-muted text-muted-foreground">{icon}</div>
-        <h1 className="mt-6 text-3xl font-extrabold tracking-tight">{title}</h1>
+        <h1 className="mt-6 text-2xl sm:text-3xl font-extrabold tracking-tight">{title}</h1>
         <div className="mt-3 text-lg leading-relaxed text-muted-foreground">{children}</div>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">{actions}</div>
       </div>
@@ -18,7 +18,7 @@ function Shell({ icon, title, children, actions }: { icon: ReactNode; title: str
   )
 }
 
-const big = 'h-12 px-6 text-base font-bold'
+const big = 'h-12 px-4 sm:px-6 text-base font-bold'
 
 /** Pembeli kembali ke menu + mejanya; selain itu ke halaman awal. */
 function HomeLink({ variant }: { variant?: 'outline' }) {

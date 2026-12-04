@@ -71,7 +71,7 @@ export function DeviceSetupPage() {
 
   return (
     <main className="grid min-h-dvh place-items-center bg-muted/40 p-4">
-      <form onSubmit={device ? unbind : bind} className="w-full max-w-md space-y-5 rounded-3xl border-2 bg-card p-6 shadow-sm">
+      <form onSubmit={device ? unbind : bind} className="w-full max-w-md space-y-5 rounded-3xl border-2 bg-card p-4 sm:p-6 shadow-sm">
         <div className="text-center">
           <span className="mx-auto grid size-14 place-items-center rounded-2xl bg-primary/10 text-primary">
             {device ? <Link2Off className="size-7" /> : <MonitorSmartphone className="size-7" />}

@@ -195,7 +195,7 @@ export function WithdrawalDrawer({
   return (
     <Drawer open={open} onOpenChange={(v) => !v && onClose()} swipeDirection="right">
       <DrawerContent size="md" className="flex flex-col h-full rounded-l-3xl border-l">
-        <DrawerHeader className="px-6 pt-6 pb-4 border-b bg-muted/20 shrink-0">
+        <DrawerHeader className="px-4 sm:px-6 pt-6 pb-4 border-b bg-muted/20 shrink-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <span className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary">
@@ -257,7 +257,7 @@ export function WithdrawalDrawer({
           </Tabs>
         </DrawerHeader>
 
-        <div className="p-6 flex-1 overflow-y-auto">
+        <div className="p-4 sm:p-6 flex-1 overflow-y-auto">
           {tab === 'withdraw' && !successReceipt && (
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Jumlah Penarikan */}
@@ -478,7 +478,7 @@ export function WithdrawalDrawer({
                 <Button
                   type="submit"
                   disabled={loading || !isAmountValid || !accountNumber || !accountHolder}
-                  className="h-11 px-6 text-sm font-semibold rounded-xl bg-primary text-primary-foreground gap-2"
+                  className="h-11 px-4 sm:px-6 text-sm font-semibold rounded-xl bg-primary text-primary-foreground gap-2"
                 >
                   {loading ? (
                     <>
@@ -563,7 +563,7 @@ export function WithdrawalDrawer({
                 <Button
                   type="button"
                   onClick={onClose}
-                  className="h-10 px-5 text-xs font-medium rounded-xl bg-primary text-primary-foreground"
+                  className="h-10 px-4 sm:px-5 text-xs font-medium rounded-xl bg-primary text-primary-foreground"
                 >
                   Selesai
                 </Button>

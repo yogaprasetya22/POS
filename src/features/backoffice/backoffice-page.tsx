@@ -25,7 +25,7 @@ export function AdminRoot() {
   const { data, error, reload } = useCatalog('id', storeId)
   const [msg, setMsg] = useState('')
 
-  if (error) return <p className="p-6 text-destructive">{error}</p>
+  if (error) return <p className="p-4 sm:p-6 text-destructive">{error}</p>
   if (!data) return <PageSkeleton />
 
   const run: AdminCtx['run'] = async (p) => {
@@ -35,7 +35,7 @@ export function AdminRoot() {
   }
 
   return (
-    <div className="space-y-6 p-4 md:p-6">
+    <div className="space-y-4 sm:space-y-6 p-4 md:p-6">
       <ErrorAlert message={msg} />
       <Outlet context={{ data, run, reload, fail: setMsg } satisfies AdminCtx} />
     </div>

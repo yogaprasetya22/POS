@@ -90,7 +90,7 @@ export function RecipeEditor({
   }
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[20rem_minmax(0,1fr)]">
+    <div className="grid gap-3 sm:gap-5 lg:grid-cols-[20rem_minmax(0,1fr)]">
       {/* tablet & desktop: daftar menu menempel di samping dan setinggi layar (gulir sendiri) */}
       <aside className="flex flex-col gap-3 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:self-start">
         <div className="relative shrink-0">
@@ -103,7 +103,7 @@ export function RecipeEditor({
             const on = p.id === productId
             return (
               <li key={p.id}>
-                <button type="button" aria-current={on} onClick={() => setProductId(p.id)} className={`flex min-h-14 w-full items-center gap-3 rounded-xl px-3 text-left ${on ? 'bg-primary/10' : 'hover:bg-muted'}`}>
+                <button type="button" aria-current={on} onClick={() => setProductId(p.id)} className={`flex min-h-12 sm:min-h-14 w-full items-center gap-3 rounded-xl px-3 text-left ${on ? 'bg-primary/10' : 'hover:bg-muted'}`}>
                   {n > 0 ? <CheckCircle2 className="size-5 shrink-0 text-emerald-600" aria-hidden /> : <CircleDashed className="size-5 shrink-0 text-amber-600" aria-hidden />}
                   <span className="min-w-0 flex-1">
                     <span className={`block truncate text-base ${on ? 'font-medium' : 'font-semibold'}`}>{p.name}</span>
@@ -126,7 +126,7 @@ export function RecipeEditor({
           <ErrorAlert message={error} />
 
           {rows.length === 0 ? (
-            <p className="rounded-xl border border-dashed px-4 py-6 text-center text-base text-muted-foreground">Menu ini belum punya resep. Tambahkan bahan pertamanya di bawah.</p>
+            <p className="rounded-xl border border-dashed px-4 py-4 sm:py-6 text-center text-base text-muted-foreground">Menu ini belum punya resep. Tambahkan bahan pertamanya di bawah.</p>
           ) : (
             <ul className="divide-y rounded-xl border">
               {rows.map((r) => (
@@ -156,7 +156,7 @@ export function RecipeEditor({
                 <SelectContent>{unused.map((i) => <SelectItem key={i.id} value={i.id}>{i.name} ({i.unit})</SelectItem>)}</SelectContent>
               </Select>
               <Input inputMode="decimal" value={qty} onChange={(e) => setQty(onlyNum(e.target.value))} onKeyDown={(e) => e.key === 'Enter' && void add()} placeholder={ing ? `takaran (${byId.get(ing)?.unit})` : 'takaran'} aria-label="Takaran per porsi" className="h-12 bg-background text-base" />
-              <Button className="h-12 px-5 text-base font-medium" onClick={() => void add()}><Plus /> Tambah</Button>
+              <Button className="h-12 px-4 sm:px-5 text-base font-medium" onClick={() => void add()}><Plus /> Tambah</Button>
             </div>
             <button type="button" className="min-h-10 text-base font-semibold text-primary underline-offset-4 hover:underline" onClick={onNewIngredient}>
               Bahannya belum ada? Buat bahan baru

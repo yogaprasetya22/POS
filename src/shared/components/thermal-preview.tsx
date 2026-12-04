@@ -12,7 +12,7 @@ export function ThermalPaper({ lines, chars, logo, logoPct = getLogoPct() }: { l
   const px = logoAt(logo, logoPct, chars)
   const logoWidth = px ? `${(px.width / paperDots(chars)) * 100}%` : '70%'
   return (
-    <div role="img" aria-label="Pratinjau cetakan printer thermal" className="mx-auto w-fit max-w-full overflow-x-auto rounded-sm bg-white px-4 py-5 text-black shadow-md ring-1 ring-black/10">
+    <div role="img" aria-label="Pratinjau cetakan printer thermal" className="mx-auto w-fit max-w-full overflow-x-auto rounded-sm bg-white px-4 py-3 sm:py-5 text-black shadow-md ring-1 ring-black/10">
       <div className="font-mono text-[11px] leading-[1.45]" style={{ width: `${chars}ch` }}>
         {lines.map((l, i) =>
           l.kind === 'cut' ? (

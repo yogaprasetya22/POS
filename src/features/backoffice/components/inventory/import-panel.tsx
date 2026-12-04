@@ -63,7 +63,7 @@ export function ImportPanel({ items, products, onClose, onDone }: { items: Ingre
         </div>
       }
     >
-      <label className="flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed p-6 text-center hover:bg-muted">
+      <label className="flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed p-4 sm:p-6 text-center hover:bg-muted">
         <FileSpreadsheet className="size-8 text-primary" aria-hidden />
         <span className="text-base font-medium">{files.length ? files.map((f) => f.name).join(', ') : 'Pilih file Excel (.xlsx) atau CSV'}</span>
         <span className="text-sm text-muted-foreground">{files.length ? 'Ketuk untuk ganti file' : 'CSV: pilih bahan.csv dan resep.csv sekaligus. Belum punya file? Tutup ini lalu tekan “Unduh template”.'}</span>

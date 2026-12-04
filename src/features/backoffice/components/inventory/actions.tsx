@@ -326,7 +326,7 @@ export function IngredientPanel({
         ) : (
           <div className="flex flex-wrap gap-2">
             {UNITS.map((u) => (
-              <button key={u} type="button" aria-pressed={unit === u} onClick={() => setUnit(u)} className={`h-11 rounded-full border px-5 text-base font-semibold ${unit === u ? 'border-foreground bg-foreground text-background' : 'hover:bg-muted'}`}>{u}</button>
+              <button key={u} type="button" aria-pressed={unit === u} onClick={() => setUnit(u)} className={`h-11 rounded-full border px-4 sm:px-5 text-base font-semibold ${unit === u ? 'border-foreground bg-foreground text-background' : 'hover:bg-muted'}`}>{u}</button>
             ))}
             <Input aria-label="Satuan lain" placeholder="lainnya…" value={custom ? unit : ''} onChange={(e) => setUnit(e.target.value)} maxLength={12} className="h-11 w-32" />
           </div>

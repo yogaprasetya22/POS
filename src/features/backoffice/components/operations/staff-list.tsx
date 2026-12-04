@@ -114,7 +114,7 @@ export function StaffList() {
 
       <ErrorAlert message={error} />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-12">
         {/* Left Column: Staff Members List (7 cols) */}
         <div className="space-y-4 lg:col-span-7">
           <Card className="rounded-xl border">

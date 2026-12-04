@@ -43,7 +43,7 @@ export function MemberQrDialog({ memberId, memberName, onClose }: { memberId: st
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="gap-4 p-6 text-center sm:max-w-sm">
+      <DialogContent className="gap-4 p-4 sm:p-6 text-center sm:max-w-sm">
         <DialogTitle className="text-xl font-medium">QR member {memberName}</DialogTitle>
         <DialogDescription>Minta pelanggan scan pakai kamera HP-nya. Setelah itu poinnya bisa dilihat kapan saja tanpa login lagi.</DialogDescription>
 

@@ -57,7 +57,7 @@ export function ProfitTab({ from, to }: { from: string; to: string }) {
         {noRecipe > 0 && ` ${noRecipe} menu belum punya resep, jadi modalnya terhitung Rp0. Isi resepnya di Stok bahan.`}
       </p>
       {data.items.length === 0 ? (
-        <p className="rounded-xl border border-dashed p-6 text-center text-base text-muted-foreground">Belum ada penjualan di rentang tanggal ini. Coba pilih rentang yang lebih panjang.</p>
+        <p className="rounded-xl border border-dashed p-4 sm:p-6 text-center text-base text-muted-foreground">Belum ada penjualan di rentang tanggal ini. Coba pilih rentang yang lebih panjang.</p>
       ) : (
         <Panel title="Untung per menu" description="Diurutkan dari untung terbesar" flush>
           <ol className="divide-y">

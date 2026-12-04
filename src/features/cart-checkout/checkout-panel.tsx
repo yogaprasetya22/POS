@@ -298,7 +298,7 @@ export function CheckoutPanel({
                 <AnimatedRupiah value={total} />
               </p>
             </div>
-            <Button form="checkout-form" size="lg" disabled={busy || items.length === 0} className="h-12 shrink-0 px-5 text-base font-semibold">
+            <Button form="checkout-form" size="lg" disabled={busy || items.length === 0} className="h-12 shrink-0 px-4 sm:px-5 text-base font-semibold">
               {busy ? (
                 'Menghubungkan…'
               ) : payMethod === 'QRIS' && midtransConfig?.enabled ? (

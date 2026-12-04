@@ -123,7 +123,7 @@ export function MidtransSettings({ storeId }: { storeId: string }) {
   const webhookUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}/api/midtrans?action=webhook`
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <SectionCard
         title="Payment Gateway Midtrans"
         hint="Terima pembayaran digital instan: QRIS dinamis (GoPay, ShopeePay, BCA), Virtual Account, dan Kartu Debit/Kredit."

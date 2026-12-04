@@ -229,7 +229,7 @@ export function CashierPage() {
     [items, catalog],
   )
 
-  if (catalogError) return <div className="p-6 text-destructive font-semibold">{catalogError}</div>
+  if (catalogError) return <div className="p-4 sm:p-6 text-destructive font-semibold">{catalogError}</div>
   if (!catalog) return <CashierSkeleton />
 
   const edit = (next: CartItem[]) => {
@@ -793,7 +793,7 @@ export function CashierPage() {
 
             <AnimatePresence initial={false}>
               {items.length === 0 && (
-                <m.p key="empty" initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.1 } }} transition={liquidSoft} className="rounded-lg border border-dashed py-6 text-center text-sm text-muted-foreground">
+                <m.p key="empty" initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.1 } }} transition={liquidSoft} className="rounded-lg border border-dashed py-4 sm:py-6 text-center text-sm text-muted-foreground">
                   Ketuk menu untuk menambah, atau pilih pesanan di antrean.
                 </m.p>
               )}
@@ -1024,7 +1024,7 @@ export function CashierPage() {
           <p className="text-xs text-muted-foreground">{items.length ? `${items.reduce((n, i) => n + i.qty, 0)} item` : 'Belum ada item'}</p>
           <p className="font-mono text-base font-medium tabular-nums">{rupiah(total)}</p>
         </div>
-        <Button className="h-11 px-5 text-base" onClick={() => setSheet(true)}>Lihat pesanan</Button>
+        <Button className="h-11 px-4 sm:px-5 text-base" onClick={() => setSheet(true)}>Lihat pesanan</Button>
       </div>
 
       {picking && <ProductPicker product={picking} onAdd={(i) => edit(addItem(items, i))} onClose={() => setPicking(null)} />}

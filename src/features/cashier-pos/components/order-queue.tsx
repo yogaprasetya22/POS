@@ -520,7 +520,7 @@ export function OrdersBoard({ orders, loading, act }: { orders: Order[]; loading
             <span className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
               <span className={`size-2 rounded-full ${COL[st].dot}`} /> {STATUS[st].label}
             </span>
-            <span className={`block text-3xl font-semibold tabular-nums ${COL[st].num}`}>{count(st)}</span>
+            <span className={`block text-2xl sm:text-3xl font-semibold tabular-nums ${COL[st].num}`}>{count(st)}</span>
           </button>
         ))}
         <button
@@ -533,7 +533,7 @@ export function OrdersBoard({ orders, loading, act }: { orders: Order[]; loading
           <span className="flex items-center gap-1.5 text-sm font-semibold text-red-800 dark:text-red-200">
             <TriangleAlert className="size-4" /> Lewat {act.cookMinutes} mnt
           </span>
-          <span className="block text-3xl font-semibold tabular-nums text-red-700 dark:text-red-300">{lateAll.length}</span>
+          <span className="block text-2xl sm:text-3xl font-semibold tabular-nums text-red-700 dark:text-red-300">{lateAll.length}</span>
           <span className="text-xs font-semibold text-red-700/80 dark:text-red-300/80">{onlyLate ? 'Ketuk untuk semua' : 'Ketuk untuk saring'}</span>
         </button>
       </div>
@@ -598,7 +598,7 @@ export function OrdersBoard({ orders, loading, act }: { orders: Order[]; loading
       {loading && orders.length === 0 ? (
         <p className="py-12 text-center text-lg text-muted-foreground">Memuat antrean…</p>
       ) : orders.length === 0 ? (
-        <div className="rounded-xl border border-dashed px-6 py-12 text-center">
+        <div className="rounded-xl border border-dashed px-4 sm:px-6 py-12 text-center">
           <p className="text-xl font-medium">Belum ada pesanan berjalan</p>
           <p className="mt-1 text-muted-foreground">Pesanan dari QR meja dan yang dibuat kasir akan muncul di sini.</p>
         </div>

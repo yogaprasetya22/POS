@@ -63,7 +63,7 @@ export function CreateStoreForm() {
         <p className="text-sm text-foreground/75">Dipakai pembeli untuk menghubungi toko.</p>
       </div>
       <ErrorAlert message={error} />
-      <Button size="lg" className="h-14 text-lg font-bold" disabled={busy}>{busy ? 'Membuat toko…' : 'Buat toko saya'}</Button>
+      <Button size="lg" className="h-12 sm:h-14 text-lg font-bold" disabled={busy}>{busy ? 'Membuat toko…' : 'Buat toko saya'}</Button>
       <p className="text-center text-sm text-foreground/75">Gratis 14 hari. Setelah ini kamu dipandu langkah demi langkah.</p>
     </form>
   )

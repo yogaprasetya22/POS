@@ -62,7 +62,7 @@ export function StockList({
             className={`rounded-xl border bg-card px-4 py-3 text-left transition-colors ${filter === t.key ? 'border-primary bg-primary/5' : 'hover:bg-muted'}`}
           >
             <span className="block text-base font-semibold text-muted-foreground">{t.label}</span>
-            <span className={`block text-3xl font-semibold tabular-nums ${t.tone}`}>{t.value}</span>
+            <span className={`block text-2xl sm:text-3xl font-semibold tabular-nums ${t.tone}`}>{t.value}</span>
           </button>
         ))}
         <div className="rounded-xl border bg-card px-4 py-3">

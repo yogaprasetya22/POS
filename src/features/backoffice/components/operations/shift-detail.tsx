@@ -146,7 +146,7 @@ export function ShiftDetailDrawer({ shiftId, canReview, onClose, onChanged }: { 
             </DrawerDescription>
           </DrawerHeader>
 
-          <div className="min-h-0 flex-1 space-y-6 overflow-y-auto p-4">
+          <div className="min-h-0 flex-1 space-y-4 sm:space-y-6 overflow-y-auto p-4">
             <ErrorAlert message={error} />
             {!detail || !sh || !t ? (
               <RowsSkeleton rows={6} className="-mx-4" />
@@ -166,7 +166,7 @@ export function ShiftDetailDrawer({ shiftId, canReview, onClose, onChanged }: { 
                 ) : (
                   <div className="rounded-xl border border-sky-200 bg-sky-50/70 p-4 dark:border-sky-500/30 dark:bg-sky-500/10">
                     <p className="text-sm font-semibold text-muted-foreground">Uang yang seharusnya ada di laci sekarang</p>
-                    <p className="text-3xl font-semibold tabular-nums">{rupiah(t.expected)}</p>
+                    <p className="text-2xl sm:text-3xl font-semibold tabular-nums">{rupiah(t.expected)}</p>
                     <p className="mt-1 text-xs text-muted-foreground">Selisih baru diketahui saat kasir menutup shift dan menghitung uangnya.</p>
                   </div>
                 )}
