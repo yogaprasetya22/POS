@@ -1,4 +1,7 @@
-import { Gift, Plus, QrCode, Ticket, Trash2, UserPlus } from 'lucide-react'
+import { Download, Gift, Plus, QrCode, Ticket, Trash2, UserPlus } from 'lucide-react'
+import { toast } from 'sonner'
+import { downloadXlsx, todayStamp } from '@shared/lib/xlsx-export'
+import { fetchAll } from '@shared/lib/fetch-all'
 import { MemberQrDialog } from '@shared/components/member-qr-dialog'
 import { CurrencyInput } from '@shared/components/currency-input'
 import { RowsSkeleton } from '@shared/components/skeletons'
@@ -9,7 +12,7 @@ import { Panel } from '@shared/components/panel'
 import { EmptyState, LoadMore, SearchBox } from '@shared/components/pagination'
 import { Badge } from '@shared/components/ui/badge'
 import { Button } from '@shared/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@shared/components/ui/card'
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@shared/components/ui/card'
 import { Input } from '@shared/components/ui/input'
 import { Label } from '@shared/components/ui/label'
 import { rpc } from '@shared/lib/api'
@@ -52,6 +55,17 @@ export function MembersTab({ config }: { config: StoreConfig | null }) {
     const r = await q
     return { ...r, data: z.array(MemberSchema).safeParse(r.data ?? []).data ?? [] }
   }, { pageSize: 25, append: true })
+  /** Semua member ke Excel (untuk promo WhatsApp ke pelanggan setia). */
+  const exportMembers = async () => {
+    const { data, error: err } = await fetchAll((a, b) => supabase.from('members').select('*').order('total_spent', { ascending: false }).order('id').range(a, b))
+    if (err) return toast.error('Daftar member gagal diunduh', { description: err.message })
+    const list = z.array(MemberSchema).safeParse(data ?? []).data ?? []
+    await downloadXlsx(`member-${todayStamp()}`, [{
+      name: 'Member', title: 'Daftar member', subtitle: `${list.length} member · urut dari belanja terbanyak`,
+      columns: [{ header: 'Nama' }, { header: 'Nomor HP' }, { header: 'Poin', kind: 'number' }, { header: 'Kunjungan', kind: 'number' }, { header: 'Total belanja', kind: 'rupiah' }],
+      rows: list.map((m) => [m.name, m.phone.replace(/^62/, '0'), m.points, m.visits, m.total_spent]),
+    }])
+  }
   const vouchers = usePaged<Voucher>(
     async ({ from, to }) => {
       const r = await supabase.from('vouchers').select('*', { count: 'exact' }).order('created_at', { ascending: false }).range(from, to)
@@ -91,6 +105,11 @@ export function MembersTab({ config }: { config: StoreConfig | null }) {
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><Gift className="size-5" /> Member ({members.total.toLocaleString('id-ID')})</CardTitle>
             <CardDescription>Member juga bisa didaftarkan langsung dari layar kasir.</CardDescription>
+            <CardAction>
+              <Button variant="ghost" className="h-9 px-2.5 text-sm" onClick={() => void exportMembers()}>
+                <Download className="size-4" aria-hidden /> Excel
+              </Button>
+            </CardAction>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="grid grid-cols-[1fr_1fr_auto] gap-2">

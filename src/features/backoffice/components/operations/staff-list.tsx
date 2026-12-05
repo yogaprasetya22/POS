@@ -149,13 +149,13 @@ export function StaffList() {
                           <div className="flex items-center gap-2">
                             <input
                               defaultValue={s.display_name ?? ''}
-                              placeholder="Isi nama panggilan"
+                              placeholder={`${(s.email ?? '').split('@')[0] || 'Tanpa nama'} · ketuk untuk beri nama`}
                               aria-label={`Nama ${s.email}`}
                               maxLength={40}
                               disabled={loading}
                               onBlur={(e) => { if (e.target.value.trim() !== (s.display_name ?? '')) void rename(s.user_id, e.target.value) }}
                               onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
-                              className="h-9 w-44 min-w-0 rounded-lg border border-transparent bg-transparent px-2 text-base font-semibold hover:border-border focus:border-primary focus:outline-none"
+                              className={`h-9 w-48 min-w-0 rounded-lg border bg-transparent px-2 text-base hover:border-border focus:border-primary focus:outline-none placeholder:font-normal placeholder:text-muted-foreground ${s.display_name ? 'border-transparent font-medium' : 'border-dashed border-amber-500/50'}`}
                             />
                             {isCurrentUser && (
                               <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-primary/40 text-primary">

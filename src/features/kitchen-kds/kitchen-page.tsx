@@ -84,8 +84,11 @@ export function KitchenPage() {
             </Button>
           )}
           {auto.supported && (
-            <Button variant={auto.enabled ? 'default' : 'outline'} aria-pressed={auto.enabled} onClick={() => auto.setEnabled(!auto.enabled)} className="h-11 gap-2 px-4">
-              <Printer /> Cetak otomatis {auto.enabled ? 'aktif' : 'mati'}
+            <Button variant="outline" role="switch" aria-checked={auto.enabled} onClick={() => auto.setEnabled(!auto.enabled)} className="h-11 gap-2.5 px-3">
+              <Printer /> Cetak tiket otomatis
+              <span aria-hidden className={`relative inline-flex h-5 w-9 shrink-0 rounded-full transition-colors ${auto.enabled ? 'bg-primary' : 'bg-muted-foreground/30'}`}>
+                <span className={`absolute top-0.5 size-4 rounded-full bg-background shadow-sm transition-transform ${auto.enabled ? 'translate-x-4.5' : 'translate-x-0.5'}`} />
+              </span>
             </Button>
           )}
           <Button variant="outline" onClick={() => setStockOpen(true)} className="h-11 gap-2 px-4">

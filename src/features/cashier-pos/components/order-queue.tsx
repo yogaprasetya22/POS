@@ -372,6 +372,7 @@ export function OrdersBoard({ orders, loading, act }: { orders: Order[]; loading
   const [type, setType] = useState<TypeFilter>('all')
   const [view, setView] = useState<View>('board')
   const [sort, setSort] = useState<Sort>('priority')
+  const [moreFilters, setMoreFilters] = useState(false)
   const [onlyLate, setOnlyLate] = useState(false)
   const [mobileSt, setMobileSt] = useState<St>('UNPAID')
   const [query, setQuery] = useState('')
@@ -540,13 +541,13 @@ export function OrdersBoard({ orders, loading, act }: { orders: Order[]; loading
 
       {/* Alat saring */}
       <div className="flex flex-wrap items-center gap-2.5 rounded-xl border bg-card p-2.5">
-        <div className="relative min-w-60 flex-1">
+        <div className="relative min-w-0 flex-1 basis-48">
           <Search className="absolute left-3.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input
             ref={searchRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Cari kode, nama, meja, atau menu…  ( / )"
+            placeholder="Cari kode, nama, meja, menu"
             aria-label="Cari di antrean"
             className="h-11 pl-11 pr-10 text-base"
           />
@@ -556,34 +557,42 @@ export function OrdersBoard({ orders, loading, act }: { orders: Order[]; loading
             </button>
           )}
         </div>
-        <Segmented<SourceFilter>
-          label="Sumber pesanan"
-          value={source}
-          onChange={setSource}
-          options={[
-            { v: 'all', label: 'Semua', icon: ListFilter },
-            { v: 'customer', label: 'Pelanggan', icon: UserRound, count: orders.filter(fromCustomer).length },
-            { v: 'cashier', label: 'Kasir', icon: Store, count: orders.filter((o) => !fromCustomer(o)).length },
-          ]}
-        />
-        <Segmented<TypeFilter>
-          label="Jenis pesanan"
-          value={type}
-          onChange={setType}
-          options={[
-            { v: 'all', label: 'Semua' },
-            { v: 'DINE_IN', label: 'Makan di sini', icon: UtensilsCrossed },
-            { v: 'TAKEAWAY', label: 'Bawa pulang', icon: ShoppingBag },
-          ]}
-        />
-        <label className="inline-flex h-11 items-center gap-1.5 rounded-xl border bg-muted/50 px-3 text-sm font-semibold">
-          <ArrowDownWideNarrow className="size-4 text-muted-foreground" />
-          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="bg-transparent outline-none" aria-label="Urutkan">
-            <option value="priority">Prioritas</option>
-            <option value="oldest">Terlama dulu</option>
-            <option value="newest">Terbaru dulu</option>
-          </select>
-        </label>
+        <Button variant="outline" className="h-11 shrink-0 gap-1.5 px-3" aria-expanded={moreFilters} onClick={() => setMoreFilters((v) => !v)}>
+          <ListFilter className="size-4" aria-hidden /> Saring{source !== 'all' || type !== 'all' || sort !== 'priority' ? ' •' : ''}
+        </Button>
+        {/* Saringan jarang dipakai disembunyikan supaya antrean tidak penuh tombol */}
+        {moreFilters && (
+          <div className="flex w-full flex-wrap items-center gap-2.5 border-t pt-2.5">
+            <Segmented<SourceFilter>
+              label="Sumber pesanan"
+              value={source}
+              onChange={setSource}
+              options={[
+                { v: 'all', label: 'Semua', icon: ListFilter },
+                { v: 'customer', label: 'Pelanggan', icon: UserRound, count: orders.filter(fromCustomer).length },
+                { v: 'cashier', label: 'Kasir', icon: Store, count: orders.filter((o) => !fromCustomer(o)).length },
+              ]}
+            />
+            <Segmented<TypeFilter>
+              label="Jenis pesanan"
+              value={type}
+              onChange={setType}
+              options={[
+                { v: 'all', label: 'Semua' },
+                { v: 'DINE_IN', label: 'Makan di sini', icon: UtensilsCrossed },
+                { v: 'TAKEAWAY', label: 'Bawa pulang', icon: ShoppingBag },
+              ]}
+            />
+            <label className="inline-flex h-11 items-center gap-1.5 rounded-lg border bg-muted/50 px-3 text-sm">
+              <ArrowDownWideNarrow className="size-4 text-muted-foreground" />
+              <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="bg-transparent outline-none" aria-label="Urutkan">
+                <option value="priority">Prioritas</option>
+                <option value="oldest">Terlama dulu</option>
+                <option value="newest">Terbaru dulu</option>
+              </select>
+            </label>
+          </div>
+        )}
       </div>
       {filtersOn && (
         <p className="text-sm">

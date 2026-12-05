@@ -55,11 +55,12 @@ export function StatusBanners({ staff, config }: { staff: Staff; config: StoreCo
 
   return (
     <>
-      {online && assetSync.downloading && assetSync.total > 0 && (
+      {/* Unduhan foto untuk mode offline berjalan diam-diam; banner hanya bila selesai tapi ada yang belum tersimpan */}
+      {online && !assetSync.downloading && assetSync.total > 0 && assetSync.cached < assetSync.total ? (
         <p role="status" className="bg-muted px-4 py-1.5 text-center text-xs text-muted-foreground print:hidden">
-          Mengunduh aset offline di latar belakang ({assetSync.cached}/{assetSync.total} gambar)...
+          {assetSync.total - assetSync.cached} foto belum tersimpan untuk mode offline. Akan dicoba lagi otomatis.
         </p>
-      )}
+      ) : null}
       {!online && (
         <p role="status" className="flex flex-wrap items-center justify-center gap-2 bg-amber-100 px-4 py-2 text-center text-sm text-amber-950 print:hidden dark:bg-amber-500/20 dark:text-amber-100">
           <WifiOff className="size-4 shrink-0" aria-hidden />

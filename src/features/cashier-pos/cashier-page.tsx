@@ -507,7 +507,7 @@ export function CashierPage() {
   const imageOf = (productId: string) => productById.get(productId)?.image_url
 
   return (
-    <div className="grid gap-3 p-3 pb-[calc(var(--bottom-nav,4.75rem)+5.5rem)] md:grid-cols-[1fr_20rem] md:pb-3 lg:grid-cols-[1fr_24rem] lg:gap-5 lg:p-5">
+    <div className="grid gap-3 p-3 pb-[calc(var(--bottom-nav,4.75rem)+5.5rem)] md:grid-cols-[1fr_19rem] md:pb-3 lg:grid-cols-[1fr_21rem] lg:gap-5 lg:p-5">
       <div className="min-w-0 space-y-4">
         {payer && shiftLoading && <BarSkeleton />}
         <AnimatePresence mode="wait" initial={false}>
@@ -660,7 +660,7 @@ export function CashierPage() {
           </div>
 
           {/* Ubin menu: ketuk seluruh kartu untuk menambah; jumlah diatur di ringkasan */}
-          <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] sm:gap-2.5">
+          <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] sm:gap-2.5">
             <Progressive items={products} resetKey={`${category}|${menuQuery}`}>
             {(rows) => (
             <AnimatePresence mode="popLayout" initial={false}>

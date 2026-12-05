@@ -333,8 +333,8 @@ const SETTINGS_FEATURES = [
     points: [
       'Logo hitam-putih otomatis disesuaikan untuk hasil print kontras tinggi',
       'Pesan terima kasih & promo akun Instagram di bagian bawah struk',
-      'Mendukung printer Bluetooth, USB, dan kabel LAN (ESC/POS)',
-      'Otomatis membuka laci kas kasir (kick cash drawer) saat print struk',
+      'Printer thermal ESC/POS: Bluetooth di Android (lewat RawBT) atau USB di laptop',
+      'Cetak tiket dapur otomatis begitu pesanan lunas',
     ],
   },
   {
@@ -400,13 +400,13 @@ const SETTINGS_FEATURES = [
   {
     icon: ChefHat,
     badge: 'Alur dapur',
-    title: 'Pisah tiket makanan dan minuman',
-    text: 'Pesanan minuman otomatis dikirim ke barista bar, sedangkan makanan masuk ke koki dapur tanpa tercampur.',
+    title: 'Pesanan langsung ke layar dapur',
+    text: 'Pesanan yang sudah lunas langsung tampil di layar dapur, berurutan sesuai jam masuk, lengkap dengan nomor meja.',
     points: [
-      'Pemisahan tiket otomatis: minuman ke bar, makanan ke koki dapur',
-      'Bunyi lonceng notifikasi saat ada pesanan baru masuk',
-      'Bisa cetak rangkap untuk dapur masak dan pelayan pengantar',
-      'Sinkron dengan monitor status antrean siap saji',
+      'Daftar masak gabungan: berapa porsi tiap menu yang harus dibuat',
+      'Bunyi notifikasi saat ada pesanan baru masuk',
+      'Tiket bisa dicetak otomatis atau dicetak ulang',
+      'Koki menandai siap, status ikut berubah di antrean dan HP pembeli',
     ],
   },
   {
@@ -431,7 +431,7 @@ const FEATURES = [
   { icon: QrCode, title: 'Semua metode pembayaran', text: 'Mendukung tunai uang pas/pecahan cepat, QRIS dinamis, kartu debit/kredit, dan transfer bank.' },
   { icon: ClipboardList, title: 'Pajak PB1 dan service charge', text: 'Hitungan pajak resto 10% dan servis otomatis tercatat di struk dan rekap bulanan.' },
   { icon: UserCog, title: 'Kunci akses PIN karyawan', text: 'Owner, Kasir, dan Koki memiliki wewenang berbeda. Hapus item nota terkunci PIN supervisor.' },
-  { icon: Boxes, title: 'Banyak outlet, satu layar', text: 'Pantau dan kelola banyak cabang resto Anda dari satu akun pusat tanpa data tertukar.' },
+  { icon: Boxes, title: 'Stock opname per rak', text: 'Ratusan bahan dikelompokkan per lokasi. Hitung lewat HP, atau cetak lembar hitung lalu unggah hasilnya.' },
   { icon: MessagesSquare, title: 'Tanya data lewat chat AI', text: 'Tanyakan omzet hari ini, menu paling laku, atau stok bahan yang menipis langsung lewat chat.' },
 ]
 
@@ -489,7 +489,7 @@ const RENTAL_FAQ = [
   },
   {
     q: 'Printer apa saja yang didukung untuk mencetak struk?',
-    a: 'Sistem mendukung semua printer thermal standar yang beredar di pasaran, baik ukuran 58mm maupun 80mm dengan koneksi Bluetooth, USB, maupun Ethernet/LAN (kompatibel dengan ESC/POS).',
+    a: 'Sistem mendukung semua printer thermal standar yang beredar di pasaran, ukuran 58mm maupun 80mm yang kompatibel ESC/POS. Di HP/tablet Android lewat Bluetooth dengan aplikasi gratis RawBT, dan di laptop lewat USB memakai Chrome atau Edge.',
   },
   {
     q: 'Bisakah saya mencoba dulu sebelum membayar biaya sewa?',
@@ -497,7 +497,7 @@ const RENTAL_FAQ = [
   },
   {
     q: 'Bagaimana jika saya ingin membuka cabang restoran baru?',
-    a: 'Anda cukup beralih ke paket Multi-Outlet atau menambahkan outlet baru di dashboard toko Anda. Seluruh data menu dan inventori dapat diduplikasi dalam hitungan menit, dan Anda dapat memantau omzet seluruh cabang dalam satu layar laporan konsolidasi.',
+    a: 'Setiap cabang didaftarkan sebagai toko tersendiri dengan biaya outlet tambahan, memakai server yang sama. Menu dan bahan bisa dipindahkan lewat file Excel (unduh template lalu impor). Laporan gabungan beberapa cabang dalam satu layar belum tersedia.',
   },
   {
     q: 'Seberapa aman data resep rahasia dan laporan omzet toko saya?',

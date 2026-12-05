@@ -85,9 +85,11 @@ export function Trend({ cur, prev, goodWhenUp = true }: { cur: number; prev: num
   const up = pct >= 0
   const good = up === goodWhenUp
   const Icon = up ? TrendingUp : TrendingDown
+  // naik lebih dari 2× lebih mudah dibaca sebagai kelipatan ("19×") daripada persen raksasa
+  const times = up && pct >= 200 ? cur / prev : null
   return (
     <span className={cn('inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-mono text-xs tabular-nums', good ? 'text-emerald-700 dark:text-emerald-400' : 'text-destructive')}>
-      <Icon className="size-3.5" aria-hidden /> {up ? '+' : '−'}{Math.abs(pct) > 999 ? '>999' : Math.abs(pct)}%
+      <Icon className="size-3.5" aria-hidden /> {times ? `${times >= 10 ? Math.round(times) : times.toFixed(1).replace('.', ',')}×` : `${up ? '+' : '−'}${Math.abs(pct)}%`}
     </span>
   )
 }

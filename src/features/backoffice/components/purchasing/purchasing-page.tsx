@@ -1,4 +1,5 @@
-import { ChevronRight, ClipboardList, HandCoins, History, MessageCircle, PackageCheck, PackagePlus, Pencil, Plus, Send, Truck, Wallet } from 'lucide-react'
+import { ChevronRight, ClipboardList, Download, HandCoins, History, MessageCircle, PackageCheck, PackagePlus, Pencil, Plus, Send, Truck, Wallet } from 'lucide-react'
+import { downloadXlsx, todayStamp } from '@shared/lib/xlsx-export'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { ConfirmButton } from '@shared/components/confirm-button'
@@ -47,6 +48,24 @@ export function PurchasingPage() {
   const refresh = () => {
     void data.reload()
     void inv.reload()
+  }
+
+  /** Semua pembelian + rincian barang ke Excel: rekap belanja dan utang ke pemasok. */
+  const exportPurchases = async () => {
+    const st: Record<string, string> = { DRAFT: 'Belum dipesan', ORDERED: 'Sudah dipesan', RECEIVED: 'Diterima', CANCELLED: 'Dibatalkan' }
+    const d = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta' }) : '')
+    await downloadXlsx(`pembelian-${todayStamp()}`, [
+      {
+        name: 'Pembelian', title: 'Daftar pembelian', subtitle: `${data.purchases.length} pembelian · utang ke pemasok ${debtTotal.toLocaleString('id-ID')}`,
+        columns: [{ header: 'Dibuat' }, { header: 'Diterima' }, { header: 'Pemasok' }, { header: 'Status' }, { header: 'Total', kind: 'rupiah' }, { header: 'Belum dibayar', kind: 'rupiah' }, { header: 'Dibayar dari' }, { header: 'Catatan', width: 40 }],
+        rows: data.purchases.map((p) => [d(p.created_at), d(p.received_at), p.supplier, st[p.status] ?? p.status, p.total, p.unpaid, p.paid_from, p.note]),
+      },
+      {
+        name: 'Rincian barang', title: 'Rincian barang per pembelian',
+        columns: [{ header: 'Dibuat' }, { header: 'Pemasok' }, { header: 'Bahan' }, { header: 'Jumlah', kind: 'qty' }, { header: 'Diterima', kind: 'qty' }, { header: 'Satuan' }, { header: 'Harga satuan', kind: 'rupiah' }, { header: 'Subtotal', kind: 'rupiah' }],
+        rows: data.purchases.flatMap((p) => itemsOf(p.id).map((i) => { const g = byIng.get(i.ingredient_id); return [d(p.created_at), p.supplier, g?.name ?? 'Bahan terhapus', i.qty, i.received_qty ?? '', g?.unit ?? '', i.unit_price, Math.round(i.qty * i.unit_price)] })),
+      },
+    ])
   }
 
   const cancel = async (p: Purchase) => {
@@ -165,6 +184,9 @@ export function PurchasingPage() {
           </Button>
           <Button className="h-12 px-4 sm:px-5 text-base font-medium" disabled={!inv.loaded || inv.items.length === 0} onClick={() => setEditing({ po: null })}>
             <Plus /> Buat daftar belanja
+          </Button>
+          <Button variant="ghost" className="col-span-2 h-10 text-sm sm:col-auto" disabled={!data.purchases.length} onClick={() => void exportPurchases()}>
+            <Download className="size-4" aria-hidden /> Unduh Excel
           </Button>
         </div>
       </div>

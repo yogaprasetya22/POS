@@ -1,4 +1,5 @@
 import {
+  Download,
   FolderPlus,
   LayoutGrid,
   MoreHorizontal,
@@ -10,6 +11,7 @@ import {
   Trash2,
   UtensilsCrossed,
 } from 'lucide-react'
+import { downloadXlsx, todayStamp } from '@shared/lib/xlsx-export'
 import { useClientPaged } from '@shared/lib/use-client-paged'
 import { LoadMore, Pagination } from '@shared/components/pagination'
 import { MCard, appear } from '@shared/components/motion'
@@ -127,6 +129,15 @@ export function MenuTab({
 
   const categoryName = (id: string | null) => categories.find((c) => c.id === id)?.name
   const soldOut = products.filter((p) => !isSellable(p)).length
+  /** Daftar menu & harga ke Excel: cek harga massal atau cetak daftar harga. */
+  const exportMenu = async () => {
+    const plain = (h: string) => h.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()
+    await downloadXlsx(`menu-${todayStamp()}`, [{
+      name: 'Menu', title: 'Daftar menu & harga', subtitle: `${products.length} menu`,
+      columns: [{ header: 'Menu' }, { header: 'Kategori' }, { header: 'Harga', kind: 'rupiah' }, { header: 'SKU' }, { header: 'Status' }, { header: 'Sisa porsi', kind: 'number' }, { header: 'Andalan' }, { header: 'Pilihan varian', width: 40 }, { header: 'Deskripsi', width: 50 }],
+      rows: products.map((p) => [p.name, categoryName(p.category_id) ?? '', p.price, p.sku ?? '', isSellable(p) ? 'Tersedia' : 'Habis', p.portions ?? '', p.is_featured ? 'ya' : '', p.modifiers.map((g) => `${g.name}: ${g.options.map((o) => o.name + (o.price ? ` (+${o.price})` : '')).join(', ')}`).join(' | '), plain(p.description)]),
+    }])
+  }
 
   return (
     <div className="space-y-5">
@@ -165,8 +176,11 @@ export function MenuTab({
             </Button>
           </div>
 
-          <Button onClick={() => setEditing('new')} className="gap-2 shadow-xs shadow-primary/20">
-            <Plus className="size-4" /> Tambah Menu
+          <Button variant="ghost" className="gap-1.5 px-2.5 text-sm" disabled={!products.length} onClick={() => void exportMenu()}>
+            <Download className="size-4" aria-hidden /> Excel
+          </Button>
+          <Button onClick={() => setEditing('new')} className="gap-2">
+            <Plus className="size-4" /> Tambah menu
           </Button>
         </div>
       </div>

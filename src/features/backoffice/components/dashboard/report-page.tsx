@@ -58,7 +58,7 @@ async function exportReportXlsx(r: Report, from: string, to: string, storeName: 
   const sheets: Sheet[] = [
     {
       name: 'Ringkasan', title: 'Laporan penjualan', subtitle: sub,
-      columns: [{ header: 'Keterangan' }, { header: 'Nilai', kind: 'rupiah' }],
+      columns: [{ header: 'Keterangan' }, { header: 'Nilai (Rp / jumlah)', kind: 'number' }],
       rows: [
         ['Jumlah transaksi', r.totals.orders], ['Penjualan kotor', r.totals.gross], ['Diskon', -r.totals.discount], ['Service', r.totals.service],
         ['Pajak', r.totals.tax], ['Pembulatan', r.totals.rounding], ['Penjualan bersih', r.totals.net],
