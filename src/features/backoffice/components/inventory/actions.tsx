@@ -564,6 +564,15 @@ export function IngredientPanel({
             <span>{activeUnit}</span>
           </div>
         )}
+        {pu.trim() && preset?.quick && (
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label={`Isi umum 1 ${pu.trim()}`}>
+            {preset.quick.map((q) => (
+              <button key={q.value} type="button" aria-pressed={Number(pf) === q.value} onClick={() => choosePack(pu.trim(), q.value)} className={`h-8 rounded-md border px-2.5 text-xs transition-colors ${Number(pf) === q.value ? 'border-foreground bg-foreground text-background' : 'hover:bg-muted'}`}>
+                {q.label} = {q.value} {activeUnit}
+              </button>
+            ))}
+          </div>
+        )}
         {pu.trim() && factor > 1 && (
           <p className="rounded-md bg-muted px-2.5 py-1.5 text-xs text-muted-foreground">
             Contoh: barang masuk <strong className="text-foreground">2 {pu.trim()}</strong> = stok bertambah <strong className="text-foreground">{fmtQty(2 * factor)} {activeUnit}</strong>

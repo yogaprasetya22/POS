@@ -99,7 +99,7 @@ export const recipeUseCount = (recipes: Recipe[], id: string) => new Set(recipes
  * Pilihan "dibeli per ..." untuk orang awam, sesuai satuan pakai bahan.
  * `fixed`: isi pasti (1 kg = 1000 gram) jadi tidak perlu diisi; `def`: isi umum yang masih boleh diubah.
  */
-export type PackOption = { name: string; label: string; fixed?: number; def?: number; example?: string }
+export type PackOption = { name: string; label: string; fixed?: number; def?: number; example?: string; /** isi umum yang bisa diketuk */ quick?: { value: number; label: string }[] }
 const BULK_G = /^(gram|gr|g)$/i
 const BULK_ML = /^(ml|mililiter)$/i
 export function packOptions(unit: string): PackOption[] {
@@ -122,8 +122,9 @@ export function packOptions(unit: string): PackOption[] {
     ]
   if (/^batang$/i.test(u))
     return [
-      { name: 'bungkus', label: 'bungkus', def: 16, example: 'isi 12 atau 16 batang' },
-      { name: 'slop', label: 'slop (10 bungkus)', def: 160, example: '10 × 16 batang' },
+      { name: 'bungkus', label: 'bungkus', def: 16, example: 'isi 12, 16, atau 20 batang', quick: [{ value: 12, label: '12 (kretek)' }, { value: 16, label: '16 (filter)' }, { value: 20, label: '20 (putih)' }] },
+      // 1 slop = 10 bungkus; isinya mengikuti isi per bungkus
+      { name: 'slop', label: 'slop (10 bungkus)', def: 160, example: '10 bungkus', quick: [{ value: 120, label: '10 × 12' }, { value: 160, label: '10 × 16' }, { value: 200, label: '10 × 20' }] },
     ]
   return [
     { name: 'tray', label: 'tray / rak (telur)', def: 30 },
@@ -131,7 +132,7 @@ export function packOptions(unit: string): PackOption[] {
     { name: 'lusin', label: 'lusin', fixed: 12 },
     { name: 'pak', label: 'pak / bungkus', def: 10 },
     { name: 'dus', label: 'dus / karton', def: 24 },
-    { name: 'slop', label: 'slop (rokok)', def: 10, example: 'isi 10 bungkus' },
+    { name: 'slop', label: 'slop (rokok)', fixed: 10, example: '1 slop = 10 bungkus' },
     { name: 'kodi', label: 'kodi', fixed: 20 },
   ]
 }
