@@ -1,3 +1,4 @@
+import { PendingWithdrawalsCard } from './pending-withdrawals'
 import { LandingThemeCard } from './landing-theme-card'
 import {
   Building2,
@@ -176,6 +177,8 @@ export function SuperPage() {
       </div>
 
       <ErrorAlert message={error} />
+
+      <PendingWithdrawalsCard />
 
       <LandingThemeCard />
 

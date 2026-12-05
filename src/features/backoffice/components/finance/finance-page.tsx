@@ -500,6 +500,7 @@ export function FinancePageView() {
                               {new Date(w.created_at).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })} ·{' '}
                               <span className="font-mono">{w.reference_no}</span>
                             </p>
+                            {w.admin_note && <p className={`text-xs ${w.status === 'REJECTED' ? 'text-destructive' : 'text-muted-foreground'}`}>{w.status === 'REJECTED' ? 'Alasan ditolak: ' : 'Catatan Rasco: '}{w.admin_note}</p>}
                           </div>
                         </div>
                         <div className="text-right">
@@ -678,9 +679,9 @@ export function FinancePageView() {
 /* ───────────────────────── Komponen kecil ───────────────────────── */
 
 const WD_STATUS: Record<Withdrawal['status'], { label: string; icon: ReactNode; cls: string; text: string }> = {
-  COMPLETED: { label: 'Berhasil', icon: <CheckCircle2 className="size-5" />, cls: 'bg-emerald-500/10 text-emerald-600', text: 'text-emerald-600 dark:text-emerald-400' },
+  COMPLETED: { label: 'Sudah ditransfer', icon: <CheckCircle2 className="size-5" />, cls: 'bg-emerald-500/10 text-emerald-600', text: 'text-emerald-600 dark:text-emerald-400' },
   PROCESSING: { label: 'Diproses', icon: <Clock className="size-5" />, cls: 'bg-amber-500/10 text-amber-600', text: 'text-amber-600 dark:text-amber-400' },
-  PENDING: { label: 'Menunggu', icon: <Clock className="size-5" />, cls: 'bg-sky-500/10 text-sky-600', text: 'text-sky-600 dark:text-sky-400' },
+  PENDING: { label: 'Menunggu transfer', icon: <Clock className="size-5" />, cls: 'bg-sky-500/10 text-sky-600', text: 'text-sky-600 dark:text-sky-400' },
   FAILED: { label: 'Gagal', icon: <XCircle className="size-5" />, cls: 'bg-destructive/10 text-destructive', text: 'text-destructive' },
   REJECTED: { label: 'Ditolak', icon: <XCircle className="size-5" />, cls: 'bg-destructive/10 text-destructive', text: 'text-destructive' },
 }

@@ -427,6 +427,8 @@ export const WithdrawalSchema = z.object({
   note: z.string(),
   created_at: z.string(),
   processed_at: z.string().nullable().optional(),
+  /** Catatan admin Rasco: bukti transfer atau alasan ditolak. */
+  admin_note: z.string().default(''),
 })
 export type Withdrawal = z.infer<typeof WithdrawalSchema>
 

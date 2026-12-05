@@ -173,7 +173,7 @@ export function WithdrawalDrawer({
         remainingBalance: res.remaining_balance,
       })
 
-      toast.success('Penarikan dana berhasil diproses', {
+      toast.success('Penarikan diajukan', {
         description: `Nomor referensi: ${res.reference_no}`,
       })
 
@@ -504,9 +504,9 @@ export function WithdrawalDrawer({
               </span>
 
               <div>
-                <h3 className="text-xl font-semibold">Penarikan Dana Berhasil Diproses!</h3>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Dana telah dicatat dan dalam proses pencairan ke rekening tujuan.
+                <h3 className="text-xl font-medium">Penarikan diajukan</h3>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Saldo sudah dicadangkan. Tim Rasco mentransfer ke rekening tujuan setelah dicek, lalu statusnya berubah jadi "Sudah ditransfer".
                 </p>
               </div>
 
@@ -600,7 +600,7 @@ export function WithdrawalDrawer({
                   <Landmark className="size-8 mx-auto mb-2 text-muted-foreground/60" />
                   <p className="text-sm font-medium text-foreground">Belum ada riwayat penarikan</p>
                   <p className="text-xs">
-                    Penarikan saldo yang berhasil diproses akan tercatat otomatis di sini.
+                    Setiap pengajuan penarikan tercatat di sini beserta statusnya.
                   </p>
                 </div>
               ) : (
@@ -624,7 +624,7 @@ export function WithdrawalDrawer({
                                 : 'bg-destructive/10 text-destructive'
                           }`}
                         >
-                          {w.status === 'COMPLETED' ? 'Selesai' : w.status === 'PROCESSING' ? 'Diproses' : w.status}
+                          {w.status === 'COMPLETED' ? 'Sudah ditransfer' : w.status === 'PROCESSING' ? 'Diproses' : w.status === 'PENDING' ? 'Menunggu transfer' : w.status === 'REJECTED' ? 'Ditolak' : 'Gagal'}
                         </span>
                       </div>
 

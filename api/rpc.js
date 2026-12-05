@@ -16,6 +16,7 @@ const ALLOWED = new Set([
   'get_store_financial_summary', 'request_withdrawal', 'get_withdrawals', 'save_store_bank_account',
   'create_member_link', 'claim_member_link', 'my_member_cards', 'leave_member',
   'bind_device', 'unbind_device', 'set_staff_pin', 'staff_pin_status', 'set_landing_theme',
+  'list_pending_withdrawals', 'confirm_withdrawal', 'reject_withdrawal',
 ])
 
 // Pembatas laju O(1) LRU untuk pesanan publik (tanpa login). Batas keras tetap di fungsi SQL create_order.
