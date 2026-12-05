@@ -142,3 +142,56 @@ Fiturnya sudah lengkap untuk kafe kecil sampai menengah, dan alur pembeli lewat 
 6. Kunci meja per HP (#4).
 7. Rincian shift & lencana persen (#8, #9).
 8. Bayar campuran.
+
+---
+
+## Uji skala: ratusan sampai ribuan bahan baku
+
+Diuji dengan **1.500 bahan tiruan** (disuntikkan ke halaman, tidak ditulis ke database) di HP dan tablet.
+
+| | Sebelum | Sesudah |
+|---|---|---|
+| Bahan yang tampil | 1.000 (500 hilang diam-diam, batas 1.000 baris Supabase) | 1.500 (semua) |
+| Halaman hitung stok di HP | 1.000 kolom, tinggi 63.830px | per lokasi, bertahap 40 bahan, tinggi 3.886px |
+| Hitungan SO setelah refresh | hilang | tersimpan (draf otomatis) |
+| Mengetik satu angka | 90–213 ms | ±30 ms |
+| Memilih bahan di resep/barang masuk/pembelian | daftar dropdown ribuan baris | ketik untuk mencari |
+
+---
+
+## Status pengerjaan (5 Desember 2026)
+
+### ✅ Selesai
+| Temuan | Commit |
+|---|---|
+| #1 Arsip/pulihkan bahan (satu-satu & banyak sekaligus), peringatan bila masih dipakai resep | `6323590` |
+| Bahan >1.000 hilang (dimuat per 1.000 baris) | `6323590` |
+| Lokasi/rak bahan + saring per lokasi + pindah lokasi massal + kolom Lokasi di template impor | `6323590` |
+| Urutkan stok (perhatian, nama, menipis, nilai), pilih banyak | `6323590` |
+| Pemilih bahan dengan pencarian (resep, barang masuk, pembelian, barcode, riwayat) | `6323590` |
+| #2 / SO-1 Draf SO otomatis | `6323590` |
+| SO-2 Cetak lembar hitung (A4, per lokasi, kolom paraf) | `6323590` |
+| SO-3 Unduh/unggah lembar hitung Excel → pratinjau selisih | `6323590` |
+| SO-4 Input kemasan + sisa | `6323590` |
+| SO-5 Pengelompokan lokasi; SO-6 Unduh hasil SO; SO-7 progres & "belum dihitung saja" | `6323590` |
+| #3 Ekspor Excel .xlsx asli: laporan (6 sheet termasuk untung per menu), transaksi, shift, stok, riwayat stok, hasil SO, member, menu, pembelian | `6323590`, `ddf8aab` |
+| "Tanpa kasir" → "Pesanan QR (bayar online)"; peringatan bila transaksi >5.000 terpotong | `6323590` |
+| #4 Satu meja boleh banyak pesanan (nama berbeda) | `1567ab1` |
+| #5 Penarikan dana: status Menunggu transfer → konfirmasi/tolak oleh super admin | `1567ab1` |
+| #6 Klaim landing page disesuaikan dengan fitur yang ada | `ddf8aab` |
+| #8 Rincian shift: jawaban di atas, bahasa sehari-hari, rincian dilipat | `ddf8aab` |
+| #9 Lencana "19×" pengganti "+>999%" | `ddf8aab` |
+| #10 Karyawan tanpa nama ditandai jelas | `ddf8aab` |
+| #11 Kasir tablet lebih banyak kolom | `ddf8aab` |
+| #12 Filter antrean dilipat ke tombol "Saring" | `ddf8aab` |
+| #14 Sakelar "Cetak tiket otomatis" | `ddf8aab` |
+| #15 Banner unduh aset offline disembunyikan | `ddf8aab` |
+
+### ⏳ Belum dikerjakan
+| Temuan | Alasan |
+|---|---|
+| #7 Shift lupa ditutup berhari-hari (tutup otomatis / pengingat WA) | Menyentuh uang laci; perlu keputusan aturan (jam berapa, siapa yang dihitung) |
+| #13 Label kartu Laporan terpotong | Kecil, belum disentuh |
+| #16–17 Nomor WA & data contoh toko demo | Data, bukan kode: ganti dari Pengaturan / bersihkan data demo |
+| Bayar campuran (tunai + QRIS) | Perubahan besar di alur pembayaran & laporan |
+| Prioritas 3 (denah meja, ojol, laporan WA harian, daftar belanja otomatis, absensi, cetak iPhone) | Fitur baru, perlu dirancang terpisah |
