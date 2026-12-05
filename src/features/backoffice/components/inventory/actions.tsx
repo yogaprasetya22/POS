@@ -11,7 +11,7 @@ import { rpc } from '@shared/lib/api'
 import { supabase } from '@shared/lib/supabase'
 import { rupiah } from '@shared/lib/utils'
 import { BarcodeField, UnknownBarcode } from './barcode'
-import { LEVEL, buyUnit, costInputDecimals, fmtQty, levelOf, onlyNum, packOptions, quickStockSteps, stepStock, type Barcode, type Ingredient } from './data'
+import { LEVEL, buyUnit, costInputDecimals, fmtQty, levelOf, onlyNum, packOptions, realPack, quickStockSteps, stepStock, type Barcode, type Ingredient } from './data'
 
 type Line = { key: number; ingredient: string; qty: string; price: string }
 let seq = 0
@@ -234,8 +234,8 @@ export function WastePanel({ item, onClose, onDone }: { item: Ingredient; onClos
   )
 }
 
-const UNITS = ['pcs', 'butir', 'sachet', 'gram', 'ml'] as const
-const UNIT_HINT: Record<string, string> = { pcs: 'roti, cup, sedotan', butir: 'telur', sachet: 'kopi, susu sachet', gram: 'beras, gula, bubuk', ml: 'susu cair, sirup, minyak' }
+const UNITS = ['pcs', 'butir', 'sachet', 'batang', 'gram', 'ml'] as const
+const UNIT_HINT: Record<string, string> = { pcs: 'roti, cup, sedotan', butir: 'telur', sachet: 'kopi, susu sachet', batang: 'rokok ketengan', gram: 'beras, gula, bubuk', ml: 'susu cair, sirup, minyak' }
 
 /**
  * Bahan baru / ubah bahan: nama, stok, harga beli, batas minimum, plus opsi grosir & barcode dalam accordion rapi.
@@ -268,11 +268,11 @@ export function IngredientPanel({
   const [stock, setStock] = useState(item ? String(item.stock) : '')
   const [min, setMin] = useState(item ? String(item.min_stock) : '')
   // Harga diisi per kemasan beli (mis. harga 1 kg); disimpan sebagai harga per satuan pakai
-  const [price, setPrice] = useState(item ? String(Math.round(item.cost * (item.purchase_unit ? item.purchase_factor : 1) * 100) / 100) : '')
-  const [pu, setPu] = useState(item?.purchase_unit ?? '')
+  const [price, setPrice] = useState(item ? String(Math.round(item.cost * (realPack(item.unit, item.purchase_unit, item.purchase_factor) ? item.purchase_factor : 1) * 100) / 100) : '')
+  const [pu, setPu] = useState(item ? realPack(item.unit, item.purchase_unit, item.purchase_factor) : '')
   const [loc, setLoc] = useState(item?.location ?? '')
   const [confirmArchive, setConfirmArchive] = useState(false)
-  const [pf, setPf] = useState(item?.purchase_factor ? String(item.purchase_factor) : '1')
+  const [pf, setPf] = useState(item && realPack(item.unit, item.purchase_unit, item.purchase_factor) ? String(item.purchase_factor) : '1')
   const [codes, setCodes] = useState<string[]>(() => [...(item ? barcodes.filter((b) => b.ingredient_id === item.id).map((b) => b.code) : []), ...(initialBarcode ? [initialBarcode] : [])])
   const [showAdvanced, setShowAdvanced] = useState(Boolean(initialBarcode))
   const [busy, setBusy] = useState(false)
@@ -306,7 +306,8 @@ export function IngredientPanel({
     setBusy(true)
     setError('')
 
-    const purchaseUnit = pu.trim()
+    // kemasan sama dengan satuan pakai atau isi 1 = eceran
+    const purchaseUnit = realPack(activeUnit, pu, Number(pf) || 1)
     const row = {
       name: name.trim(),
       unit: activeUnit.trim(),

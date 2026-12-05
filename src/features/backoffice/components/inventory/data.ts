@@ -120,12 +120,22 @@ export function packOptions(unit: string): PackOption[] {
       { name: 'galon', label: 'galon', def: 19000 },
       { name: 'jeriken', label: 'jeriken', def: 5000, example: 'minyak 5 liter' },
     ]
+  if (/^batang$/i.test(u))
+    return [
+      { name: 'bungkus', label: 'bungkus', def: 16, example: 'isi 12 atau 16 batang' },
+      { name: 'slop', label: 'slop (10 bungkus)', def: 160, example: '10 × 16 batang' },
+    ]
   return [
     { name: 'tray', label: 'tray / rak (telur)', def: 30 },
     { name: 'renceng', label: 'renceng (sachet)', def: 10, example: 'kopi / susu sachet' },
     { name: 'lusin', label: 'lusin', fixed: 12 },
     { name: 'pak', label: 'pak / bungkus', def: 10 },
     { name: 'dus', label: 'dus / karton', def: 24 },
+    { name: 'slop', label: 'slop (rokok)', def: 10, example: 'isi 10 bungkus' },
     { name: 'kodi', label: 'kodi', fixed: 20 },
   ]
 }
+
+/** Kemasan beli yang sebenarnya eceran (sama dengan satuan pakai, atau isi 1) dianggap tidak ada. */
+export const realPack = (unit: string, purchaseUnit: string, factor: number) =>
+  purchaseUnit.trim() && purchaseUnit.trim().toLowerCase() !== unit.trim().toLowerCase() && factor > 1 ? purchaseUnit.trim() : ''
