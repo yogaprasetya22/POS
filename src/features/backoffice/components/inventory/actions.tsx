@@ -288,9 +288,11 @@ export function IngredientPanel({
   const advancedSummary = codes.length > 0 ? `${codes.length} barcode` : ''
   const packs = packOptions(activeUnit)
   const preset = packs.find((o) => o.name === pu.trim())
-  const packSel = !pu.trim() ? '' : preset ? preset.name : '__other'
-  const factor = pu.trim() && Number(pf) > 0 ? Number(pf) : 1
-  const basis = pu.trim() || activeUnit || 'satuan'
+  const [packMode, setPackMode] = useState(Boolean(pu))
+  const [otherName, setOtherName] = useState(() => Boolean(pu) && !packs.some((o) => o.name === pu))
+  const packSel = otherName ? '__other' : preset ? preset.name : ''
+  const factor = packMode && pu.trim() && Number(pf) > 0 ? Number(pf) : 1
+  const basis = (packMode && pu.trim()) || activeUnit || 'satuan'
   const perUnit = (Number(price) || 0) / factor
   /** Ganti cara beli: harga ikut dikonversi supaya tidak salah arti (harga 1 kg → harga 1 ons, dst.). */
   const choosePack = (name: string, nextFactor: number) => {
@@ -303,11 +305,13 @@ export function IngredientPanel({
   const save = async () => {
     if (!name.trim()) return setError('Nama bahan belum diisi. Contoh: Gula pasir.')
     if (!activeUnit.trim()) return setError('Satuan belum diisi. Pilih pcs, gram, atau ml.')
+    if (packMode && !pu.trim()) return setError('Nama kemasan belum diisi. Contoh: bungkus, dus, karung.')
+    if (packMode && !(Number(pf) > 1)) return setError(`Isi 1 ${pu.trim() || 'kemasan'} harus lebih dari 1 ${activeUnit}. Bila dibeli satuan, pilih "Satuan saja".`)
     setBusy(true)
     setError('')
 
     // kemasan sama dengan satuan pakai atau isi 1 = eceran
-    const purchaseUnit = realPack(activeUnit, pu, Number(pf) || 1)
+    const purchaseUnit = packMode ? realPack(activeUnit, pu, Number(pf) || 1) : ''
     const row = {
       name: name.trim(),
       unit: activeUnit.trim(),
@@ -523,60 +527,90 @@ export function IngredientPanel({
         </div>
       </section>
 
-      {/* Cara beli: dipilih, bukan diketik. Menentukan isi 1 kali "Barang masuk" dan harga per satuan pakai */}
+      {/* Satuan & konversi, pola seperti aplikasi kasir umum (majoo dll.): satuan dasar + "1 kemasan = N satuan" */}
       <section className="space-y-3 rounded-xl border p-3">
-        <label className="block space-y-1.5">
-          <span className="block text-sm font-medium">Biasanya dibeli per</span>
-          <select
-            value={packSel}
-            onChange={(e) => {
-              const v = e.target.value
-              if (v === '') return choosePack('', 1)
-              if (v === '__other') return choosePack(preset || !pu.trim() ? 'kemasan' : pu, Number(pf) > 1 ? Number(pf) : 1)
-              const o = packs.find((x) => x.name === v)!
-              choosePack(o.name, o.fixed ?? o.def ?? 1)
-            }}
-            className="h-11 w-full rounded-lg border border-input bg-card px-3 text-base"
-          >
-            <option value="">{activeUnit || 'satuan'} (eceran, beli satuan)</option>
-            {packs.map((o) => (
-              <option key={o.name} value={o.name}>{o.label}{o.fixed ? ` = ${fmtQty(o.fixed)} ${activeUnit}` : o.example ? ` · mis. ${o.example}` : ''}</option>
-            ))}
-            <option value="__other">Lainnya (tulis sendiri)</option>
-          </select>
-        </label>
+        <div className="flex items-center justify-between gap-2 text-sm">
+          <span className="font-medium">Stok dihitung per</span>
+          <span className="rounded-md bg-muted px-2 py-1 font-medium">{activeUnit || 'satuan'}</span>
+        </div>
 
-        {packSel === '__other' && (
-          <Input aria-label="Nama kemasan" placeholder="nama kemasan, mis. ember" value={pu} onChange={(e) => setPu(e.target.value)} maxLength={12} className="h-11 text-base" />
-        )}
-
-        {pu.trim() && (
-          <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span>1 {pu.trim()} isi</span>
-            <Input
-              aria-label={`Isi 1 ${pu.trim()} dalam ${activeUnit}`}
-              inputMode="decimal"
-              value={pf}
-              readOnly={!!preset?.fixed}
-              onChange={(e) => setPf(onlyNum(e.target.value))}
-              className="h-10 w-24 text-right text-base tabular-nums read-only:bg-muted"
-            />
-            <span>{activeUnit}</span>
-          </div>
-        )}
-        {pu.trim() && preset?.quick && (
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label={`Isi umum 1 ${pu.trim()}`}>
-            {preset.quick.map((q) => (
-              <button key={q.value} type="button" aria-pressed={Number(pf) === q.value} onClick={() => choosePack(pu.trim(), q.value)} className={`h-8 rounded-md border px-2.5 text-xs transition-colors ${Number(pf) === q.value ? 'border-foreground bg-foreground text-background' : 'hover:bg-muted'}`}>
-                {q.label} = {q.value} {activeUnit}
+        <div>
+          <p className="mb-1.5 text-sm font-medium">Dibeli</p>
+          <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1" role="radiogroup" aria-label="Cara beli">
+            {[{ v: false, label: `Satuan saja (per ${activeUnit || 'satuan'})` }, { v: true, label: 'Per kemasan' }].map((o) => (
+              <button
+                key={String(o.v)}
+                type="button"
+                role="radio"
+                aria-checked={packMode === o.v}
+                onClick={() => {
+                  if (o.v === packMode) return
+                  setPackMode(o.v)
+                  setOtherName(false)
+                  if (o.v) choosePack(packs[0].name, packs[0].fixed ?? packs[0].def ?? 1)
+                  else choosePack('', 1)
+                }}
+                className={`h-10 rounded-md px-2 text-sm transition-colors ${packMode === o.v ? 'bg-card font-medium text-foreground shadow-sm' : 'text-muted-foreground'}`}
+              >
+                {o.label}
               </button>
             ))}
           </div>
-        )}
-        {pu.trim() && factor > 1 && (
-          <p className="rounded-md bg-muted px-2.5 py-1.5 text-xs text-muted-foreground">
-            Contoh: barang masuk <strong className="text-foreground">2 {pu.trim()}</strong> = stok bertambah <strong className="text-foreground">{fmtQty(2 * factor)} {activeUnit}</strong>
-          </p>
+        </div>
+
+        {packMode && (
+          <div className="space-y-2.5">
+            {/* Persamaan konversi: 1 [kemasan] = [isi] [satuan] */}
+            <div className="flex items-center gap-2">
+              <span className="text-base">1</span>
+              <select
+                aria-label="Nama kemasan"
+                value={packSel}
+                onChange={(e) => {
+                  const v = e.target.value
+                  if (v === '__other') {
+                    setOtherName(true)
+                    return choosePack('', Number(pf) > 1 ? Number(pf) : 1)
+                  }
+                  setOtherName(false)
+                  const o = packs.find((x) => x.name === v)!
+                  choosePack(o.name, o.fixed ?? o.def ?? 1)
+                }}
+                className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-card px-2 text-base capitalize"
+              >
+                {packs.map((o) => <option key={o.name} value={o.name}>{o.name}</option>)}
+                <option value="__other">lainnya…</option>
+              </select>
+              <span className="text-base">=</span>
+              <Input
+                aria-label={`Isi 1 ${pu.trim() || 'kemasan'} dalam ${activeUnit}`}
+                inputMode="decimal"
+                value={pf}
+                readOnly={!!preset?.fixed && !otherName}
+                onChange={(e) => setPf(onlyNum(e.target.value))}
+                className="h-11 w-20 text-right text-base tabular-nums read-only:bg-muted"
+              />
+              <span className="w-12 truncate text-sm text-muted-foreground">{activeUnit}</span>
+            </div>
+            {otherName && (
+              <Input aria-label="Nama kemasan" autoFocus placeholder="tulis nama kemasan, mis. ember" value={pu} onChange={(e) => setPu(e.target.value)} maxLength={12} className="h-11 text-base" />
+            )}
+            {!otherName && preset?.quick && (
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label={`Isi umum 1 ${pu.trim()}`}>
+                {preset.quick.map((q) => (
+                  <button key={q.value} type="button" aria-pressed={Number(pf) === q.value} onClick={() => choosePack(pu.trim(), q.value)} className={`h-8 rounded-md border px-2.5 text-xs transition-colors ${Number(pf) === q.value ? 'border-foreground bg-foreground text-background' : 'hover:bg-muted'}`}>
+                    {q.label}
+                  </button>
+                ))}
+              </div>
+            )}
+            {!otherName && preset?.example && !preset.quick && <p className="text-xs text-muted-foreground">Contoh: {preset.example}</p>}
+            {pu.trim() && factor > 1 && (
+              <p className="rounded-md bg-muted px-2.5 py-1.5 text-xs text-muted-foreground">
+                Barang masuk <strong className="text-foreground">2 {pu.trim()}</strong> → stok bertambah <strong className="text-foreground">{fmtQty(2 * factor)} {activeUnit}</strong>
+              </p>
+            )}
+          </div>
         )}
 
         <div className="grid grid-cols-2 gap-3">
