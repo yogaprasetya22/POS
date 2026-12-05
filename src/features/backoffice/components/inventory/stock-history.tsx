@@ -3,7 +3,11 @@ import { z } from 'zod'
 import { FilterChips } from '@shared/components/page'
 import { EmptyState, LoadMore } from '@shared/components/pagination'
 import { RowsSkeleton } from '@shared/components/skeletons'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shared/components/ui/select'
+import { Button } from '@shared/components/ui/button'
+import { Input } from '@shared/components/ui/input'
+import { Download } from 'lucide-react'
+import { toast } from 'sonner'
+import { downloadXlsx, todayStamp } from '@shared/lib/xlsx-export'
 import { supabase } from '@shared/lib/supabase'
 import { usePaged } from '@shared/lib/use-paged'
 import { todayJakarta } from '@shared/lib/utils'
@@ -52,6 +56,8 @@ const when = (iso: string) => new Date(iso).toLocaleString('id-ID', { timeZone: 
 /** Tab Riwayat: semua pergerakan stok, siapa yang mencatat, dan kapan. */
 export function StockHistory({ items }: { items: Ingredient[] }) {
   const [ing, setIng] = useState('all')
+  const [ingText, setIngText] = useState('')
+  const [exporting, setExporting] = useState(false)
   const [kind, setKind] = useState<Kind>('all')
   const [range, setRange] = useState<Range>('7d')
   const [who, setWho] = useState<Map<string, string>>(new Map())
@@ -74,15 +80,57 @@ export function StockHistory({ items }: { items: Ingredient[] }) {
     { pageSize: 20, deps: [ing, kind, range], append: true },
   )
 
-  const options = [{ value: 'all', label: 'Semua bahan' }, ...items.map((i) => ({ value: i.id, label: i.name }))]
+  /** Semua catatan sesuai saringan (maks. 20.000 baris) ke Excel. */
+  const exportExcel = async () => {
+    setExporting(true)
+    const all: Move[] = []
+    for (let from = 0; from < 20000; from += 1000) {
+      let q = supabase.from('stock_movements').select('id,ingredient_id,delta,reason,note,user_id,created_at').gte('created_at', since(range)).order('id', { ascending: false }).range(from, from + 999)
+      if (ing !== 'all') q = q.eq('ingredient_id', ing)
+      if (kind !== 'all') q = q.in('reason', REASONS[kind])
+      const { data, error } = await q
+      if (error) {
+        setExporting(false)
+        return toast.error('Riwayat gagal diunduh', { description: error.message })
+      }
+      const page = z.array(MoveSchema).safeParse(data ?? []).data ?? []
+      all.push(...page)
+      if (page.length < 1000) break
+    }
+    await downloadXlsx(`riwayat-stok-${todayStamp()}`, [{
+      name: 'Riwayat stok',
+      title: 'Riwayat keluar-masuk stok',
+      subtitle: `${range === 'today' ? 'Hari ini' : range === '7d' ? '7 hari terakhir' : '30 hari terakhir'} · ${all.length} catatan`,
+      columns: [{ header: 'Waktu' }, { header: 'Bahan' }, { header: 'Lokasi' }, { header: 'Jenis' }, { header: 'Perubahan', kind: 'qty' }, { header: 'Satuan' }, { header: 'Nilai', kind: 'rupiah' }, { header: 'Catatan', width: 40 }, { header: 'Dicatat oleh' }],
+      rows: all.map((m) => {
+        const i = byId.get(m.ingredient_id)
+        return [new Date(m.created_at).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }), i?.name ?? 'Bahan terhapus', i?.location ?? '', (KIND[m.reason] ?? { label: m.reason }).label, m.delta, i?.unit ?? '', i ? Math.round(m.delta * i.cost) : '', m.note, m.user_id ? (who.get(m.user_id) ?? '') : '']
+      }),
+    }])
+    setExporting(false)
+  }
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
-        <Select value={ing} onValueChange={(v) => setIng(v ?? 'all')} items={options}>
-          <SelectTrigger aria-label="Saring bahan" className="h-12 w-64 text-base"><SelectValue /></SelectTrigger>
-          <SelectContent>{options.map((o) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}</SelectContent>
-        </Select>
+        {/* Cari bahan dengan mengetik: daftar pilihan ribuan bahan tidak praktis */}
+        <div className="relative w-full sm:w-72">
+          <Input
+            list="hist-ing-list"
+            value={ingText}
+            onChange={(e) => {
+              const t = e.target.value
+              setIngText(t)
+              const hit = items.find((i) => i.name.toLowerCase() === t.trim().toLowerCase())
+              setIng(hit ? hit.id : 'all')
+            }}
+            placeholder="Semua bahan (ketik untuk menyaring)"
+            aria-label="Saring bahan"
+            className="h-11 pr-9 text-base"
+          />
+          <datalist id="hist-ing-list">{items.map((i) => <option key={i.id} value={i.name} />)}</datalist>
+          {ingText && <button type="button" aria-label="Hapus saringan bahan" onClick={() => { setIngText(''); setIng('all') }} className="absolute right-1 top-1/2 grid size-9 -translate-y-1/2 place-items-center text-muted-foreground">×</button>}
+        </div>
         <FilterChips id="hist-range" label="Rentang waktu" value={range} onChange={setRange} options={[{ value: 'today', label: 'Hari ini' }, { value: '7d', label: '7 hari' }, { value: '30d', label: '30 hari' }]} />
       </div>
       <FilterChips
@@ -101,6 +149,11 @@ export function StockHistory({ items }: { items: Ingredient[] }) {
         ]}
       />
 
+      <div className="flex justify-end">
+        <Button variant="ghost" className="h-9 px-2.5 text-sm" disabled={exporting} onClick={() => void exportExcel()}>
+          <Download className="size-4" aria-hidden /> {exporting ? 'Menyiapkan…' : 'Unduh Excel'}
+        </Button>
+      </div>
       <ul className="divide-y rounded-xl border bg-card">
         {moves.rows.map((m) => {
           const i = byId.get(m.ingredient_id)
@@ -109,13 +162,13 @@ export function StockHistory({ items }: { items: Ingredient[] }) {
             <li key={m.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
               <span className="w-28 shrink-0 text-sm text-muted-foreground tabular-nums">{when(m.created_at)}</span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-base font-semibold">{i?.name ?? 'Bahan terhapus'}</span>
+                <span className="block truncate text-sm font-medium sm:text-base">{i?.name ?? 'Bahan terhapus'}</span>
                 <span className="block truncate text-sm text-muted-foreground">
                   {m.note || k.label}
                   {m.user_id && who.get(m.user_id) ? ` · ${who.get(m.user_id)}` : ''}
                 </span>
               </span>
-              <span className={`rounded-full px-2.5 py-0.5 text-sm font-medium ${k.tone}`}>{k.label}</span>
+              <span className={`rounded-md px-1.5 py-0.5 text-xs ${k.tone}`}>{k.label}</span>
               <span className={`w-28 text-right text-base font-medium tabular-nums ${m.delta < 0 ? 'text-red-700 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
                 {m.delta > 0 ? '+' : '−'}{fmtQty(Math.abs(m.delta))} {i?.unit}
               </span>

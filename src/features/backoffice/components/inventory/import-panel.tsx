@@ -5,6 +5,7 @@ import { ErrorAlert } from '@shared/components/error-alert'
 import { Panel } from '@shared/components/panel'
 import { Button } from '@shared/components/ui/button'
 import { rpc } from '@shared/lib/api'
+import { supabase } from '@shared/lib/supabase'
 import type { Product } from '@shared/types/contracts'
 import type { Ingredient } from './data'
 import { parseWorkbook, type ImportResult } from './excel'
@@ -40,9 +41,18 @@ export function ImportPanel({ items, products, onClose, onDone }: { items: Ingre
     if (!result) return
     setBusy(true)
     setError('')
-    const { data, error: err } = await rpc('import_inventory', { p_ingredients: result.ingredients, p_recipes: result.recipes })
+    const { data, error: err } = await rpc('import_inventory', { p_ingredients: result.ingredients.map(({ location: _l, ...rest }) => rest), p_recipes: result.recipes })
+    if (err) {
+      setBusy(false)
+      return setError(err.message)
+    }
+    // Lokasi diisi setelah impor (dikelompokkan per lokasi supaya cukup beberapa permintaan)
+    const byLoc = new Map<string, string[]>()
+    for (const i of result.ingredients) if (i.location) byLoc.set(i.location, [...(byLoc.get(i.location) ?? []), i.name])
+    for (const [loc, names] of byLoc) {
+      for (let k = 0; k < names.length; k += 150) await supabase.from('ingredients').update({ location: loc }).in('name', names.slice(k, k + 150))
+    }
     setBusy(false)
-    if (err) return setError(err.message)
     const r = data as { added: number; updated: number; recipes: number; barcodes: number }
     toast.success(`Import selesai · ${r.added} bahan baru · ${r.updated} diperbarui · ${r.recipes} baris resep${r.barcodes ? ` · ${r.barcodes} barcode` : ''}`)
     onDone()

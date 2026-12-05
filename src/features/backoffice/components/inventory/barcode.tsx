@@ -1,10 +1,10 @@
 import { Camera, Link2, PackagePlus, ScanLine, X } from 'lucide-react'
+import { IngredientPicker } from './ingredient-picker'
 import { useEffect, useRef, useState } from 'react'
 import { ErrorAlert } from '@shared/components/error-alert'
 import { Panel } from '@shared/components/panel'
 import { Button } from '@shared/components/ui/button'
 import { Input } from '@shared/components/ui/input'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shared/components/ui/select'
 import { supabase } from '@shared/lib/supabase'
 import type { Ingredient } from './data'
 
@@ -173,10 +173,7 @@ export function UnknownBarcode({
       }
     >
       <p className="text-base">Pilih bahan yang sesuai dengan kemasan ini. Berikutnya, scan barcode yang sama akan langsung memilih bahan itu.</p>
-      <Select value={pick} onValueChange={(v) => setPick(v ?? '')} items={active.map((i) => ({ value: i.id, label: i.name }))}>
-        <SelectTrigger aria-label="Pilih bahan" className="h-12 w-full text-base"><SelectValue placeholder="Pilih bahan" /></SelectTrigger>
-        <SelectContent>{active.map((i) => <SelectItem key={i.id} value={i.id}>{i.name}</SelectItem>)}</SelectContent>
-      </Select>
+      <IngredientPicker items={active} value={pick} onChange={setPick} className="h-12 w-full" autoFocus />
     </Panel>
   )
 }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { z } from 'zod'
+import { fetchAll } from '@shared/lib/fetch-all'
 import { supabase } from '@shared/lib/supabase'
 
 export const IngredientSchema = z.object({
@@ -12,6 +13,8 @@ export const IngredientSchema = z.object({
   is_active: z.boolean(),
   purchase_unit: z.string().default(''),
   purchase_factor: z.coerce.number().default(1),
+  /** Lokasi/rak, mis. Gudang, Kulkas, Bar. Kosong = belum dikelompokkan. */
+  location: z.string().default(''),
 })
 export type Ingredient = z.infer<typeof IngredientSchema>
 
@@ -59,10 +62,11 @@ export function useInventory() {
   const [loaded, setLoaded] = useState(false)
 
   const load = useCallback(async () => {
+    // Diambil per 1.000 baris: tanpa ini toko dengan >1.000 bahan kehilangan sisanya diam-diam
     const [i, r, b] = await Promise.all([
-      supabase.from('ingredients').select('*').order('name'),
-      supabase.from('recipes').select('product_id,ingredient_id,qty'),
-      supabase.from('ingredient_barcodes').select('code,ingredient_id'),
+      fetchAll((a, z2) => supabase.from('ingredients').select('*').order('name').order('id').range(a, z2)),
+      fetchAll((a, z2) => supabase.from('recipes').select('product_id,ingredient_id,qty').order('product_id').order('ingredient_id').range(a, z2)),
+      fetchAll((a, z2) => supabase.from('ingredient_barcodes').select('code,ingredient_id').order('code').range(a, z2)),
     ])
     const pi = z.array(IngredientSchema).safeParse(i.data ?? [])
     const pr = z.array(RecipeSchema).safeParse(r.data ?? [])
@@ -79,3 +83,14 @@ export function useInventory() {
 
   return { items, recipes, barcodes, loaded, reload: load }
 }
+
+/** Label lokasi untuk tampilan; bahan tanpa lokasi dikumpulkan di "Tanpa lokasi". */
+export const NO_LOCATION = 'Tanpa lokasi'
+export const locationOf = (i: Ingredient) => i.location.trim() || NO_LOCATION
+/** Daftar lokasi yang dipakai, urut abjad, "Tanpa lokasi" paling akhir. */
+export function locationsOf(items: Ingredient[]) {
+  const set = new Set(items.map(locationOf))
+  return [...set].sort((a, b) => (a === NO_LOCATION ? 1 : b === NO_LOCATION ? -1 : a.localeCompare(b, 'id')))
+}
+/** Jumlah menu yang memakai bahan ini di resep. */
+export const recipeUseCount = (recipes: Recipe[], id: string) => new Set(recipes.filter((r) => r.ingredient_id === id).map((r) => r.product_id)).size

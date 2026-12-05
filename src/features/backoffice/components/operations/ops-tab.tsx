@@ -1,4 +1,5 @@
 import { hhmm, lateMinutes, minutesToEnd } from '@shared/lib/shift-names'
+import { downloadXlsx } from '@shared/lib/xlsx-export'
 import { AlertTriangle, CheckCircle2, Clock, Download, Wallet, ChevronRight } from 'lucide-react'
 import { toast } from 'sonner'
 import { useCallback, useEffect, useState } from 'react'
@@ -17,7 +18,7 @@ import { usePaged } from '@shared/lib/use-paged'
 import { rupiah } from '@shared/lib/utils'
 import { ShiftStatsSchema, can, type ShiftStats } from '@shared/types/contracts'
 import { ShiftDetailDrawer } from './shift-detail'
-import { KpiCard, KpiGrid, Panel, RangePicker, StatusLegend, TONE, addDays, downloadCsv, eachDay, rangeOf, rangeText, type Preset } from '../analytics/kit'
+import { KpiCard, KpiGrid, Panel, RangePicker, StatusLegend, TONE, addDays, eachDay, rangeOf, rangeText, type Preset } from '../analytics/kit'
 import { CashDiffChart } from '../analytics/lazy'
 
 const ShiftRowSchema = z.object({
@@ -265,11 +266,12 @@ export function OpsTab() {
     setExporting(false)
     if (error) return toast.error('Catatan shift gagal diunduh', { description: 'Periksa internet, lalu coba lagi.' })
     const rows = z.array(ShiftRowSchema).safeParse(data ?? []).data ?? []
-    downloadCsv(`shift-${from}_${to}.csv`, [
-      ['Tanggal', 'Buka', 'Tutup', 'Shift', 'Kasir', 'Modal awal', 'Seharusnya', 'Dihitung', 'Selisih', 'Ditutup paksa', 'Ditinjau', 'Catatan'],
-      ...rows.map((r) => [day(r.opened_at), clock(r.opened_at), r.closed_at ? clock(r.closed_at) : 'berjalan', r.shift_name, name(r.opened_by), r.opening_cash, r.expected_cash ?? '', r.counted_cash ?? '', r.difference ?? '', r.forced ? 'ya' : '', r.reviewed_at ? 'ya' : '', r.note]),
-    ])
-    toast.success(`${rows.length} shift diunduh`, { description: 'Buka file CSV-nya dengan Excel atau Google Sheets.' })
+    await downloadXlsx(`shift-${from}_${to}`, [{
+      name: 'Catatan shift', title: 'Catatan shift & laci kasir', subtitle: `${from} s/d ${to}`,
+      columns: [{ header: 'Tanggal' }, { header: 'Buka' }, { header: 'Tutup' }, { header: 'Shift' }, { header: 'Kasir' }, { header: 'Modal awal', kind: 'rupiah' }, { header: 'Seharusnya', kind: 'rupiah' }, { header: 'Dihitung', kind: 'rupiah' }, { header: 'Selisih', kind: 'rupiah' }, { header: 'Ditutup paksa' }, { header: 'Ditinjau' }, { header: 'Catatan', width: 40 }],
+      rows: rows.map((r) => [day(r.opened_at), clock(r.opened_at), r.closed_at ? clock(r.closed_at) : 'berjalan', r.shift_name, name(r.opened_by), r.opening_cash, r.expected_cash ?? '', r.counted_cash ?? '', r.difference ?? '', r.forced ? 'ya' : '', r.reviewed_at ? 'ya' : '', r.note]),
+    }])
+    toast.success(`${rows.length} shift diunduh`, { description: 'File Excel (.xlsx) siap dibuka.' })
   }
   useEffect(() => {
     void supabase.from('profiles').select('user_id,email,display_name').then(({ data }) => {

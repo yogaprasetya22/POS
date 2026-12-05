@@ -1,4 +1,5 @@
-import { ChevronDown, Minus, Plus, Trash2, X } from 'lucide-react'
+import { Archive, ArchiveRestore, ChevronDown, Minus, Plus, Trash2, X } from 'lucide-react'
+import { IngredientPicker } from './ingredient-picker'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { CurrencyInput } from '@shared/components/currency-input'
@@ -6,7 +7,6 @@ import { ErrorAlert } from '@shared/components/error-alert'
 import { Panel } from '@shared/components/panel'
 import { Button } from '@shared/components/ui/button'
 import { Input } from '@shared/components/ui/input'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shared/components/ui/select'
 import { rpc } from '@shared/lib/api'
 import { supabase } from '@shared/lib/supabase'
 import { rupiah } from '@shared/lib/utils'
@@ -96,10 +96,7 @@ export function PurchasePanel({
         return (
           <div key={l.key} className="space-y-2.5 rounded-xl border p-3">
             <div className="flex gap-2">
-              <Select value={l.ingredient} onValueChange={(v) => set(l.key, { ingredient: v ?? '' })} items={active.map((i) => ({ value: i.id, label: i.name }))}>
-                <SelectTrigger aria-label="Pilih bahan" className="h-11 flex-1 text-base"><SelectValue placeholder="Pilih bahan" /></SelectTrigger>
-                <SelectContent>{active.map((i) => <SelectItem key={i.id} value={i.id}>{i.name}</SelectItem>)}</SelectContent>
-              </Select>
+              <div className="min-w-0 flex-1"><IngredientPicker items={active} value={l.ingredient} onChange={(id) => set(l.key, { ingredient: id })} className="h-11" /></div>
               {lines.length > 1 && (
                 <Button variant="ghost" className="h-11 px-3 text-destructive" aria-label="Hapus baris ini" onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))}>
                   <Trash2 /> Hapus
@@ -248,6 +245,8 @@ export function IngredientPanel({
   storeId,
   barcodes,
   initialBarcode,
+  locations = [],
+  usedIn = 0,
   onClose,
   onDone,
 }: {
@@ -255,6 +254,10 @@ export function IngredientPanel({
   storeId: string
   barcodes: Barcode[]
   initialBarcode?: string
+  /** Lokasi yang sudah dipakai bahan lain (saran isian). */
+  locations?: string[]
+  /** Jumlah menu yang memakai bahan ini di resep. */
+  usedIn?: number
   onClose: () => void
   onDone: () => void
 }) {
@@ -265,6 +268,8 @@ export function IngredientPanel({
   const [min, setMin] = useState(item ? String(item.min_stock) : '')
   const [cost, setCost] = useState(item ? String(item.cost) : '')
   const [pu, setPu] = useState(item?.purchase_unit ?? '')
+  const [loc, setLoc] = useState(item?.location ?? '')
+  const [confirmArchive, setConfirmArchive] = useState(false)
   const [pf, setPf] = useState(item?.purchase_factor ? String(item.purchase_factor) : '1')
   const [codes, setCodes] = useState<string[]>(() => [...(item ? barcodes.filter((b) => b.ingredient_id === item.id).map((b) => b.code) : []), ...(initialBarcode ? [initialBarcode] : [])])
   const [showAdvanced, setShowAdvanced] = useState(Boolean(initialBarcode))
@@ -277,7 +282,7 @@ export function IngredientPanel({
   const minNum = Math.max(Number(min) || 0, 0)
   const prevStock = item?.stock ?? 0
   const stockChanged = Math.abs(stockNum - prevStock) > 1e-6
-  const liveLevel = LEVEL[levelOf({ id: '', name, unit: activeUnit, stock: stockNum, min_stock: minNum, cost: 0, is_active: true, purchase_unit: '', purchase_factor: 1 })]
+  const liveLevel = LEVEL[levelOf({ id: '', name, unit: activeUnit, stock: stockNum, min_stock: minNum, cost: 0, is_active: true, location: '', purchase_unit: '', purchase_factor: 1 })]
   const advancedSummary = [pu.trim() ? `1 ${pu.trim()} = ${Number(pf) > 0 ? pf : 1} ${activeUnit}` : null, codes.length > 0 ? `${codes.length} barcode` : null].filter(Boolean).join(' · ')
 
   const save = async () => {
@@ -294,6 +299,7 @@ export function IngredientPanel({
       cost: Math.max(Number(cost) || 0, 0),
       purchase_unit: purchaseUnit,
       purchase_factor: purchaseUnit && Number(pf) > 0 ? Number(pf) : 1,
+      location: loc.trim().slice(0, 40),
     }
 
     const res = savedId
@@ -339,6 +345,18 @@ export function IngredientPanel({
     onDone()
   }
 
+  // Arsip, bukan hapus: riwayat stok & laporan lama tetap utuh, dan bisa dipulihkan kapan saja
+  const setArchived = async (archived: boolean) => {
+    if (!item) return
+    setBusy(true)
+    setError('')
+    const { error: e } = await supabase.from('ingredients').update({ is_active: !archived }).eq('id', item.id)
+    setBusy(false)
+    if (e) return setError(e.message)
+    toast.success(archived ? `${item.name} diarsipkan` : `${item.name} dipulihkan`)
+    onDone()
+  }
+
   return (
     <Panel
       onClose={onClose}
@@ -350,6 +368,29 @@ export function IngredientPanel({
           <Button size="lg" className="h-12 w-full text-base font-medium" disabled={busy} onClick={save}>
             {busy ? 'Menyimpan…' : 'Simpan bahan'}
           </Button>
+          {item && item.is_active && !confirmArchive && (
+            <Button variant="ghost" className="h-10 w-full text-sm text-muted-foreground" disabled={busy} onClick={() => setConfirmArchive(true)}>
+              <Archive className="size-4" aria-hidden /> Arsipkan bahan ini
+            </Button>
+          )}
+          {item && item.is_active && confirmArchive && (
+            <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-sm">
+              <p className="font-medium">Arsipkan {item.name}?</p>
+              <p className="mt-1 text-muted-foreground">
+                Bahan hilang dari daftar stok dan hitung stok, tapi riwayatnya tetap tersimpan dan bisa dipulihkan dari filter "Arsip".
+                {usedIn > 0 && <> <strong className="text-foreground">Masih dipakai di resep {usedIn} menu</strong>: stoknya tidak lagi dipantau sampai dipulihkan.</>}
+              </p>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <Button variant="outline" className="h-10" onClick={() => setConfirmArchive(false)}>Batal</Button>
+                <Button variant="destructive" className="h-10" disabled={busy} onClick={() => void setArchived(true)}>Ya, arsipkan</Button>
+              </div>
+            </div>
+          )}
+          {item && !item.is_active && (
+            <Button variant="outline" className="h-11 w-full" disabled={busy} onClick={() => void setArchived(false)}>
+              <ArchiveRestore className="size-4" aria-hidden /> Pulihkan dari arsip
+            </Button>
+          )}
         </div>
       }
     >
@@ -363,6 +404,22 @@ export function IngredientPanel({
           )}
         </div>
         <Input id="ing-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="contoh: Rokok Aroma Bold / Gula pasir" maxLength={60} className="h-11 text-base" />
+      </div>
+
+      <div className="space-y-2">
+        <label htmlFor="ing-loc" className="text-sm font-medium">
+          Lokasi / rak <span className="font-normal text-muted-foreground">(boleh kosong)</span>
+        </label>
+        <Input id="ing-loc" list="ing-loc-list" value={loc} onChange={(e) => setLoc(e.target.value)} placeholder="contoh: Gudang, Kulkas, Bar" maxLength={40} className="h-11 text-base" />
+        <datalist id="ing-loc-list">{locations.map((l) => <option key={l} value={l} />)}</datalist>
+        {locations.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {locations.slice(0, 8).map((l) => (
+              <button key={l} type="button" onClick={() => setLoc(l)} className={`h-8 rounded-md border px-2.5 text-xs transition-colors ${loc === l ? 'border-foreground bg-foreground text-background' : 'hover:bg-muted'}`}>{l}</button>
+            ))}
+          </div>
+        )}
+        <p className="text-xs text-muted-foreground">Dipakai untuk mengelompokkan daftar stok dan lembar hitung stok per rak.</p>
       </div>
 
       {!item && (

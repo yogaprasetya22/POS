@@ -4,7 +4,6 @@ import { toast } from 'sonner'
 import { ErrorAlert } from '@shared/components/error-alert'
 import { Button } from '@shared/components/ui/button'
 import { Input } from '@shared/components/ui/input'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@shared/components/ui/select'
 import { supabase } from '@shared/lib/supabase'
 import { rupiah } from '@shared/lib/utils'
 import type { Product } from '@shared/types/contracts'
@@ -57,6 +56,7 @@ export function RecipeEditor({
   const [q, setQ] = useState('')
   const [productId, setProductId] = useState(products[0]?.id ?? '')
   const [ing, setIng] = useState('')
+  const [ingText, setIngText] = useState('')
   const [qty, setQty] = useState('')
   const [error, setError] = useState('')
 
@@ -85,6 +85,7 @@ export function RecipeEditor({
     if (!ing || !(n > 0)) return setError('Pilih bahan dan isi takarannya. Contoh: Telur, 1.')
     if (await run(supabase.from('recipes').upsert({ product_id: productId, ingredient_id: ing, store_id: storeId, qty: n }), `${byId.get(ing)?.name} ditambahkan ke resep`)) {
       setIng('')
+      setIngText('')
       setQty('')
     }
   }
@@ -151,10 +152,21 @@ export function RecipeEditor({
           <div className="space-y-2 rounded-xl bg-muted/50 p-3">
             <p className="text-base font-semibold">Tambah bahan</p>
             <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_8rem_auto]">
-              <Select value={ing} onValueChange={(v) => setIng(v ?? '')} items={unused.map((i) => ({ value: i.id, label: i.name }))}>
-                <SelectTrigger aria-label="Pilih bahan" className="h-12 w-full bg-background text-base"><SelectValue placeholder="Pilih bahan" /></SelectTrigger>
-                <SelectContent>{unused.map((i) => <SelectItem key={i.id} value={i.id}>{i.name} ({i.unit})</SelectItem>)}</SelectContent>
-              </Select>
+              {/* Ketik untuk mencari: daftar pilihan ratusan/ribuan bahan tidak praktis */}
+              <Input
+                list={`rcp-ing-${product.id}`}
+                value={ingText}
+                onChange={(e) => {
+                  const t = e.target.value
+                  setIngText(t)
+                  const hit = unused.find((i) => `${i.name} (${i.unit})`.toLowerCase() === t.trim().toLowerCase() || i.name.toLowerCase() === t.trim().toLowerCase())
+                  setIng(hit ? hit.id : '')
+                }}
+                placeholder="Ketik nama bahan"
+                aria-label="Pilih bahan"
+                className="h-12 w-full bg-background text-base"
+              />
+              <datalist id={`rcp-ing-${product.id}`}>{unused.map((i) => <option key={i.id} value={`${i.name} (${i.unit})`} />)}</datalist>
               <Input inputMode="decimal" value={qty} onChange={(e) => setQty(onlyNum(e.target.value))} onKeyDown={(e) => e.key === 'Enter' && void add()} placeholder={ing ? `takaran (${byId.get(ing)?.unit})` : 'takaran'} aria-label="Takaran per porsi" className="h-12 bg-background text-base" />
               <Button className="h-12 px-4 sm:px-5 text-base font-medium" onClick={() => void add()}><Plus /> Tambah</Button>
             </div>

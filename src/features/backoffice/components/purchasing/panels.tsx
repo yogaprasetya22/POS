@@ -1,4 +1,5 @@
 import { ListPlus, Plus, Trash2 } from 'lucide-react'
+import { IngredientPicker } from '../inventory/ingredient-picker'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { CurrencyInput } from '@shared/components/currency-input'
@@ -111,10 +112,7 @@ export function OrderPanel({ po, poItems, ingredients, suppliers, onClose, onDon
           return (
             <div key={l.key} className="space-y-2 rounded-xl border p-3">
               <div className="flex gap-2">
-                <Select value={l.ingredient} onValueChange={(v) => set(l.key, { ingredient: v ?? '' })} items={active.map((i) => ({ value: i.id, label: i.name }))}>
-                  <SelectTrigger aria-label="Pilih bahan" className="h-12 flex-1 text-base"><SelectValue placeholder="Pilih bahan" /></SelectTrigger>
-                  <SelectContent>{active.map((i) => <SelectItem key={i.id} value={i.id}>{i.name}</SelectItem>)}</SelectContent>
-                </Select>
+                <div className="min-w-0 flex-1"><IngredientPicker items={active} value={l.ingredient} onChange={(id) => set(l.key, { ingredient: id })} className="h-12" /></div>
                 {lines.length > 1 && (
                   <Button variant="ghost" className="h-12 px-3 text-destructive" aria-label={`Hapus ${ing?.name ?? 'baris ini'}`} onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))}><Trash2 /> Hapus</Button>
                 )}

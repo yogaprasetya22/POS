@@ -9,6 +9,7 @@ const makeIng = (patch: Partial<Ingredient> = {}): Ingredient => ({
   min_stock: 5,
   cost: 25000,
   is_active: true,
+  location: '',
   purchase_unit: '',
   purchase_factor: 1,
   ...patch,

@@ -1,9 +1,10 @@
 import { Download, Printer, RotateCw } from 'lucide-react'
 import { toast } from 'sonner'
-import { KpiCard, KpiGrid, Panel, RangePicker, StatusLegend, TONE, Trend, downloadCsv, addDays, previousRange, rangeOf, rangeText, dayLabel, type Preset } from '../analytics/kit'
+import { KpiCard, KpiGrid, Panel, RangePicker, StatusLegend, TONE, Trend, addDays, previousRange, rangeOf, rangeText, dayLabel, type Preset } from '../analytics/kit'
 import { MethodsChart, RankBars, SalesTrendChart } from '../analytics/lazy'
 import { busiestHour, dailySeries, hourRange, hourlySeries, jakartaHour, type Paid } from '../analytics/series'
 import { ProfitTab } from '../finance/profit-tab'
+import { downloadXlsx, type Sheet } from '@shared/lib/xlsx-export'
 import { ChartSkeleton, RowsSkeleton, StatTilesSkeleton } from '@shared/components/skeletons'
 import { useEffect, useMemo, useState } from 'react'
 import { z } from 'zod'
@@ -45,34 +46,57 @@ export async function fetchReport(from: string, to: string): Promise<Report> {
   return parsed.data
 }
 
-function exportCsv(r: Report, from: string, to: string) {
+/** Nama kasir untuk tampilan/ekspor: pesanan QR yang dibayar online tidak punya kasir. */
+const cashierLabel = (c: string) => (c === '-' ? 'Pesanan QR (bayar online)' : c.split('@')[0])
+
+/** Laporan lengkap dalam satu file Excel: Ringkasan, Per hari, Cara bayar, Per kasir, Menu terlaris, Untung per menu. */
+async function exportReportXlsx(r: Report, from: string, to: string, storeName: string) {
   const method = (m: string) => PAYMENT_LABEL[m as keyof typeof PAYMENT_LABEL] ?? m
-  downloadCsv(`laporan-${from}_${to}.csv`, [
-    ['Laporan penjualan', `${from} s/d ${to}`], [],
-    ['Ringkasan'], ['Transaksi', r.totals.orders], ['Penjualan kotor', r.totals.gross], ['Diskon', r.totals.discount], ['Service', r.totals.service],
-    ['Pajak', r.totals.tax], ['Pembulatan', r.totals.rounding], ['Penjualan bersih', r.totals.net],
-    ['Dibatalkan (jumlah)', r.voids.count], ['Dibatalkan (nilai)', r.voids.amount], ['Uang kembali (jumlah)', r.refunds.count], ['Uang kembali (nilai)', r.refunds.amount], [],
-    ['Per hari'], ['Tanggal', 'Transaksi', 'Penjualan bersih'], ...r.daily.map((d) => [d.day, d.orders, d.net]), [],
-    ['Per metode bayar'], ['Metode', 'Transaksi', 'Penjualan bersih'], ...r.by_method.map((m) => [method(m.method), m.orders, m.net]), [],
-    ['Per kasir'], ['Kasir', 'Transaksi', 'Penjualan bersih'], ...r.by_cashier.map((c) => [c.cashier, c.orders, c.net]), [],
-    ['Menu terlaris'], ['Menu', 'Jumlah', 'Pendapatan'], ...r.top_products.map((p) => [p.name, p.qty, p.revenue]),
-  ])
+  const sub = `${storeName} · ${from} s/d ${to}`
+  const { data: pd } = await rpc('profit_report', { p_from: from, p_to: to })
+  const profit = (pd ?? null) as { revenue: number; cogs: number; waste_value: number; items: { name: string; qty: number; revenue: number; cogs: number; has_recipe: boolean }[] } | null
+  const sheets: Sheet[] = [
+    {
+      name: 'Ringkasan', title: 'Laporan penjualan', subtitle: sub,
+      columns: [{ header: 'Keterangan' }, { header: 'Nilai', kind: 'rupiah' }],
+      rows: [
+        ['Jumlah transaksi', r.totals.orders], ['Penjualan kotor', r.totals.gross], ['Diskon', -r.totals.discount], ['Service', r.totals.service],
+        ['Pajak', r.totals.tax], ['Pembulatan', r.totals.rounding], ['Penjualan bersih', r.totals.net],
+        ['Dibatalkan (jumlah pesanan)', r.voids.count], ['Dibatalkan (nilai)', r.voids.amount], ['Uang kembali (jumlah)', r.refunds.count], ['Uang kembali (nilai)', r.refunds.amount],
+        ...(profit ? [['Modal bahan (HPP)', profit.cogs], ['Bahan terbuang', profit.waste_value], ['Untung kotor', profit.revenue - profit.cogs]] as [string, number][] : []),
+      ],
+    },
+    { name: 'Per hari', title: 'Penjualan per hari', subtitle: sub, columns: [{ header: 'Tanggal' }, { header: 'Transaksi', kind: 'number' }, { header: 'Penjualan bersih', kind: 'rupiah' }], rows: r.daily.map((d) => [d.day, d.orders, d.net]) },
+    { name: 'Cara bayar', title: 'Per cara bayar', subtitle: sub, columns: [{ header: 'Cara bayar' }, { header: 'Transaksi', kind: 'number' }, { header: 'Penjualan bersih', kind: 'rupiah' }], rows: r.by_method.map((m) => [method(m.method), m.orders, m.net]) },
+    { name: 'Per kasir', title: 'Per kasir', subtitle: sub, columns: [{ header: 'Kasir' }, { header: 'Transaksi', kind: 'number' }, { header: 'Penjualan bersih', kind: 'rupiah' }], rows: r.by_cashier.map((c) => [cashierLabel(c.cashier), c.orders, c.net]) },
+    { name: 'Menu terlaris', title: 'Menu terlaris', subtitle: sub, columns: [{ header: 'Menu' }, { header: 'Terjual', kind: 'number' }, { header: 'Pendapatan', kind: 'rupiah' }], rows: r.top_products.map((p) => [p.name, p.qty, p.revenue]) },
+  ]
+  if (profit) {
+    sheets.push({
+      name: 'Untung per menu', title: 'Untung per menu', subtitle: `${sub} · modal dihitung dari resep × harga beli bahan`,
+      columns: [{ header: 'Menu' }, { header: 'Terjual', kind: 'number' }, { header: 'Penjualan', kind: 'rupiah' }, { header: 'Modal bahan', kind: 'rupiah' }, { header: 'Untung', kind: 'rupiah' }, { header: 'Untung %', kind: 'percent' }, { header: 'Resep' }],
+      rows: [...profit.items].sort((x, y) => y.revenue - y.cogs - (x.revenue - x.cogs)).map((i) => [i.name, i.qty, i.revenue, i.cogs, i.revenue - i.cogs, i.revenue > 0 ? Math.round(((i.revenue - i.cogs) / i.revenue) * 1000) / 10 : 0, i.has_recipe ? 'ada' : 'belum ada']),
+    })
+  }
+  await downloadXlsx(`laporan-${from}_${to}`, sheets)
 }
 
-/** Unduh semua transaksi di rentang (maks. 5.000 baris) sebagai CSV. */
-async function exportOrders(from: string, to: string) {
-  const { data, error } = await supabase.from('orders').select('*').gte('business_day', from).lte('business_day', to).order('created_at').limit(5000)
+/** Semua transaksi di rentang (maks. 5.000 baris) sebagai Excel. */
+async function exportOrders(from: string, to: string, storeName: string) {
+  const { data, error } = await supabase.from('orders').select('*').gte('business_day', from).lte('business_day', to).order('created_at').limit(5001)
   if (error) throw error
-  const rows = z.array(OrderSchema).safeParse(data ?? []).data ?? []
-  downloadCsv(`transaksi-${from}_${to}.csv`, [
-    ['Tanggal', 'Jam', 'Antrean', 'Pelanggan', 'Tempat', 'Status', 'Metode', 'Subtotal', 'Diskon', 'Service', 'Pajak', 'Pembulatan', 'Total', 'Menu'],
-    ...rows.map((o) => [
+  const all = z.array(OrderSchema).safeParse(data ?? []).data ?? []
+  const rows = all.slice(0, 5000)
+  await downloadXlsx(`transaksi-${from}_${to}`, [{
+    name: 'Transaksi', title: 'Daftar transaksi', subtitle: `${storeName} · ${from} s/d ${to}${all.length > 5000 ? ' · TERPOTONG: hanya 5.000 transaksi pertama, perkecil rentang tanggal' : ''}`,
+    columns: [{ header: 'Tanggal' }, { header: 'Jam' }, { header: 'Antrean' }, { header: 'Pelanggan' }, { header: 'Tempat' }, { header: 'Status' }, { header: 'Cara bayar' }, { header: 'Subtotal', kind: 'rupiah' }, { header: 'Diskon', kind: 'rupiah' }, { header: 'Service', kind: 'rupiah' }, { header: 'Pajak', kind: 'rupiah' }, { header: 'Pembulatan', kind: 'rupiah' }, { header: 'Total', kind: 'rupiah' }, { header: 'Menu', width: 60 }],
+    rows: rows.map((o) => [
       o.business_day, clock(o.created_at), o.queue_code, o.customer_name, where(o), STATUS[o.status]?.label ?? o.status,
       o.payment_method ? PAYMENT_LABEL[o.payment_method] : '', o.subtotal, o.discount_amount + o.voucher_discount + o.points_discount,
       o.service_amount, o.tax_amount, o.rounding_amount, o.total, o.items.map((i) => `${i.qty}x ${i.name}`).join('; '),
     ]),
-  ])
-  return rows.length
+  }])
+  return { n: rows.length, cut: all.length > 5000 }
 }
 
 // ---------- potongan tampilan ----------
@@ -339,11 +363,24 @@ export function ReportPageView({ storeName, config }: { storeName: string; confi
   const methods = useMemo(() => (report?.by_method ?? []).map((m) => ({ key: m.method ?? 'LAIN', label: PAYMENT_LABEL[m.method as keyof typeof PAYMENT_LABEL] ?? 'Lainnya', orders: m.orders, net: m.net })).sort((a, b) => b.net - a.net), [report])
   const best = report?.daily.reduce<{ day: string; net: number } | null>((b, d) => (!b || d.net > b.net ? d : b), null)
 
+  const downloadReport = async () => {
+    if (!report) return
+    setExporting(true)
+    try {
+      await exportReportXlsx(report, from, to, storeName)
+      toast.success('Laporan diunduh', { description: 'Satu file Excel berisi ringkasan, per hari, cara bayar, kasir, menu, dan untung per menu.' })
+    } catch {
+      toast.error('Laporan gagal diunduh', { description: 'Periksa internet, lalu coba lagi.' })
+    }
+    setExporting(false)
+  }
+
   const downloadOrders = async () => {
     setExporting(true)
     try {
-      const n = await exportOrders(from, to)
-      toast.success(`${n} transaksi diunduh`, { description: 'Buka file CSV-nya dengan Excel atau Google Sheets.' })
+      const { n, cut } = await exportOrders(from, to, storeName)
+      if (cut) toast.warning(`Hanya 5.000 transaksi pertama yang diunduh`, { description: 'Perkecil rentang tanggal supaya semua transaksi masuk.' })
+      else toast.success(`${n} transaksi diunduh`, { description: 'File Excel (.xlsx) siap dibuka.' })
     } catch {
       toast.error('Transaksi gagal diunduh', { description: 'Periksa internet, lalu coba lagi.' })
     }
@@ -358,11 +395,11 @@ export function ReportPageView({ storeName, config }: { storeName: string; confi
           <p className="mt-1 text-lg text-muted-foreground">{rangeText(from, to)} · hanya penjualan yang sudah dibayar. Pesanan batal dan uang kembali dihitung terpisah.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" className="h-11 border text-base" disabled={!report} onClick={() => report && exportCsv(report, from, to)}>
-            <Download /> Unduh ringkasan
+          <Button variant="outline" className="h-10 text-sm sm:h-11 sm:text-base" disabled={!report || exporting} onClick={() => void downloadReport()}>
+            <Download /> Unduh laporan Excel
           </Button>
-          <Button variant="outline" className="h-11 border text-base" disabled={exporting} onClick={() => void downloadOrders()}>
-            <Download /> {exporting ? 'Menyiapkan…' : 'Unduh transaksi'}
+          <Button variant="outline" className="h-10 text-sm sm:h-11 sm:text-base" disabled={exporting} onClick={() => void downloadOrders()}>
+            <Download /> {exporting ? 'Menyiapkan…' : 'Unduh transaksi Excel'}
           </Button>
         </div>
       </div>
@@ -433,7 +470,7 @@ export function ReportPageView({ storeName, config }: { storeName: string; confi
                 ) : report.by_cashier.length === 0 ? (
                   <EmptyState title="Belum ada data" hint="Pilih rentang tanggal lain." />
                 ) : (
-                  <RankBars color="var(--chart-2)" rows={report.by_cashier.map((c) => ({ name: c.cashier === '-' ? 'Tanpa kasir' : c.cashier.split('@')[0], value: c.net, sub: `${c.orders} penjualan` }))} />
+                  <RankBars color="var(--chart-2)" rows={report.by_cashier.map((c) => ({ name: cashierLabel(c.cashier), value: c.net, sub: `${c.orders} penjualan` }))} />
                 )}
               </Panel>
               {t && (t.tax > 0 || t.service > 0 || t.rounding !== 0) && (

@@ -6,7 +6,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@shared/components/ui/tabs'
 import type { Product, Store } from '@shared/types/contracts'
 import { IngredientPanel, PurchasePanel, WastePanel } from './actions'
-import { useInventory, type Ingredient } from './data'
+import { NO_LOCATION, locationsOf, recipeUseCount, useInventory, type Ingredient } from './data'
 import { downloadTemplate } from './excel'
 import { ImportPanel } from './import-panel'
 import { RecipeEditor } from './recipe-editor'
@@ -100,13 +100,15 @@ export function InventoryPage({ store, products, onCatalogChanged }: { store: St
             onWaste={setWasting}
             onEdit={(i) => setEditing({ item: i })}
             onNew={() => setEditing({ item: null })}
+            onChanged={refresh}
+            storeName={store.name}
           />
         </TabsContent>
         <TabsContent value="resep">
           <RecipeEditor products={products} items={inv.items} recipes={inv.recipes} storeId={store.id} onChanged={refresh} onNewIngredient={() => setEditing({ item: null })} />
         </TabsContent>
         <TabsContent value="opname">
-          <StockOpname items={inv.items} barcodes={inv.barcodes} storeId={store.id} onDone={refresh} onNeedNewIngredient={(code) => setEditing({ item: null, barcode: code })} />
+          <StockOpname items={inv.items} barcodes={inv.barcodes} storeId={store.id} storeName={store.name} onDone={refresh} onNeedNewIngredient={(code) => setEditing({ item: null, barcode: code })} />
         </TabsContent>
         <TabsContent value="riwayat">
           <StockHistory items={inv.items} />
@@ -146,6 +148,8 @@ export function InventoryPage({ store, products, onCatalogChanged }: { store: St
           storeId={store.id}
           barcodes={inv.barcodes}
           initialBarcode={editing.barcode}
+          locations={locationsOf(inv.items).filter((l) => l !== NO_LOCATION)}
+          usedIn={editing.item ? recipeUseCount(inv.recipes, editing.item.id) : 0}
           onClose={() => setEditing(null)}
           onDone={() => {
             setEditing(null)

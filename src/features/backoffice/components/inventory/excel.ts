@@ -8,7 +8,7 @@ import type { Barcode, Ingredient, Recipe } from './data'
 
 const BAHAN = 'Bahan'
 const RESEP = 'Resep'
-const BAHAN_COLS = ['Nama bahan', 'Satuan pakai (gram, ml, pcs)', 'Stok minimum (peringatan jika kurang)', 'Harga beli per 1 satuan pakai (Rp)', 'Satuan belanja (kg, liter, dus)', 'Isi 1 satuan belanja (dalam satuan pakai)', 'Barcode (boleh kosong)', 'Stok awal (hanya bahan baru)', 'Stok sekarang (jangan diisi)'] as const
+const BAHAN_COLS = ['Nama bahan', 'Satuan pakai (gram, ml, pcs)', 'Stok minimum (peringatan jika kurang)', 'Harga beli per 1 satuan pakai (Rp)', 'Satuan belanja (kg, liter, dus)', 'Isi 1 satuan belanja (dalam satuan pakai)', 'Barcode (boleh kosong)', 'Stok awal (hanya bahan baru)', 'Stok sekarang (jangan diisi)', 'Lokasi / rak (boleh kosong)'] as const
 const RESEP_COLS = ['Nama menu', 'Nama bahan', 'Takaran untuk 1 porsi', 'Satuan (terisi otomatis)'] as const
 
 const loadExcel = async () => (await import('exceljs')).default
@@ -68,6 +68,7 @@ export async function downloadTemplate(storeName: string, items: Ingredient[], r
     ['Barcode', 'Tidak', 'Kode barcode kemasan. Lebih dari satu dipisah koma.', '8991234567890'],
     ['Stok awal', 'Tidak', 'Hanya untuk bahan BARU. Stok bahan lama diubah lewat Barang masuk atau Hitung stok.', '5000'],
     ['Stok sekarang', '—', 'Hanya informasi dari aplikasi. Tidak ikut diimpor.', '(terisi otomatis)'],
+    ['Lokasi / rak', 'Tidak', 'Tempat bahan disimpan, untuk mengelompokkan daftar stok dan lembar hitung stok. Kosong = lokasi tidak diubah.', 'Gudang'],
   ]
   for (const [k, w, i, e] of rows) {
     const r = line(['', k, w, i, e], { height: 34 })
@@ -96,12 +97,12 @@ export async function downloadTemplate(storeName: string, items: Ingredient[], r
   }
 
   const bahan = wb.addWorksheet(BAHAN)
-  bahan.columns = BAHAN_COLS.map((h, i) => ({ header: h, width: [24, 10, 15, 20, 13, 18, 30, 28, 24][i] }))
+  bahan.columns = BAHAN_COLS.map((h, i) => ({ header: h, width: [24, 10, 15, 20, 13, 18, 30, 28, 24, 22][i] }))
   bahan.getColumn(7).numFmt = '@' // barcode sebagai teks, supaya angka panjang tidak berubah
   header(bahan)
-  example(bahan, ['Contoh: Gula pasir', 'gram', 1000, 17, 'kg', 1000, '8991234567890', 5000, ''])
+  example(bahan, ['Contoh: Gula pasir', 'gram', 1000, 17, 'kg', 1000, '8991234567890', 5000, '', 'Gudang'])
   for (const i of items.filter((x) => x.is_active)) {
-    bahan.addRow([i.name, i.unit, i.min_stock, i.cost, i.purchase_unit, i.purchase_factor, barcodes.filter((b) => b.ingredient_id === i.id).map((b) => b.code).join(', '), '', i.stock])
+    bahan.addRow([i.name, i.unit, i.min_stock, i.cost, i.purchase_unit, i.purchase_factor, barcodes.filter((b) => b.ingredient_id === i.id).map((b) => b.code).join(', '), '', i.stock, i.location])
   }
 
   const resep = wb.addWorksheet(RESEP)
@@ -178,9 +179,9 @@ function saveFile(name: string, content: BlobPart, type: string) {
 /** CSV tidak punya sheet: dua file (bahan & resep), dikenali dari judul kolom pertama saat import. */
 function downloadCsv(items: Ingredient[], recipes: Recipe[], barcodes: Barcode[], products: Product[]) {
   const day = new Date().toISOString().slice(0, 10)
-  const bahan: (string | number)[][] = [[...BAHAN_COLS], ['Contoh: Gula pasir', 'gram', 1000, 17, 'kg', 1000, '8991234567890', 5000, '']]
+  const bahan: (string | number)[][] = [[...BAHAN_COLS], ['Contoh: Gula pasir', 'gram', 1000, 17, 'kg', 1000, '8991234567890', 5000, '', 'Gudang']]
   for (const i of items.filter((x) => x.is_active)) {
-    bahan.push([i.name, i.unit, i.min_stock, i.cost, i.purchase_unit ?? '', i.purchase_factor ?? '', barcodes.filter((b) => b.ingredient_id === i.id).map((b) => b.code).join(', '), '', i.stock])
+    bahan.push([i.name, i.unit, i.min_stock, i.cost, i.purchase_unit ?? '', i.purchase_factor ?? '', barcodes.filter((b) => b.ingredient_id === i.id).map((b) => b.code).join(', '), '', i.stock, i.location])
   }
   const pName = new Map(products.map((p) => [p.id, p.name]))
   const iById = new Map(items.map((i) => [i.id, i]))
@@ -220,7 +221,7 @@ function parseCsv(raw: string): string[][] {
   return rows
 }
 
-export type ImportIngredient ={ name: string; unit: string; min_stock: number | null; cost: number | null; purchase_unit: string | null; purchase_factor: number | null; barcodes: string[]; initial_stock: number }
+export type ImportIngredient ={ name: string; unit: string; min_stock: number | null; cost: number | null; purchase_unit: string | null; purchase_factor: number | null; barcodes: string[]; initial_stock: number; location: string }
 export type ImportRecipe = { product: string; ingredient: string; qty: number }
 export type ImportIssue = { sheet: string; row: number; message: string }
 export type ImportResult = { ingredients: ImportIngredient[]; recipes: ImportRecipe[]; issues: ImportIssue[]; isNew: (name: string) => boolean }
@@ -318,6 +319,7 @@ export async function parseWorkbook(files: File[], items: Ingredient[], products
       purchase_factor: nums[2],
       barcodes: text(row.get(7)).split(/[,;\n]/).map((s) => s.trim()).filter(Boolean),
       initial_stock: old ? 0 : nums[3] ?? 0,
+      location: text(row.get(10)).slice(0, 40),
     })
   })
 
