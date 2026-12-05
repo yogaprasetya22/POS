@@ -11,7 +11,7 @@ import { rpc } from '@shared/lib/api'
 import { supabase } from '@shared/lib/supabase'
 import { rupiah } from '@shared/lib/utils'
 import { BarcodeField, UnknownBarcode } from './barcode'
-import { LEVEL, buyUnit, costInputDecimals, fmtQty, levelOf, onlyNum, quickStockSteps, stepStock, type Barcode, type Ingredient } from './data'
+import { LEVEL, buyUnit, costInputDecimals, fmtQty, levelOf, onlyNum, packOptions, quickStockSteps, stepStock, type Barcode, type Ingredient } from './data'
 
 type Line = { key: number; ingredient: string; qty: string; price: string }
 let seq = 0
@@ -234,7 +234,8 @@ export function WastePanel({ item, onClose, onDone }: { item: Ingredient; onClos
   )
 }
 
-const UNITS = ['pcs', 'gram', 'ml'] as const
+const UNITS = ['pcs', 'butir', 'sachet', 'gram', 'ml'] as const
+const UNIT_HINT: Record<string, string> = { pcs: 'roti, cup, sedotan', butir: 'telur', sachet: 'kopi, susu sachet', gram: 'beras, gula, bubuk', ml: 'susu cair, sirup, minyak' }
 
 /**
  * Bahan baru / ubah bahan: nama, stok, harga beli, batas minimum, plus opsi grosir & barcode dalam accordion rapi.
@@ -266,7 +267,8 @@ export function IngredientPanel({
   const [unit, setUnit] = useState(item?.unit ?? 'pcs')
   const [stock, setStock] = useState(item ? String(item.stock) : '')
   const [min, setMin] = useState(item ? String(item.min_stock) : '')
-  const [cost, setCost] = useState(item ? String(item.cost) : '')
+  // Harga diisi per kemasan beli (mis. harga 1 kg); disimpan sebagai harga per satuan pakai
+  const [price, setPrice] = useState(item ? String(Math.round(item.cost * (item.purchase_unit ? item.purchase_factor : 1) * 100) / 100) : '')
   const [pu, setPu] = useState(item?.purchase_unit ?? '')
   const [loc, setLoc] = useState(item?.location ?? '')
   const [confirmArchive, setConfirmArchive] = useState(false)
@@ -283,7 +285,20 @@ export function IngredientPanel({
   const prevStock = item?.stock ?? 0
   const stockChanged = Math.abs(stockNum - prevStock) > 1e-6
   const liveLevel = LEVEL[levelOf({ id: '', name, unit: activeUnit, stock: stockNum, min_stock: minNum, cost: 0, is_active: true, location: '', purchase_unit: '', purchase_factor: 1 })]
-  const advancedSummary = [pu.trim() ? `1 ${pu.trim()} = ${Number(pf) > 0 ? pf : 1} ${activeUnit}` : null, codes.length > 0 ? `${codes.length} barcode` : null].filter(Boolean).join(' · ')
+  const advancedSummary = codes.length > 0 ? `${codes.length} barcode` : ''
+  const packs = packOptions(activeUnit)
+  const preset = packs.find((o) => o.name === pu.trim())
+  const packSel = !pu.trim() ? '' : preset ? preset.name : '__other'
+  const factor = pu.trim() && Number(pf) > 0 ? Number(pf) : 1
+  const basis = pu.trim() || activeUnit || 'satuan'
+  const perUnit = (Number(price) || 0) / factor
+  /** Ganti cara beli: harga ikut dikonversi supaya tidak salah arti (harga 1 kg → harga 1 ons, dst.). */
+  const choosePack = (name: string, nextFactor: number) => {
+    const p = Number(price)
+    if (p > 0) setPrice(String(Math.round((p / factor) * nextFactor * 100) / 100))
+    setPu(name)
+    setPf(String(nextFactor))
+  }
 
   const save = async () => {
     if (!name.trim()) return setError('Nama bahan belum diisi. Contoh: Gula pasir.')
@@ -296,7 +311,7 @@ export function IngredientPanel({
       name: name.trim(),
       unit: activeUnit.trim(),
       min_stock: minNum,
-      cost: Math.max(Number(cost) || 0, 0),
+      cost: Math.max((Number(price) || 0) / (purchaseUnit && Number(pf) > 0 ? Number(pf) : 1), 0),
       purchase_unit: purchaseUnit,
       purchase_factor: purchaseUnit && Number(pf) > 0 ? Number(pf) : 1,
       location: loc.trim().slice(0, 40),
@@ -424,12 +439,16 @@ export function IngredientPanel({
 
       {!item && (
         <fieldset className="space-y-1.5">
-          <legend className="text-sm font-medium">Satuan pakai</legend>
+          <legend className="text-sm font-medium">Satuan terkecil yang dipakai resep</legend>
+          <p className="text-xs text-muted-foreground">Telur → butir, kopi sachet → sachet, beras/gula → gram, susu cair → ml. Tidak bisa diganti setelah disimpan.</p>
           <div className="flex flex-wrap gap-2">
             {UNITS.map((u) => (
-              <button key={u} type="button" aria-pressed={unit === u} onClick={() => setUnit(u)} className={`h-10 rounded-full border px-4 text-sm font-medium ${unit === u ? 'border-foreground bg-foreground text-background' : 'hover:bg-muted'}`}>{u}</button>
+              <button key={u} type="button" aria-pressed={unit === u} onClick={() => { setUnit(u); setPu(''); setPf('1') }} className={`flex h-auto min-h-10 flex-col items-start rounded-lg border px-3 py-1.5 text-left text-sm ${unit === u ? 'border-foreground bg-foreground text-background' : 'hover:bg-muted'}`}>
+                <span className="font-medium">{u}</span>
+                <span className={`text-[11px] ${unit === u ? 'opacity-80' : 'text-muted-foreground'}`}>{UNIT_HINT[u]}</span>
+              </button>
             ))}
-            <Input aria-label="Satuan lain" placeholder="lainnya…" value={custom ? unit : ''} onChange={(e) => setUnit(e.target.value)} maxLength={12} className="h-10 w-28 text-sm" />
+            <Input aria-label="Satuan lain" placeholder="lainnya…" value={custom ? unit : ''} onChange={(e) => { setUnit(e.target.value); setPu(''); setPf('1') }} maxLength={12} className="h-10 w-28 self-center text-sm" />
           </div>
         </fieldset>
       )}
@@ -503,30 +522,71 @@ export function IngredientPanel({
         </div>
       </section>
 
-      <div className="grid grid-cols-2 gap-3">
-        <label className="space-y-1.5">
-          <span className="block truncate text-sm font-medium">Harga per {activeUnit || 'satuan'}</span>
-          <CurrencyInput
-            decimals={costInputDecimals(activeUnit, item?.cost)}
-            value={cost}
-            onValueChange={setCost}
-            placeholder="contoh: 25.000"
-            className="h-11 text-base"
-          />
-          <span className="block text-xs text-muted-foreground">Modal per {activeUnit || 'satuan'}</span>
+      {/* Cara beli: dipilih, bukan diketik. Menentukan isi 1 kali "Barang masuk" dan harga per satuan pakai */}
+      <section className="space-y-3 rounded-xl border p-3">
+        <label className="block space-y-1.5">
+          <span className="block text-sm font-medium">Biasanya dibeli per</span>
+          <select
+            value={packSel}
+            onChange={(e) => {
+              const v = e.target.value
+              if (v === '') return choosePack('', 1)
+              if (v === '__other') return choosePack(preset || !pu.trim() ? 'kemasan' : pu, Number(pf) > 1 ? Number(pf) : 1)
+              const o = packs.find((x) => x.name === v)!
+              choosePack(o.name, o.fixed ?? o.def ?? 1)
+            }}
+            className="h-11 w-full rounded-lg border border-input bg-card px-3 text-base"
+          >
+            <option value="">{activeUnit || 'satuan'} (eceran, beli satuan)</option>
+            {packs.map((o) => (
+              <option key={o.name} value={o.name}>{o.label}{o.fixed ? ` = ${fmtQty(o.fixed)} ${activeUnit}` : o.example ? ` · mis. ${o.example}` : ''}</option>
+            ))}
+            <option value="__other">Lainnya (tulis sendiri)</option>
+          </select>
         </label>
-        <label className="space-y-1.5">
-          <span className="block truncate text-sm font-medium">Batas minimum</span>
-          <Input
-            inputMode="decimal"
-            value={min}
-            onChange={(e) => setMin(onlyNum(e.target.value))}
-            placeholder="contoh: 5"
-            className="h-11 text-base"
-          />
-          <span className="block text-xs text-muted-foreground">Peringatan jika ≤ ini</span>
-        </label>
-      </div>
+
+        {packSel === '__other' && (
+          <Input aria-label="Nama kemasan" placeholder="nama kemasan, mis. ember" value={pu} onChange={(e) => setPu(e.target.value)} maxLength={12} className="h-11 text-base" />
+        )}
+
+        {pu.trim() && (
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span>1 {pu.trim()} isi</span>
+            <Input
+              aria-label={`Isi 1 ${pu.trim()} dalam ${activeUnit}`}
+              inputMode="decimal"
+              value={pf}
+              readOnly={!!preset?.fixed}
+              onChange={(e) => setPf(onlyNum(e.target.value))}
+              className="h-10 w-24 text-right text-base tabular-nums read-only:bg-muted"
+            />
+            <span>{activeUnit}</span>
+          </div>
+        )}
+        {pu.trim() && factor > 1 && (
+          <p className="rounded-md bg-muted px-2.5 py-1.5 text-xs text-muted-foreground">
+            Contoh: barang masuk <strong className="text-foreground">2 {pu.trim()}</strong> = stok bertambah <strong className="text-foreground">{fmtQty(2 * factor)} {activeUnit}</strong>
+          </p>
+        )}
+
+        <div className="grid grid-cols-2 gap-3">
+          <label className="space-y-1.5">
+            <span className="block truncate text-sm font-medium">Harga beli 1 {basis}</span>
+            <CurrencyInput decimals={pu.trim() ? 0 : costInputDecimals(activeUnit, item?.cost)} value={price} onValueChange={setPrice} placeholder="contoh: 25.000" className="h-11 text-base" />
+            <span className="block text-xs text-muted-foreground">
+              {pu.trim() && factor > 1 && perUnit > 0 ? `= ${rupiah(Math.round(perUnit * 100) / 100)} per ${activeUnit} untuk modal resep` : 'Untuk menghitung modal per porsi'}
+            </span>
+          </label>
+          <label className="space-y-1.5">
+            <span className="block truncate text-sm font-medium">Ingatkan bila sisa ≤</span>
+            <div className="relative">
+              <Input inputMode="decimal" value={min} onChange={(e) => setMin(onlyNum(e.target.value))} placeholder="contoh: 5" className="h-11 pr-14 text-base" />
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">{activeUnit}</span>
+            </div>
+            <span className="block text-xs text-muted-foreground">Muncul tanda "Hampir habis"</span>
+          </label>
+        </div>
+      </section>
 
       <section className="overflow-hidden rounded-xl border">
         <button
@@ -536,7 +596,7 @@ export function IngredientPanel({
           className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left hover:bg-muted/50"
         >
           <div className="min-w-0">
-            <p className="text-sm font-medium">Satuan beli & barcode</p>
+            <p className="text-sm font-medium">Barcode kemasan</p>
             <p className="truncate text-xs text-muted-foreground">{advancedSummary || 'Opsional'}</p>
           </div>
           <ChevronDown className={`size-4 shrink-0 text-muted-foreground transition-transform ${showAdvanced ? 'rotate-180' : ''}`} aria-hidden />
@@ -544,21 +604,6 @@ export function IngredientPanel({
 
         {showAdvanced && (
           <div className="space-y-4 border-t p-3">
-            <div className="space-y-2">
-              <p className="text-sm font-medium">Satuan beli grosir <span className="font-normal text-muted-foreground">(opsional)</span></p>
-              <div className="grid grid-cols-2 gap-2.5">
-                <label className="space-y-1">
-                  <span className="block text-xs text-muted-foreground">Nama kemasan beli</span>
-                  <Input aria-label="Satuan beli" placeholder="mis. pack / kg" value={pu} onChange={(e) => setPu(e.target.value)} maxLength={12} className="h-10 text-sm" />
-                </label>
-                <label className="space-y-1">
-                  <span className="block text-xs text-muted-foreground">Isi 1 kemasan ({activeUnit || 'satuan'})</span>
-                  <Input aria-label={`Isi per satuan beli (${activeUnit})`} inputMode="decimal" placeholder="mis. 10" value={pf} onChange={(e) => setPf(onlyNum(e.target.value))} className="h-10 text-sm" />
-                </label>
-              </div>
-              <p className="text-xs text-muted-foreground">Kosongkan bila dibeli langsung per {activeUnit || 'satuan'}.</p>
-            </div>
-
             <div className="space-y-2">
               <p className="text-sm font-medium">Barcode kemasan <span className="font-normal text-muted-foreground">(opsional)</span></p>
               <BarcodeField onCode={(c) => setCodes((cs) => (cs.includes(c) ? cs : [...cs, c]))} placeholder="Scan atau ketik kode lalu Enter" />

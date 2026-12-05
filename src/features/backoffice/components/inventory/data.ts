@@ -94,3 +94,38 @@ export function locationsOf(items: Ingredient[]) {
 }
 /** Jumlah menu yang memakai bahan ini di resep. */
 export const recipeUseCount = (recipes: Recipe[], id: string) => new Set(recipes.filter((r) => r.ingredient_id === id).map((r) => r.product_id)).size
+
+/**
+ * Pilihan "dibeli per ..." untuk orang awam, sesuai satuan pakai bahan.
+ * `fixed`: isi pasti (1 kg = 1000 gram) jadi tidak perlu diisi; `def`: isi umum yang masih boleh diubah.
+ */
+export type PackOption = { name: string; label: string; fixed?: number; def?: number; example?: string }
+const BULK_G = /^(gram|gr|g)$/i
+const BULK_ML = /^(ml|mililiter)$/i
+export function packOptions(unit: string): PackOption[] {
+  const u = unit.trim()
+  if (BULK_G.test(u))
+    return [
+      { name: 'kg', label: 'kg (kilogram)', fixed: 1000 },
+      { name: 'ons', label: 'ons', fixed: 100 },
+      { name: 'karung', label: 'karung', def: 25000, example: 'beras 25 kg' },
+      { name: 'bungkus', label: 'bungkus / pak', def: 1000, example: 'gula 1 kg' },
+      { name: 'kaleng', label: 'kaleng', def: 800, example: 'susu bubuk 800 g' },
+    ]
+  if (BULK_ML.test(u))
+    return [
+      { name: 'liter', label: 'liter', fixed: 1000 },
+      { name: 'botol', label: 'botol', def: 1000, example: 'sirup 1 liter' },
+      { name: 'kotak', label: 'kotak / karton', def: 1000, example: 'susu UHT 1 liter' },
+      { name: 'galon', label: 'galon', def: 19000 },
+      { name: 'jeriken', label: 'jeriken', def: 5000, example: 'minyak 5 liter' },
+    ]
+  return [
+    { name: 'tray', label: 'tray / rak (telur)', def: 30 },
+    { name: 'renceng', label: 'renceng (sachet)', def: 10, example: 'kopi / susu sachet' },
+    { name: 'lusin', label: 'lusin', fixed: 12 },
+    { name: 'pak', label: 'pak / bungkus', def: 10 },
+    { name: 'dus', label: 'dus / karton', def: 24 },
+    { name: 'kodi', label: 'kodi', fixed: 20 },
+  ]
+}
