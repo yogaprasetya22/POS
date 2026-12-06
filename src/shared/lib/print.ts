@@ -753,7 +753,7 @@ export function serialError(e: unknown): string {
   if (name === 'NotFoundError' || /No port selected/i.test(msg)) return 'Pemilihan printer dibatalkan. Tekan lagi lalu pilih printer di daftar.'
   if (name === 'SecurityError') return 'Browser memblokir akses printer. Buka lewat https atau localhost, dan izinkan akses perangkat.'
   if (name === 'NetworkError' || /Failed to open/i.test(msg))
-    return 'Printer tidak bisa dibuka. Biasanya karena: (1) printer dipakai tab/aplikasi lain (tutup tab Rasco lain, RawBT, atau aplikasi printer), (2) printer Bluetooth masih tersambung ke HP/perangkat lain (putuskan dulu, printer Bluetooth hanya bisa satu sambungan), atau printer mati/kabel longgar (nyalakan ulang printer), (3) masih gagal: tekan "Lupakan printer" lalu pasangkan ulang.'
+    return 'Printer tidak bisa dibuka. Cek dulu: Bluetooth laptop/HP menyala dan printer menyala. Penyebab lain: (1) printer dipakai tab/aplikasi lain (tutup tab Rasco lain, RawBT, atau aplikasi printer), (2) printer Bluetooth masih tersambung ke HP/perangkat lain (putuskan dulu, printer Bluetooth hanya bisa satu sambungan), atau printer mati/kabel longgar (nyalakan ulang printer), (3) masih gagal: tekan "Lupakan printer" lalu pasangkan ulang.'
   if (/disconnected|device has been lost/i.test(msg)) return 'Printer terputus saat mencetak. Periksa kabel, lalu cetak ulang.'
   return msg || 'Printer serial gagal'
 }
