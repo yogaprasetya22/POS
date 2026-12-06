@@ -16,8 +16,9 @@ import { BuyerTemplatePicker, LogoPicker, StoreIdentity, ThemePicker } from './b
 import { CashFloatSettings } from './cash-float-settings'
 import { KitchenSettings } from './kitchen-settings'
 import { PrinterCalibration } from './printer-calibration'
+import { BtPrinterPicker } from './bt-printer-picker'
 import { getLogoMode, LOGO_MODES, setLogoMode } from '@shared/lib/receipt-logo'
-import { LOGO_SIZES, RECEIPT_TEMPLATES, getLogoPct, getPaperChars, getReceiptTemplate, previewReceipt, setLogoPct, setPaperChars, setReceiptTemplate } from '@shared/lib/print'
+import { isCapacitorNative, LOGO_SIZES, RECEIPT_TEMPLATES, getLogoPct, getPaperChars, getReceiptTemplate, previewReceipt, setLogoPct, setPaperChars, setReceiptTemplate } from '@shared/lib/print'
 import { loadLogo } from '@shared/lib/receipt-logo'
 import { useStoreConfig } from '@shared/lib/store-config'
 import { supabase } from '@shared/lib/supabase'
@@ -419,6 +420,7 @@ export function StoreTab({ store, run, fail }: Props) {
             <aside className="xl:sticky xl:top-4 xl:self-start">
               <ThermalPaper lines={receiptLines} chars={paper} logo={config?.logo} logoPct={logoPct} />
               <p className="mt-2 text-center text-xs text-muted-foreground">Pratinjau dari perintah printer yang sebenarnya (contoh isi)</p>
+              {isCapacitorNative() && <BtPrinterPicker />}
               <PrinterCalibration chars={paper} onChars={setPaper} store={sampleStore} />
             </aside>
           </div>

@@ -1,4 +1,5 @@
 import ReceiptPrinterEncoder from '@point-of-sale/receipt-printer-encoder'
+import { registerPlugin } from '@capacitor/core'
 import { PAYMENT_LABEL, type Order } from '@shared/types/contracts'
 import { toPreview, type PreviewLine } from './print-preview'
 import { loadLogo, logoAt, paperDots, type LogoPixels } from './receipt-logo'
@@ -673,7 +674,7 @@ export const previewKitchenTicket = (order: Order, width: number = getPaperChars
 type SerialPortLike = { forget?(): Promise<void>; open(o: { baudRate: number }): Promise<void>; close(): Promise<void>; writable: WritableStream<Uint8Array> | null; readable?: ReadableStream<Uint8Array> | null }
 type SerialLike = { getPorts(): Promise<SerialPortLike[]>; requestPort(): Promise<SerialPortLike> }
 
-export type PrintResult = { ok: true; via: 'serial' | 'rawbt' } | { ok: false; error: string }
+export type PrintResult = { ok: true; via: 'serial' | 'rawbt' | 'bluetooth' } | { ok: false; error: string }
 
 export function hasWebSerialSupport(): boolean {
   return typeof navigator !== 'undefined' && Boolean((navigator as unknown as { serial?: SerialLike }).serial)
@@ -757,8 +758,47 @@ export function serialError(e: unknown): string {
   return msg || 'Printer serial gagal'
 }
 
+// --- Aplikasi Android (APK): Bluetooth bawaan lewat plugin native RascoPrinter, tanpa RawBT ---
+type BtDevice = { name: string; address: string; printer: boolean }
+const NativePrinter = registerPlugin<{
+  listPaired(): Promise<{ devices: BtDevice[] }>
+  print(o: { address: string; data: string }): Promise<void>
+  disconnect(): Promise<void>
+}>('RascoPrinter')
+export type BtPrinter = { name: string; address: string }
+export const getBtPrinter = (): BtPrinter | null => {
+  try { return JSON.parse(localStorage.getItem('pos_bt_printer') || 'null') } catch { return null }
+}
+export const setBtPrinter = (p: BtPrinter | null) => {
+  try { if (p) localStorage.setItem('pos_bt_printer', JSON.stringify(p)); else localStorage.removeItem('pos_bt_printer') } catch { /* penyimpanan tidak tersedia */ }
+}
+/** Daftar perangkat Bluetooth yang sudah di-pair di HP (printer di atas). */
+export async function listBtPrinters(): Promise<BtDevice[]> {
+  const { devices } = await NativePrinter.listPaired()
+  return [...devices].sort((a, b) => Number(b.printer) - Number(a.printer) || a.name.localeCompare(b.name))
+}
+const toBase64 = (data: Uint8Array) => {
+  let bin = ''
+  for (let i = 0; i < data.length; i += 0x8000) bin += String.fromCharCode(...data.subarray(i, i + 0x8000))
+  return btoa(bin)
+}
+let btQueue: Promise<unknown> = Promise.resolve()
+async function sendNative(data: Uint8Array): Promise<PrintResult> {
+  const p = getBtPrinter()
+  if (!p) return { ok: false, error: 'Printer belum dipilih. Buka Pengaturan → Struk → Printer Bluetooth, lalu pilih printer.' }
+  const job = btQueue.then(() => NativePrinter.print({ address: p.address, data: toBase64(data) }))
+  btQueue = job.catch(() => undefined)
+  try {
+    await job
+    return { ok: true, via: 'bluetooth' }
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : 'Printer Bluetooth gagal' }
+  }
+}
+
 /** Kirim byte ESC/POS: Web Serial (Chrome/Edge desktop & Android) lalu RawBT (Android). Safari/iPad tidak mendukung keduanya. */
 export async function sendToPrinter(data: Uint8Array, opts: { auto?: boolean } = {}): Promise<PrintResult> {
+  if (isCapacitorNative()) return sendNative(data)
   const serial = (navigator as unknown as { serial?: SerialLike }).serial
   if (serial) {
     try {
@@ -790,6 +830,7 @@ export async function sendToPrinter(data: Uint8Array, opts: { auto?: boolean } =
 
 /** Pasangkan printer sekali (wajib dari klik). Setelahnya cetak otomatis jalan tanpa dialog. */
 export async function pairPrinter(): Promise<PrintResult> {
+  if (isCapacitorNative()) return getBtPrinter() ? { ok: true, via: 'bluetooth' } : { ok: false, error: 'Pilih printer di Pengaturan → Struk → Printer Bluetooth.' }
   const serial = (navigator as unknown as { serial?: SerialLike }).serial
   if (!serial) return { ok: false, error: 'Browser ini tidak mendukung Web Serial. Pakai Chrome/Edge di komputer atau Android.' }
   try {
@@ -852,6 +893,7 @@ export async function forgetPrinter(): Promise<boolean> {
 }
 
 export const hasPairedPrinter = async () => {
+  if (isCapacitorNative()) return !!getBtPrinter()
   const serial = (navigator as unknown as { serial?: SerialLike }).serial
   return !!serial && (await serial.getPorts()).length > 0
 }
