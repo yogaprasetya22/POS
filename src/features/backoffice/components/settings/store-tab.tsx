@@ -16,6 +16,7 @@ import { BuyerTemplatePicker, LogoPicker, StoreIdentity, ThemePicker } from './b
 import { CashFloatSettings } from './cash-float-settings'
 import { KitchenSettings } from './kitchen-settings'
 import { PrinterCalibration } from './printer-calibration'
+import { getLogoMode, LOGO_MODES, setLogoMode } from '@shared/lib/receipt-logo'
 import { LOGO_SIZES, RECEIPT_TEMPLATES, getLogoPct, getPaperChars, getReceiptTemplate, previewReceipt, setLogoPct, setPaperChars, setReceiptTemplate } from '@shared/lib/print'
 import { loadLogo } from '@shared/lib/receipt-logo'
 import { useStoreConfig } from '@shared/lib/store-config'
@@ -133,6 +134,7 @@ export function StoreTab({ store, run, fail }: Props) {
   const [paper, setPaper] = useState<number>(getPaperChars())
   const [logoPct, setLogoPctState] = useState<number>(getLogoPct())
   const [tpl, setTpl] = useState(getReceiptTemplate())
+  const [logoMode, setLogoModeState] = useState(getLogoMode())
   const [pin, setPin] = useState('')
   const [copied, setCopied] = useState(false)
 
@@ -224,7 +226,7 @@ export function StoreTab({ store, run, fail }: Props) {
   const tplLines = useMemo(
     () => Object.fromEntries(RECEIPT_TEMPLATES.map((t) => [t.id, previewReceipt(sampleOrder, sampleStore, paper, t.id)])),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- logoReady/logoPct: bangun ulang setelah logo siap/diubah
-    [sampleOrder, sampleStore, paper, logoReady, logoPct],
+    [sampleOrder, sampleStore, paper, logoReady, logoPct, logoMode],
   )
   const receiptLines = tplLines[tpl]
 
@@ -389,6 +391,17 @@ export function StoreTab({ store, run, fail }: Props) {
                       />
                       <span className="w-12 text-right text-sm font-semibold tabular-nums">{logoPct}%</span>
                     </div>
+                  </div>
+                </Row>
+              )}
+              {config?.logo && (
+                <Row label="Tampilan logo" hint="Bila bintik/garis putih di logo tertutup saat dicetak, pilih Perjelas detail atau Balik warna.">
+                  <div className="grid grid-cols-3 gap-2">
+                    {LOGO_MODES.map((m) => (
+                      <Button key={m.id} type="button" variant={logoMode === m.id ? 'default' : 'outline'} className="h-11 px-2" onClick={() => { setLogoModeState(m.id); setLogoMode(m.id) }}>
+                        {m.label}
+                      </Button>
+                    ))}
                   </div>
                 </Row>
               )}

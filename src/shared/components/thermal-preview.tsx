@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
 import type { PreviewLine } from '@shared/lib/print-preview'
 import { getLogoPct } from '@shared/lib/print'
-import { logoAt, paperDots } from '@shared/lib/receipt-logo'
+import { logoAt, logoUrlAt, paperDots } from '@shared/lib/receipt-logo'
 
 /**
  * Kertas thermal tiruan. Isinya dibaca dari perintah ESC/POS yang sama dengan yang dikirim ke printer,
@@ -21,7 +21,7 @@ export function ThermalPaper({ lines, chars, logo, logoPct = getLogoPct() }: { l
               {l.invert ? <span className="bg-black text-white">{l.text}</span> : l.text || ' '}
             </div>
           ) : l.kind === 'image' && logo ? (
-            <img key={i} src={logo} alt="Logo toko" style={{ width: logoWidth }} className="mx-auto mb-2 transition-[width] duration-300 [image-rendering:pixelated]" />
+            <img key={i} src={logoUrlAt(logo, logoPct, chars) ?? logo} alt="Logo toko" style={{ width: logoWidth }} className="mx-auto mb-2 transition-[width] duration-300 [image-rendering:pixelated]" />
           ) : l.kind === 'qrcode' && l.value ? (
             <QrImg key={i} value={l.value} />
           ) : (
