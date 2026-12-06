@@ -26,6 +26,7 @@ export function Receipt({ order, store, onClose }: { order: Order; store: Receip
   const [previewOpen, setPreviewOpen] = useState(false)
   const [kitchenBusy, setKitchenBusy] = useState(false)
   const autoDone = useRef<string | null>(null)
+  const [autoMsg, setAutoMsg] = useState('')
 
   const toKitchen = async (auto = false) => {
     setKitchenBusy(true)
@@ -40,12 +41,22 @@ export function Receipt({ order, store, onClose }: { order: Order; store: Receip
     if (autoDone.current === order.id) return
     autoDone.current = order.id
     const after = getAfterPay()
+    if (!after.struk && !after.dapur) return
     void (async () => {
+      const done: string[] = []
       if (after.struk) {
+        setAutoMsg('Mencetak struk…')
         const r = await sendToPrinter(escposReceipt(order, store), { role: 'kasir', auto: true })
-        if (!r.ok) toast.error(`Struk: ${r.error}`)
+        if (r.ok) done.push('struk')
+        else toast.error(`Struk: ${r.error}`)
       }
-      if (after.dapur) await toKitchen(true)
+      if (after.dapur) {
+        setAutoMsg('Mengirim tiket ke dapur…')
+        const r = await sendToPrinter(escposKitchenTicket(order), { role: 'dapur', auto: true })
+        if (r.ok) done.push('tiket dapur')
+        else toast.error(`Dapur: ${r.error}`)
+      }
+      setAutoMsg(done.length ? `✓ ${done.join(' & ')} sudah dicetak otomatis` : 'Cetak otomatis gagal, pakai tombol di bawah')
     })()
     // eslint-disable-next-line react-hooks/exhaustive-deps -- hanya saat pesanan berganti
   }, [order.id])
@@ -110,6 +121,7 @@ export function Receipt({ order, store, onClose }: { order: Order; store: Receip
           <p className="hidden pt-2 text-center print:block">{store.footer || 'Terima kasih!'}</p>
         </div>
 
+        {autoMsg && <p className="text-center text-xs text-muted-foreground print:hidden" aria-live="polite">{autoMsg}</p>}
         <div className="grid grid-cols-2 gap-3 print:hidden">
           <Button variant="outline" size="lg" className="h-12 px-2 text-sm" onClick={() => setPreviewOpen(true)}>
             <Printer /> Cetak struk

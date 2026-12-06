@@ -805,7 +805,7 @@ async function sendNative(data: Uint8Array, role: PrinterRole): Promise<PrintRes
 /** Kirim byte ESC/POS: Web Serial (Chrome/Edge desktop & Android) lalu RawBT (Android). Safari/iPad tidak mendukung keduanya. */
 /** Setelah pembayaran: cetak otomatis struk (printer kasir) dan/atau tiket (printer dapur). Per perangkat. */
 export const getAfterPay = () => {
-  try { return { struk: localStorage.getItem('pos_after_pay_struk') === '1', dapur: localStorage.getItem('pos_after_pay_dapur') === '1' } } catch { return { struk: false, dapur: false } }
+  try { return { struk: localStorage.getItem('pos_after_pay_struk') !== '0', dapur: localStorage.getItem('pos_after_pay_dapur') !== '0' } } catch { return { struk: true, dapur: true } }
 }
 export const setAfterPay = (k: 'struk' | 'dapur', v: boolean) => {
   try { localStorage.setItem(`pos_after_pay_${k}`, v ? '1' : '0') } catch { /* penyimpanan tidak tersedia */ }
