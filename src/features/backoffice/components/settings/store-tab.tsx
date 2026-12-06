@@ -392,24 +392,6 @@ export function StoreTab({ store, run, fail }: Props) {
                   </div>
                 </Row>
               )}
-              <Row label="Gaya struk" hint="Ketuk salah satu. Hanya untuk perangkat ini.">
-                <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3">
-                  {RECEIPT_TEMPLATES.map((t) => (
-                    <button
-                      key={t.id} type="button" aria-pressed={tpl === t.id} aria-label={`Gaya ${t.label}`}
-                      onClick={() => { setTpl(t.id); setReceiptTemplate(t.id) }}
-                      className="group min-w-0 text-left"
-                    >
-                      <div className={`h-52 w-full overflow-hidden rounded-lg border-2 bg-muted/40 p-1.5 transition-colors ${tpl === t.id ? 'border-primary' : 'border-transparent group-hover:border-border'}`}>
-                        <div className="pointer-events-none w-[250%] origin-top-left scale-[0.4]">
-                          <ThermalPaper lines={tplLines[t.id]} chars={paper} logo={config?.logo} logoPct={logoPct} />
-                        </div>
-                      </div>
-                      <span className={`mt-1.5 block text-center text-sm ${tpl === t.id ? 'font-semibold' : ''}`}>{t.label}</span>
-                    </button>
-                  ))}
-                </div>
-              </Row>
               <Row label="Lebar kertas printer" hint="Hanya untuk perangkat ini.">
                 <div className="grid grid-cols-2 gap-2">
                   {([32, 48] as const).map((n) => (
@@ -427,6 +409,25 @@ export function StoreTab({ store, run, fail }: Props) {
               <PrinterCalibration chars={paper} onChars={setPaper} store={sampleStore} />
             </aside>
           </div>
+          <SectionCard title="Gaya struk" hint="Ketuk salah satu. Berlaku untuk perangkat ini.">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] sm:gap-4">
+              {RECEIPT_TEMPLATES.map((t) => (
+                <button
+                  key={t.id} type="button" aria-pressed={tpl === t.id} aria-label={`Gaya ${t.label}`}
+                  onClick={() => { setTpl(t.id); setReceiptTemplate(t.id) }}
+                  className="group min-w-0 text-left"
+                >
+                  <div className={`h-72 w-full overflow-hidden rounded-xl border-2 bg-muted/50 p-2 transition-colors sm:h-[26rem] ${tpl === t.id ? 'border-primary ring-2 ring-primary/20' : 'border-transparent group-hover:border-border'}`}>
+                    <div className="pointer-events-none w-[200%] origin-top-left scale-50 sm:w-[166%] sm:scale-[0.6]">
+                      <ThermalPaper lines={tplLines[t.id]} chars={paper} logo={config?.logo} logoPct={logoPct} />
+                    </div>
+                  </div>
+                  <span className={`mt-2 block text-center text-sm sm:text-base ${tpl === t.id ? 'font-semibold text-primary' : ''}`}>{t.label}</span>
+                  <span className="block text-center text-xs text-muted-foreground">{t.hint}</span>
+                </button>
+              ))}
+            </div>
+          </SectionCard>
         </TabsContent>
 
         {/* ===== Warna aplikasi ===== */}
