@@ -689,8 +689,10 @@ async function openPort(port: SerialPortLike) {
     await port.open({ baudRate: getBaudRate() })
   } catch (e) {
     if (e instanceof Error && e.name === 'InvalidStateError') return // sudah terbuka
-    // sering terjadi sesaat setelah cabut-colok / cetakan sebelumnya baru ditutup: coba lagi sekali
-    await wait(400)
+    // port bisa masih "terbuka" di halaman ini tanpa aliran tulis (mis. setelah muat ulang kode / cetakan sebelumnya gagal):
+    // tutup paksa dulu, lalu coba lagi
+    try { await port.close() } catch { /* memang belum terbuka */ }
+    await wait(500)
     await port.open({ baudRate: getBaudRate() })
   }
 }
