@@ -390,6 +390,20 @@ function buildTestPage(columns: number, store?: ReceiptStore) {
   e.align('center').line('Potong di bawah garis ini')
   return e.cut('partial')
 }
+/** Pilihan lebar untuk cek berpanduan: kasir memilih baris terpanjang yang masih utuh dalam satu baris. */
+export const WIDTH_CHOICES = [{ key: 'A', chars: 32 }, { key: 'B', chars: 42 }, { key: 'C', chars: 48 }] as const
+export const widthLine = (key: string, n: number) => (key + ' ' + '1234567890'.repeat(5)).slice(0, n - 1) + '|'
+
+/** Lembar cek lebar: tiap baris berlabel, panjangnya pas 32/42/48 karakter. Dibuat selebar 48 agar tidak dibungkus encoder. */
+function buildWidthTest() {
+  const e = encoder(48).initialize()
+  e.align('left').bold(true).line('CEK LEBAR KERTAS').bold(false)
+  e.line('Pilih huruf baris terpanjang').line('yang masih utuh dalam 1 baris.').line(' ')
+  for (const c of WIDTH_CHOICES) e.line(widthLine(c.key, c.chars)).line(' ')
+  return e.cut('partial')
+}
+export const escposWidthTest = () => buildWidthTest().encode()
+
 export const escposTestPage = (width: number = getPaperChars(), store?: ReceiptStore) => buildTestPage(width, store).encode()
 export const previewTestPage = (width: number = getPaperChars(), store?: ReceiptStore) => toPreview(buildTestPage(width, store).encode('lines'))
 
@@ -402,7 +416,7 @@ export const previewReceipt = (order: Order, store: ReceiptStore, width: number 
 export const previewKitchenTicket = (order: Order, width: number = getPaperChars()) => toPreview(buildKitchenTicket(order, width).encode('lines'))
 
 // --- Pengiriman ke printer ---
-type SerialPortLike = { open(o: { baudRate: number }): Promise<void>; close(): Promise<void>; writable: WritableStream<Uint8Array> | null }
+type SerialPortLike = { open(o: { baudRate: number }): Promise<void>; close(): Promise<void>; writable: WritableStream<Uint8Array> | null; readable?: ReadableStream<Uint8Array> | null }
 type SerialLike = { getPorts(): Promise<SerialPortLike[]>; requestPort(): Promise<SerialPortLike> }
 
 export type PrintResult = { ok: true; via: 'serial' | 'rawbt' } | { ok: false; error: string }
@@ -463,6 +477,45 @@ export async function pairPrinter(): Promise<PrintResult> {
     return { ok: true, via: 'serial' }
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : 'Pemasangan dibatalkan' }
+  }
+}
+
+/**
+ * Coba baca nama model printer USB (perintah ESC/POS GS I 67). Hanya printer yang sudah dipasangkan, tanpa dialog.
+ * Nama mengandung "80" → 48 karakter, "58" → 32. Banyak printer murah tidak menjawab: hasilnya null, pakai cek berpanduan.
+ */
+export async function detectPaperChars(): Promise<{ chars: number; model: string } | null> {
+  const serial = (navigator as unknown as { serial?: SerialLike }).serial
+  const port = serial && (await serial.getPorts())[0]
+  if (!port) return null
+  try {
+    await port.open({ baudRate: getBaudRate() })
+    const w = port.writable!.getWriter()
+    await w.write(new Uint8Array([0x1d, 0x49, 0x43]))
+    w.releaseLock()
+    const r = port.readable?.getReader()
+    let model = ''
+    if (r) {
+      const timer = setTimeout(() => void r.cancel(), 800)
+      try {
+        for (;;) {
+          const { value, done } = await r.read()
+          if (done || !value) break
+          model += String.fromCharCode(...value)
+          if (value.includes(0)) break
+        }
+      } catch { /* tidak menjawab */ }
+      clearTimeout(timer)
+      r.releaseLock()
+    }
+    await port.close()
+    model = model.replace(/[^\x20-\x7e]/g, '').replace(/^_/, '').trim()
+    if (/80/.test(model)) return { chars: 48, model }
+    if (/58/.test(model)) return { chars: 32, model }
+    return null
+  } catch {
+    try { await port.close() } catch { /* sudah tertutup */ }
+    return null
   }
 }
 

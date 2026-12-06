@@ -5,7 +5,7 @@ import { Button } from '@shared/components/ui/button'
 import { Input } from '@shared/components/ui/input'
 import {
   BAUD_RATES, CHAR_WIDTHS, PRINTER_LIMITS, escposTestPage, getBaudRate, getFeedBeforeCut, previewTestPage,
-  sendToPrinter, setBaudRate, setFeedBeforeCut, setPaperChars, type ReceiptStore,
+  sendToPrinter, setBaudRate, WIDTH_CHOICES, widthLine, escposWidthTest, detectPaperChars, setFeedBeforeCut, setPaperChars, type ReceiptStore,
 } from '@shared/lib/print'
 
 const clamp = (n: number, [min, max]: readonly [number, number]) => Math.min(max, Math.max(min, Math.round(n) || min))
@@ -18,6 +18,21 @@ export function PrinterCalibration({ chars, onChars, store }: { chars: number; o
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const [showTest, setShowTest] = useState(false)
+  const [asking, setAsking] = useState(false)
+
+  const findWidth = async () => {
+    setBusy(true); setMsg(''); setErr(''); setAsking(false)
+    const found = await detectPaperChars()
+    if (found) {
+      changeChars(found.chars)
+      setBusy(false)
+      return setMsg(`Terdeteksi printer ${found.model}: ${found.chars === 48 ? '80 mm' : '58 mm'} (${found.chars} karakter).`)
+    }
+    const r = await sendToPrinter(escposWidthTest())
+    setBusy(false)
+    if (r.ok) setAsking(true)
+    else setErr(r.error)
+  }
 
   const changeChars = (v: number) => {
     onChars(v)
@@ -39,6 +54,27 @@ export function PrinterCalibration({ chars, onChars, store }: { chars: number; o
       <div>
         <h3 className="font-semibold">Kalibrasi printer</h3>
         <p className="text-xs text-muted-foreground">Berlaku untuk perangkat ini saja. Cetak tes dulu, lalu sesuaikan.</p>
+      </div>
+
+      <div className="space-y-2 rounded-lg bg-muted p-3">
+        <Button type="button" variant="outline" className="h-11 w-full bg-card" disabled={busy} onClick={findWidth}>
+          {busy ? 'Memeriksa printer…' : 'Bantu tentukan lebar kertas'}
+        </Button>
+        {asking && (
+          <div className="space-y-2">
+            <p className="text-sm font-medium">Baris mana yang paling panjang tapi masih utuh dalam satu baris?</p>
+            <div className="grid grid-cols-3 gap-2">
+              {WIDTH_CHOICES.map((c) => (
+                <Button key={c.key} type="button" variant={chars === c.chars ? 'default' : 'outline'} className="h-14 flex-col gap-0 bg-card"
+                  onClick={() => { changeChars(c.chars); setAsking(false); setMsg(`Lebar disimpan: ${c.chars} karakter (${c.chars >= 42 ? '80 mm' : '58 mm'}).`) }}>
+                  <span className="text-lg font-semibold">{c.key}</span>
+                  <span className="text-[11px] font-normal opacity-70">{c.chars >= 42 ? '80 mm' : '58 mm'}</span>
+                </Button>
+              ))}
+            </div>
+            <p className="truncate font-mono text-[10px] text-muted-foreground">Contoh baris A: {widthLine('A', 32)}</p>
+          </div>
+        )}
       </div>
 
       <label className="block space-y-1">
