@@ -347,14 +347,14 @@ export function StoreTab({ store, run, fail }: Props) {
                 </Row>
               )}
               <Row label="Gaya struk" hint="Ketuk salah satu. Hanya untuk perangkat ini.">
-                <div className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-2">
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3">
                   {RECEIPT_TEMPLATES.map((t) => (
                     <button
                       key={t.id} type="button" aria-pressed={tpl === t.id} aria-label={`Gaya ${t.label}`}
                       onClick={() => { setTpl(t.id); setReceiptTemplate(t.id) }}
-                      className="group shrink-0 snap-start text-left"
+                      className="group min-w-0 text-left"
                     >
-                      <div className={`h-60 w-40 overflow-hidden rounded-lg border-2 bg-muted/40 p-1.5 transition-colors ${tpl === t.id ? 'border-primary' : 'border-transparent group-hover:border-border'}`}>
+                      <div className={`h-52 w-full overflow-hidden rounded-lg border-2 bg-muted/40 p-1.5 transition-colors ${tpl === t.id ? 'border-primary' : 'border-transparent group-hover:border-border'}`}>
                         <div className="pointer-events-none w-[250%] origin-top-left scale-[0.4]">
                           <ThermalPaper lines={tplLines[t.id]} chars={paper} logo={config?.logo} logoPct={logoPct} />
                         </div>
