@@ -680,6 +680,10 @@ export function isCapacitorNative(): boolean {
 
 // Satu antrean tulis: dua cetakan beruntun (struk + tiket dapur) tidak saling berebut port.
 let serialQueue: Promise<unknown> = Promise.resolve()
+const openPorts = new Set<SerialPortLike>()
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', () => { for (const p of openPorts) void p.close().catch(() => undefined) })
+}
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
 async function openPort(port: SerialPortLike) {
@@ -689,11 +693,19 @@ async function openPort(port: SerialPortLike) {
     await port.open({ baudRate: getBaudRate() })
   } catch (e) {
     if (e instanceof Error && e.name === 'InvalidStateError') return // sudah terbuka
-    // port bisa masih "terbuka" di halaman ini tanpa aliran tulis (mis. setelah muat ulang kode / cetakan sebelumnya gagal):
-    // tutup paksa dulu, lalu coba lagi
-    try { await port.close() } catch { /* memang belum terbuka */ }
-    await wait(500)
-    await port.open({ baudRate: getBaudRate() })
+    // Bluetooth (rfcomm) butuh waktu menyambung ulang setelah ditutup: tutup paksa sisa sambungan, lalu coba beberapa kali
+    let last: unknown = e
+    for (const ms of [600, 1200, 2500]) {
+      try { await port.close() } catch { /* memang belum terbuka */ }
+      await wait(ms)
+      try {
+        await port.open({ baudRate: getBaudRate() })
+        return
+      } catch (err) {
+        last = err
+      }
+    }
+    throw last
   }
 }
 
@@ -708,11 +720,17 @@ function writeSerial(port: SerialPortLike, data: Uint8Array) {
         if (data.length > 2048) await wait(15)
       }
       await w.ready
-    } finally {
+    } catch (err) {
+      // sambungan putus di tengah jalan: tutup supaya cetakan berikutnya membuka ulang dari awal
       w.releaseLock()
+      openPorts.delete(port)
+      try { await port.close() } catch { /* sudah tertutup */ }
+      throw err
     }
-    await wait(150)
-    try { await port.close() } catch { /* biarkan terbuka bila sedang dipakai */ }
+    w.releaseLock()
+    // Sengaja TIDAK ditutup: printer Bluetooth sering gagal dibuka ulang dalam hitungan detik setelah ditutup.
+    // Port tetap terbuka selama halaman ini hidup dan dilepas saat halaman ditutup.
+    openPorts.add(port)
   })
   serialQueue = job.catch(() => undefined)
   return job
@@ -801,7 +819,7 @@ export async function detectPaperChars(): Promise<{ chars: number; model: string
       clearTimeout(timer)
       r.releaseLock()
     }
-    await port.close()
+    openPorts.add(port) // biarkan terbuka untuk cetakan berikutnya
     model = model.replace(/[^\x20-\x7e]/g, '').replace(/^_/, '').trim()
     if (/80/.test(model)) return { chars: 48, model }
     if (/58/.test(model)) return { chars: 32, model }
@@ -817,6 +835,7 @@ export async function forgetPrinter(): Promise<boolean> {
   const serial = (navigator as unknown as { serial?: SerialLike }).serial
   if (!serial) return false
   for (const p of await serial.getPorts()) {
+    openPorts.delete(p)
     try { await p.close() } catch { /* belum terbuka */ }
     try { await p.forget?.() } catch { /* browser lama */ }
   }
