@@ -6,7 +6,8 @@ import { rupiah, timeJakarta } from './utils'
 
 /** Info toko untuk kepala/kaki struk. */
 /** logo: data URL dari pengaturan toko; dicetak bila pikselnya sudah dimuat (loadLogo). */
-export type ReceiptStore = { name: string; address?: string; footer?: string; logo?: string }
+export type ReceiptInfo = { wifi_name?: string; wifi_pass?: string; wifi_qr?: boolean; note?: string }
+export type ReceiptStore = { name: string; address?: string; footer?: string; logo?: string; info?: ReceiptInfo }
 
 const num = (key: string, fallback: number, min: number, max: number) => {
   try {
@@ -53,11 +54,21 @@ export const RECEIPT_TEMPLATES = [
   { id: 'minimal', label: 'Minimal', hint: 'Tanpa garis, banyak ruang kosong' },
   { id: 'hemat', label: 'Hemat kertas', hint: 'Paling pendek, info dalam satu baris' },
   { id: 'antrean', label: 'Antrean besar', hint: 'Nomor antrean besar untuk dipanggil' },
-  { id: 'tabel', label: 'Tabel', hint: 'Kolom Qty, Item, Jumlah seperti nota' },
   { id: 'faktur', label: 'Nota resmi', hint: 'Judul nota, nomor, cocok untuk reimburse' },
   { id: 'tebal', label: 'Tebal', hint: 'Huruf tebal, jelas di kertas pudar' },
-  { id: 'dekoratif', label: 'Dekoratif', hint: 'Hiasan bintang, cocok untuk kafe' },
   { id: 'sapaan', label: 'Sapaan', hint: 'Menyapa nama pembeli, terasa akrab' },
+  { id: 'modern_gelap', label: 'Modern gelap', hint: 'Judul & total di blok hitam' },
+  { id: 'modern_ringkas', label: 'Modern ringkas', hint: 'Gaya modern, lebih pendek' },
+  { id: 'total_atas', label: 'Total di atas', hint: 'Jumlah bayar langsung terlihat' },
+  { id: 'lunas', label: 'Stempel lunas', hint: 'Cap LUNAS besar di tengah' },
+  { id: 'elegan', label: 'Elegan', hint: 'Nama berjarak, garis tipis' },
+  { id: 'bistro', label: 'Bistro', hint: 'Rata tengah, garis ganda' },
+  { id: 'kafe', label: 'Kafe', hint: 'Nomor pesanan di blok hitam' },
+  { id: 'garis_tipis', label: 'Garis tipis', hint: 'Lega, satu garis pemisah' },
+  { id: 'toko', label: 'Toko', hint: 'Harga satuan & jumlah barang' },
+  { id: 'antrean_gelap', label: 'Antrean gelap', hint: 'Nomor antrean di blok hitam' },
+  { id: 'garis_bawah', label: 'Judul bergaris', hint: 'Judul bagian bergaris bawah' },
+  { id: 'mewah', label: 'Mewah', hint: 'Nama besar, total blok hitam' },
 ] as const
 export type ReceiptTemplate = (typeof RECEIPT_TEMPLATES)[number]['id']
 export const getReceiptTemplate = (): ReceiptTemplate => {
@@ -142,6 +153,7 @@ function buildModern(order: Order, store: ReceiptStore, columns: number) {
   const pay = payRows(order)
   if (pay.length) rows(e, columns, pay)
   if (order.points_earned > 0) e.line(`Poin didapat: +${order.points_earned}`)
+  extras(e, columns, store)
   e.line(' ').align('center').line(store.footer || 'Terima kasih!')
   return e.cut('partial')
 }
@@ -159,6 +171,7 @@ function buildMinimal(order: Order, store: ReceiptStore, columns: number) {
   const pay = payRows(order)
   if (pay.length) rows(e, columns, pay)
   if (order.points_earned > 0) e.line(`Poin didapat: +${order.points_earned}`)
+  extras(e, columns, store)
   e.line(' ').align('center').line(store.footer || 'Terima kasih!')
   return e.cut('partial')
 }
@@ -180,6 +193,7 @@ function buildHemat(order: Order, store: ReceiptStore, columns: number) {
   e.bold(false)
   const pay = payRows(order)
   if (pay.length) rows(e, columns, pay)
+  extras(e, columns, store)
   e.align('center').line(store.footer || 'Terima kasih!')
   return e.cut('partial')
 }
@@ -201,11 +215,11 @@ function buildAntrean(order: Order, store: ReceiptStore, columns: number) {
   if (pay.length) rows(e, columns, pay)
   if (order.points_earned > 0) e.line(`Poin didapat: +${order.points_earned}`)
   dash(e, columns)
+  extras(e, columns, store)
   e.align('center').line('Tunggu nomor Anda dipanggil').line(store.footer || 'Terima kasih!')
   return e.cut('partial')
 }
 
-const plain = (n: number) => rupiah(n).replace(/^Rp\s?/, '')
 const tail = (e: ReceiptPrinterEncoder, columns: number, order: Order, label = 'TOTAL') => {
   rows(e, columns, moneyRows(order))
   e.bold(true)
@@ -214,24 +228,6 @@ const tail = (e: ReceiptPrinterEncoder, columns: number, order: Order, label = '
   const pay = payRows(order)
   if (pay.length) rows(e, columns, pay)
   if (order.points_earned > 0) e.line(`Poin didapat: +${order.points_earned}`)
-}
-
-function buildTabel(order: Order, store: ReceiptStore, columns: number) {
-  const e = encoder(columns).initialize()
-  head(e, store, columns)
-  dash(e, columns)
-  rows(e, columns, [[order.queue_code + ' · ' + where(order), dateTime(order)]])
-  dash(e, columns)
-  const amt = columns >= 48 ? 12 : 9
-  const cols = [{ width: 4 }, { width: 'auto' as const, overflow: 'wrap' as const }, { width: amt, align: 'right' as const }]
-  e.bold(true).table(cols, [['Qty', 'Item', 'Jumlah']]).bold(false)
-  dash(e, columns)
-  e.table(cols, order.items.map((i) => [String(i.qty), i.name + (i.choices.length ? ` (${i.choices.map((c) => c.option).join(', ')})` : ''), plain(i.subtotal)]))
-  dash(e, columns)
-  tail(e, columns, order)
-  dash(e, columns)
-  e.align('center').line(store.footer || 'Terima kasih!')
-  return e.cut('partial')
 }
 
 function buildFaktur(order: Order, store: ReceiptStore, columns: number) {
@@ -245,6 +241,7 @@ function buildFaktur(order: Order, store: ReceiptStore, columns: number) {
   dash(e, columns)
   tail(e, columns, order, 'TOTAL DIBAYAR')
   dash(e, columns)
+  extras(e, columns, store)
   e.align('center').line('Simpan nota ini sebagai').line('bukti pembayaran yang sah.').line(store.footer || 'Terima kasih!')
   return e.cut('partial')
 }
@@ -262,22 +259,8 @@ function buildTebal(order: Order, store: ReceiptStore, columns: number) {
   e.bold(false)
   tail(e, columns, order)
   e.bold(true).line('#'.repeat(columns)).bold(false)
+  extras(e, columns, store)
   e.align('center').bold(true).line(store.footer || 'Terima kasih!').bold(false)
-  return e.cut('partial')
-}
-
-function buildDekoratif(order: Order, store: ReceiptStore, columns: number) {
-  const e = encoder(columns).initialize()
-  const stars = '* '.repeat(Math.floor(columns / 2)).trimEnd()
-  const logo = logoAt(store.logo, getLogoPct(), columns)
-  if (logo) e.align('center').image(logo, logo.width, logo.height, 'threshold')
-  e.align('center').line(stars).bold(true).line(`~ ${store.name} ~`.slice(0, columns)).bold(false)
-  if (store.address) e.line(store.address)
-  e.line(stars).line(' ').line(`${order.queue_code} · ${where(order)}`).line(dateTime(order)).line(' ').align('left')
-  items(e, columns, order, false)
-  e.align('center').line('. . . . . . . . .').align('left')
-  tail(e, columns, order)
-  e.align('center').line(' ').line(stars).line(`~ ${store.footer || 'Terima kasih!'} ~`.slice(0, columns)).line(stars)
   return e.cut('partial')
 }
 
@@ -291,15 +274,276 @@ function buildSapaan(order: Order, store: ReceiptStore, columns: number) {
   items(e, columns, order, false)
   dash(e, columns)
   tail(e, columns, order, 'Yang kamu bayar')
+  extras(e, columns, store)
   e.line(' ').align('center').line(store.footer || 'Terima kasih, sampai jumpa lagi!')
   return e.cut('partial')
 }
 
+/** Info tambahan toko (WiFi + QR sambung, catatan bebas). Dicetak sebelum pesan kaki di semua gaya. */
+export const wifiQr = (name: string, pass: string) => {
+  const q = (v: string) => v.replace(/([\;,:"])/g, '\\$1')
+  return `WIFI:T:${pass ? 'WPA' : 'nopass'};S:${q(name)};P:${q(pass)};;`
+}
+function extras(e: ReceiptPrinterEncoder, columns: number, store: ReceiptStore) {
+  const i = store.info
+  if (!i) return
+  const name = i.wifi_name?.trim()
+  const note = i.note?.trim()
+  if (!name && !note) return
+  e.align('center').line(' ')
+  if (name) {
+    e.bold(true).line('WiFi').bold(false).line(name.slice(0, columns))
+    if (i.wifi_pass) e.line(`Sandi: ${i.wifi_pass}`.slice(0, columns))
+    if (i.wifi_qr) e.qrcode(wifiQr(name, i.wifi_pass ?? ''), { size: columns >= 48 ? 6 : 5 }).line('Pindai untuk sambung WiFi')
+  }
+  if (note) {
+    if (name) e.line(' ')
+    for (const l of note.split('\n')) e.line(l.trim() || ' ')
+  }
+  e.line(' ').align('left')
+}
+
+/** Blok hitam selebar kertas (teks terbalik), kiri + kanan opsional. */
+const bar = (e: ReceiptPrinterEncoder, columns: number, left: string, right = '') => {
+  const space = Math.max(1, columns - 2 - left.length - right.length)
+  e.align('left').invert(true).bold(true).line((' ' + left + ' '.repeat(space) + right + ' ').slice(0, columns)).bold(false).invert(false)
+}
+const centerBar = (e: ReceiptPrinterEncoder, columns: number, text: string) => {
+  const pad = Math.max(0, columns - text.length)
+  e.align('left').invert(true).bold(true).line((' '.repeat(Math.floor(pad / 2)) + text + ' '.repeat(Math.ceil(pad / 2))).slice(0, columns)).bold(false).invert(false)
+}
+const spaced = (t: string, columns: number) => (t.length * 2 - 1 <= columns ? t.toUpperCase().split('').join(' ') : t.toUpperCase())
+const itemCount = (o: Order) => o.items.reduce((n, i) => n + i.qty, 0)
+
+function buildModernGelap(order: Order, store: ReceiptStore, columns: number) {
+  const e = encoder(columns).initialize()
+  const logo = logoAt(store.logo, getLogoPct(), columns)
+  if (logo) e.align('center').image(logo, logo.width, logo.height, 'threshold')
+  centerBar(e, columns, store.name)
+  e.align('center')
+  if (store.address) e.line(store.address)
+  e.line(' ').align('left')
+  rows(e, columns, [['No. ' + order.queue_code, where(order)], [order.customer_name, dateTime(order)]])
+  dash(e, columns)
+  items(e, columns, order, true)
+  dash(e, columns)
+  rows(e, columns, moneyRows(order))
+  e.line(' ')
+  bar(e, columns, 'TOTAL', rupiah(order.total))
+  e.line(' ')
+  const pay = payRows(order)
+  if (pay.length) rows(e, columns, pay)
+  if (order.points_earned > 0) e.line(`Poin didapat: +${order.points_earned}`)
+  extras(e, columns, store)
+  e.align('center').line(store.footer || 'Terima kasih!')
+  return e.cut('partial')
+}
+
+function buildModernRingkas(order: Order, store: ReceiptStore, columns: number) {
+  const e = encoder(columns).initialize()
+  head(e, store, columns, true)
+  e.line('='.repeat(columns))
+  rows(e, columns, [[order.queue_code + ' · ' + where(order), dateTime(order)]])
+  e.line('='.repeat(columns))
+  items(e, columns, order, false)
+  dash(e, columns)
+  const money = moneyRows(order)
+  if (money.length > 1) rows(e, columns, money)
+  e.bold(true).size(2)
+  e.align('center').line(rupiah(order.total))
+  e.size(1).bold(false).align('left')
+  const pay = payRows(order)
+  if (pay.length) rows(e, columns, pay)
+  extras(e, columns, store)
+  e.align('center').line(store.footer || 'Terima kasih!')
+  return e.cut('partial')
+}
+
+function buildTotalAtas(order: Order, store: ReceiptStore, columns: number) {
+  const e = encoder(columns).initialize()
+  head(e, store, columns)
+  e.line(' ').align('center').bold(true).size(2).line(rupiah(order.total)).size(1).bold(false)
+  e.line(order.payment_method ? `Dibayar ${PAYMENT_LABEL[order.payment_method]}` : 'Belum dibayar').line(dateTime(order)).line(' ').align('left')
+  dash(e, columns)
+  rows(e, columns, [['No. ' + order.queue_code, where(order)]])
+  dash(e, columns)
+  items(e, columns, order, false)
+  dash(e, columns)
+  rows(e, columns, moneyRows(order))
+  e.bold(true)
+  rows(e, columns, [['Total', rupiah(order.total)]])
+  e.bold(false)
+  if (order.payment_method === 'CASH' && order.cash_received != null) rows(e, columns, [['Tunai', rupiah(order.cash_received)], ['Kembali', rupiah(order.cash_received - order.total)]])
+  extras(e, columns, store)
+  e.align('center').line(store.footer || 'Terima kasih!')
+  return e.cut('partial')
+}
+
+function buildLunas(order: Order, store: ReceiptStore, columns: number) {
+  const e = encoder(columns).initialize()
+  head(e, store, columns, true)
+  e.line('='.repeat(columns))
+  rows(e, columns, [['No. ' + order.queue_code, where(order)], [order.customer_name, dateTime(order)]])
+  e.line('='.repeat(columns))
+  items(e, columns, order, true)
+  dash(e, columns)
+  tail(e, columns, order)
+  e.line(' ')
+  if (order.payment_method) {
+    e.align('center').line('+' + '-'.repeat(12) + '+')
+    e.bold(true).size(2).line('LUNAS').size(1).bold(false)
+    e.line('+' + '-'.repeat(12) + '+').align('left')
+  }
+  extras(e, columns, store)
+  e.align('center').line(store.footer || 'Terima kasih!')
+  return e.cut('partial')
+}
+
+function buildElegan(order: Order, store: ReceiptStore, columns: number) {
+  const e = encoder(columns).initialize()
+  const logo = logoAt(store.logo, getLogoPct(), columns)
+  if (logo) e.align('center').image(logo, logo.width, logo.height, 'threshold')
+  e.align('center').line(' ').bold(true).line(spaced(store.name, columns)).bold(false)
+  if (store.address) e.line(store.address)
+  e.line('_'.repeat(Math.min(12, columns))).line(' ')
+  e.line(`${order.queue_code}  ·  ${where(order)}`).line(dateTime(order)).line(' ').align('left')
+  items(e, columns, order, false)
+  e.align('center').line('_'.repeat(Math.min(12, columns))).line(' ').align('left')
+  tail(e, columns, order, 'Total')
+  extras(e, columns, store)
+  e.align('center').line(' ').line(spaced('terima kasih', columns))
+  if (store.footer) e.line(store.footer)
+  return e.cut('partial')
+}
+
+function buildBistro(order: Order, store: ReceiptStore, columns: number) {
+  const e = encoder(columns).initialize()
+  head(e, store, columns, true)
+  e.align('center').line('='.repeat(columns)).line(`Pesanan ${order.queue_code} · ${where(order)}`).line(dateTime(order)).line('='.repeat(columns))
+  for (const i of order.items) {
+    e.bold(true).line(`${i.qty} ${i.name}`).bold(false).line(rupiah(i.subtotal))
+    if (i.choices.length) e.line(i.choices.map((c) => c.option).join(', '))
+  }
+  e.line('-'.repeat(columns)).align('left')
+  tail(e, columns, order)
+  e.align('center').line('='.repeat(columns))
+  extras(e, columns, store)
+  e.align('center').line(store.footer || 'Terima kasih!')
+  return e.cut('partial')
+}
+
+function buildKafe(order: Order, store: ReceiptStore, columns: number) {
+  const e = encoder(columns).initialize()
+  head(e, store, columns)
+  e.line(' ')
+  bar(e, columns, 'Pesanan ' + order.queue_code, where(order))
+  e.line(`${order.customer_name} · ${dateTime(order)}`.slice(0, columns)).line(' ')
+  items(e, columns, order, false)
+  dash(e, columns)
+  tail(e, columns, order)
+  extras(e, columns, store)
+  e.align('center').line(store.footer || 'Terima kasih, sampai jumpa lagi!')
+  return e.cut('partial')
+}
+
+function buildGarisTipis(order: Order, store: ReceiptStore, columns: number) {
+  const e = encoder(columns).initialize()
+  head(e, store, columns)
+  e.line(' ')
+  rows(e, columns, [[order.queue_code, dateTime(order)], [order.customer_name, where(order)]])
+  e.line(' ')
+  items(e, columns, order, true)
+  e.line(' ').line('_'.repeat(columns)).line(' ')
+  tail(e, columns, order, 'Total')
+  extras(e, columns, store)
+  e.align('center').line(' ').line(store.footer || 'Terima kasih!')
+  return e.cut('partial')
+}
+
+function buildToko(order: Order, store: ReceiptStore, columns: number) {
+  const e = encoder(columns).initialize()
+  head(e, store, columns)
+  dash(e, columns)
+  rows(e, columns, [['No. ' + order.queue_code, dateTime(order)], ['Pelanggan', order.customer_name]])
+  dash(e, columns)
+  items(e, columns, order, true)
+  dash(e, columns)
+  rows(e, columns, [[`Jumlah barang`, `${itemCount(order)} pcs`]])
+  dash(e, columns)
+  tail(e, columns, order)
+  dash(e, columns)
+  extras(e, columns, store)
+  e.align('center').line('Barang yang sudah dibeli').line('tidak dapat ditukar.').line(store.footer || 'Terima kasih!')
+  return e.cut('partial')
+}
+
+function buildAntreanGelap(order: Order, store: ReceiptStore, columns: number) {
+  const e = encoder(columns).initialize()
+  head(e, store, columns)
+  e.line(' ')
+  centerBar(e, columns, 'NOMOR ANTREAN')
+  e.align('center').bold(true).size(2).line(order.queue_code).size(1).bold(false)
+  e.line(`${order.customer_name} · ${where(order)}`).line(dateTime(order)).line(' ').align('left')
+  items(e, columns, order, false)
+  dash(e, columns)
+  tail(e, columns, order)
+  extras(e, columns, store)
+  e.align('center').line('Tunggu nomor Anda dipanggil').line(store.footer || 'Terima kasih!')
+  return e.cut('partial')
+}
+
+function buildGarisBawah(order: Order, store: ReceiptStore, columns: number) {
+  const e = encoder(columns).initialize()
+  head(e, store, columns, true)
+  const title = (t: string) => e.line(' ').bold(true).underline(true).line(t).underline(false).bold(false)
+  title('Pesanan')
+  rows(e, columns, [[order.queue_code, where(order)], [order.customer_name, dateTime(order)]])
+  title('Rincian')
+  items(e, columns, order, true)
+  title('Pembayaran')
+  tail(e, columns, order)
+  extras(e, columns, store)
+  e.align('center').line(' ').line(store.footer || 'Terima kasih!')
+  return e.cut('partial')
+}
+
+function buildMewah(order: Order, store: ReceiptStore, columns: number) {
+  const e = encoder(columns).initialize()
+  const logo = logoAt(store.logo, getLogoPct(), columns)
+  if (logo) e.align('center').image(logo, logo.width, logo.height, 'threshold')
+  e.align('center').line('='.repeat(columns)).bold(true)
+  if (store.name.length * 2 <= columns) e.size(2).line(store.name).size(1)
+  else e.line(store.name)
+  e.bold(false)
+  if (store.address) e.line(store.address)
+  e.line('='.repeat(columns)).line(' ').align('left')
+  rows(e, columns, [['No. ' + order.queue_code, where(order)], [order.customer_name, dateTime(order)]])
+  e.line(' ')
+  items(e, columns, order, true)
+  e.line(' ')
+  rows(e, columns, moneyRows(order))
+  e.line(' ')
+  bar(e, columns, 'TOTAL', rupiah(order.total))
+  e.line(' ')
+  const pay = payRows(order)
+  if (pay.length) rows(e, columns, pay)
+  if (order.points_earned > 0) e.line(`Poin didapat: +${order.points_earned}`)
+  extras(e, columns, store)
+  e.align('center').line('='.repeat(columns)).line(store.footer || 'Terima kasih!').line('='.repeat(columns))
+  return e.cut('partial')
+}
+
+const BUILDERS: Partial<Record<ReceiptTemplate, (o: Order, s: ReceiptStore, c: number) => ReceiptPrinterEncoder>> = {
+  modern_gelap: buildModernGelap, modern_ringkas: buildModernRingkas, total_atas: buildTotalAtas, lunas: buildLunas,
+  elegan: buildElegan, bistro: buildBistro, kafe: buildKafe, garis_tipis: buildGarisTipis, toko: buildToko,
+  antrean_gelap: buildAntreanGelap, garis_bawah: buildGarisBawah, mewah: buildMewah,
+}
+
 function buildReceipt(order: Order, store: ReceiptStore, columns: number, template: ReceiptTemplate = getReceiptTemplate()) {
-  if (template === 'tabel') return buildTabel(order, store, columns)
+  const b = BUILDERS[template]
+  if (b) return b(order, store, columns)
   if (template === 'faktur') return buildFaktur(order, store, columns)
   if (template === 'tebal') return buildTebal(order, store, columns)
-  if (template === 'dekoratif') return buildDekoratif(order, store, columns)
   if (template === 'sapaan') return buildSapaan(order, store, columns)
   if (template === 'modern') return buildModern(order, store, columns)
   if (template === 'minimal') return buildMinimal(order, store, columns)
@@ -344,6 +588,7 @@ function buildReceipt(order: Order, store: ReceiptStore, columns: number, templa
   if (pay.length) rows(e, columns, pay)
   if (order.points_earned > 0) e.line(`Poin didapat: +${order.points_earned}`)
   dash(e, columns)
+  extras(e, columns, store)
   e.align('center').line(store.footer || 'Terima kasih!')
   return e.cut('partial')
 }

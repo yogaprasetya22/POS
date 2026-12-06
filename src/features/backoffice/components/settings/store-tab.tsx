@@ -50,7 +50,20 @@ type Form = {
   pointValue: string
   address: string
   footer: string
+  wifiName: string
+  wifiPass: string
+  wifiQr: boolean
+  note: string
 }
+
+const NOTE_IDEAS = [
+  'Follow IG @namatoko',
+  'Pesan antar via WA 08xx-xxxx-xxxx',
+  'Tunjukkan struk ini, diskon 10% kunjungan berikutnya',
+  'Kritik & saran: WA 08xx-xxxx-xxxx',
+  'Buka setiap hari 08.00–22.00',
+  'Simpan struk sebagai bukti pembayaran',
+]
 
 const pct = (bp: number) => String(bp / 100).replace('.', ',')
 const toBp = (v: string) => Math.round((Number(v.replace(',', '.')) || 0) * 100)
@@ -67,6 +80,10 @@ const fromData = (store: Store, c: StoreConfig | null): Form => ({
   pointValue: String(c?.points_value ?? 0),
   address: c?.address ?? '',
   footer: c?.receipt_footer ?? '',
+  wifiName: c?.receipt_info?.wifi_name ?? '',
+  wifiPass: c?.receipt_info?.wifi_pass ?? '',
+  wifiQr: c?.receipt_info?.wifi_qr ?? false,
+  note: c?.receipt_info?.note ?? '',
 })
 
 /** Hitungan yang sama dengan calc_charges() di database, untuk pratinjau langsung. */
@@ -129,7 +146,9 @@ export function StoreTab({ store, run, fail }: Props) {
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm((f) => ({ ...f, [k]: v }))
   const dirty = (Object.keys(form) as (keyof Form)[]).filter((k) => form[k] !== initial[k])
   const profileDirty = dirty.some((k) => k === 'name' || k === 'wa')
-  const moneyDirty = dirty.some((k) => k !== 'name' && k !== 'wa')
+  const INFO_KEYS = ['wifiName', 'wifiPass', 'wifiQr', 'note']
+  const infoDirty = dirty.some((k) => INFO_KEYS.includes(k))
+  const moneyDirty = dirty.some((k) => k !== 'name' && k !== 'wa' && !INFO_KEYS.includes(k))
 
   const flash = (m: string) => {
     setSavedMsg(m)
@@ -159,6 +178,11 @@ export function StoreTab({ store, run, fail }: Props) {
           p_address: form.address,
         })
         if (error) return fail(error.message)
+        reload()
+      }
+      if (infoDirty) {
+        const { error } = await rpc('save_receipt_info', { p_info: { wifi_name: form.wifiName.trim(), wifi_pass: form.wifiPass, wifi_qr: form.wifiQr, note: form.note.trim() } })
+        if (error) return fail(error.message.includes('save_receipt_info') ? 'Fitur info struk belum aktif di server (migrasi belum dijalankan).' : error.message)
         reload()
       }
       fail('')
@@ -196,7 +220,7 @@ export function StoreTab({ store, run, fail }: Props) {
     })
     return order
   }, [form])
-  const sampleStore = useMemo(() => ({ name: form.name || 'Nama usaha', address: form.address, footer: form.footer, logo: config?.logo }), [form.name, form.address, form.footer, config?.logo])
+  const sampleStore = useMemo(() => ({ name: form.name || 'Nama usaha', address: form.address, footer: form.footer, logo: config?.logo, info: { wifi_name: form.wifiName, wifi_pass: form.wifiPass, wifi_qr: form.wifiQr, note: form.note } }), [form.name, form.address, form.footer, form.wifiName, form.wifiPass, form.wifiQr, form.note, config?.logo])
   const tplLines = useMemo(
     () => Object.fromEntries(RECEIPT_TEMPLATES.map((t) => [t.id, previewReceipt(sampleOrder, sampleStore, paper, t.id)])),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- logoReady/logoPct: bangun ulang setelah logo siap/diubah
@@ -325,6 +349,28 @@ export function StoreTab({ store, run, fail }: Props) {
               <Row label="Pesan di kaki struk" htmlFor="st-foot">
                 <Input id="st-foot" value={form.footer} onChange={(e) => set('footer', e.target.value)} maxLength={200} placeholder="Terima kasih, sampai jumpa lagi!" className="h-11" />
               </Row>
+              <Row label="WiFi untuk pembeli" hint="Kosongkan bila tidak ingin dicetak. QR bisa dipindai untuk langsung tersambung.">
+                <div className="space-y-2">
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <Input aria-label="Nama WiFi" value={form.wifiName} onChange={(e) => set('wifiName', e.target.value)} maxLength={32} placeholder="Nama WiFi, mis. WarkopKenanga" className="h-11" />
+                    <Input aria-label="Sandi WiFi" value={form.wifiPass} onChange={(e) => set('wifiPass', e.target.value)} maxLength={63} placeholder="Sandi (kosong bila terbuka)" className="h-11" />
+                  </div>
+                  <label className="flex items-center gap-2 text-sm">
+                    <input type="checkbox" checked={form.wifiQr} onChange={(e) => set('wifiQr', e.target.checked)} disabled={!form.wifiName.trim()} className="size-4 accent-primary" />
+                    Cetak QR sambung WiFi
+                  </label>
+                </div>
+              </Row>
+              <Row label="Info tambahan" htmlFor="st-note" hint="Maks. 300 huruf. Ketuk saran untuk menambahkan.">
+                <div className="space-y-2">
+                  <textarea id="st-note" value={form.note} onChange={(e) => set('note', e.target.value.slice(0, 300))} rows={3} placeholder="mis. IG @warkopkenanga · Pesan antar WA 0812…" className="w-full rounded-md border border-input bg-background px-3 py-2 text-base" />
+                  <div className="flex flex-wrap gap-1.5">
+                    {NOTE_IDEAS.map((t) => (
+                      <button key={t} type="button" onClick={() => set('note', (form.note ? form.note.trimEnd() + '\n' : '') + t)} className="h-8 rounded-md border px-2.5 text-xs hover:bg-muted">+ {t}</button>
+                    ))}
+                  </div>
+                </div>
+              </Row>
               {config?.logo && (
                 <Row label="Ukuran logo" hint="Hanya untuk perangkat ini.">
                   <div className="space-y-2">
@@ -378,7 +424,7 @@ export function StoreTab({ store, run, fail }: Props) {
             <aside className="xl:sticky xl:top-4 xl:self-start">
               <ThermalPaper lines={receiptLines} chars={paper} logo={config?.logo} logoPct={logoPct} />
               <p className="mt-2 text-center text-xs text-muted-foreground">Pratinjau dari perintah printer yang sebenarnya (contoh isi)</p>
-              <PrinterCalibration chars={paper} onChars={setPaper} store={{ name: form.name || 'Nama usaha', address: form.address, footer: form.footer, logo: config?.logo }} />
+              <PrinterCalibration chars={paper} onChars={setPaper} store={sampleStore} />
             </aside>
           </div>
         </TabsContent>

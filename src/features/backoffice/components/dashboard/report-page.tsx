@@ -497,7 +497,7 @@ export function ReportPageView({ storeName, config }: { storeName: string; confi
       </Tabs>
 
       <OrderDrawer order={open} onClose={() => setOpen(null)} onReprint={(o) => { setOpen(null); setReceipt(o) }} />
-      {receipt && <Receipt order={receipt} store={{ name: storeName, address: config?.address, footer: config?.receipt_footer, logo: config?.logo }} onClose={() => setReceipt(null)} />}
+      {receipt && <Receipt order={receipt} store={{ name: storeName, address: config?.address, footer: config?.receipt_footer, logo: config?.logo, info: config?.receipt_info }} onClose={() => setReceipt(null)} />}
     </div>
   )
 }

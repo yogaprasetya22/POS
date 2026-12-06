@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+import QRCode from 'qrcode'
 import type { PreviewLine } from '@shared/lib/print-preview'
 import { getLogoPct } from '@shared/lib/print'
 import { logoAt, paperDots } from '@shared/lib/receipt-logo'
@@ -15,11 +17,13 @@ export function ThermalPaper({ lines, chars, logo, logoPct = getLogoPct() }: { l
       <div className="font-mono text-[11px] leading-[1.45]" style={{ width: `${chars}ch` }}>
         {lines.map((l, i) =>
           l.kind === 'cut' ? null : l.kind === 'text' ? (
-            <div key={i} className="whitespace-pre" style={{ fontWeight: l.bold ? 700 : 400, fontSize: l.scale > 1 ? `${l.scale * 11}px` : undefined, lineHeight: l.scale > 1 ? 1.2 : undefined }}>
-              {l.text || ' '}
+            <div key={i} className={`whitespace-pre ${l.underline ? 'underline' : ''}`} style={{ fontWeight: l.bold ? 700 : 400, fontSize: l.scale > 1 ? `${l.scale * 11}px` : undefined, lineHeight: l.scale > 1 ? 1.2 : undefined }}>
+              {l.invert ? <span className="bg-black text-white">{l.text}</span> : l.text || ' '}
             </div>
           ) : l.kind === 'image' && logo ? (
             <img key={i} src={logo} alt="Logo toko" style={{ width: logoWidth }} className="mx-auto mb-2 transition-[width] duration-300 [image-rendering:pixelated]" />
+          ) : l.kind === 'qrcode' && l.value ? (
+            <QrImg key={i} value={l.value} />
           ) : (
             <div key={i} className="my-2 grid h-16 place-items-center border border-dashed border-black/50 text-[10px] text-black/60">
               {l.kind === 'qrcode' ? 'QR code' : 'Barcode'}
@@ -29,4 +33,12 @@ export function ThermalPaper({ lines, chars, logo, logoPct = getLogoPct() }: { l
       </div>
     </div>
   )
+}
+
+function QrImg({ value }: { value: string }) {
+  const [src, setSrc] = useState('')
+  useEffect(() => {
+    void QRCode.toDataURL(value, { margin: 0, width: 160 }).then(setSrc)
+  }, [value])
+  return src ? <img src={src} alt="QR" className="mx-auto my-1 w-[40%] [image-rendering:pixelated]" /> : <div className="mx-auto my-1 aspect-square w-[40%] bg-black/5" />
 }

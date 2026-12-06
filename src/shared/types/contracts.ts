@@ -66,6 +66,8 @@ export const StoreConfigSchema = z.object({
   points_earn_per: z.number().int().min(0),
   points_value: z.number().int().min(0),
   receipt_footer: z.string().max(200),
+  // Default dipakai bila migrasi 20261206000049 belum dijalankan
+  receipt_info: z.object({ wifi_name: z.string().default(''), wifi_pass: z.string().default(''), wifi_qr: z.boolean().default(false), note: z.string().default('') }).partial().default({}),
   address: z.string().max(200),
   plan: z.enum(['trial', 'basic', 'pro']),
   // Default dipakai bila migrasi 20261016000018 belum dijalankan
