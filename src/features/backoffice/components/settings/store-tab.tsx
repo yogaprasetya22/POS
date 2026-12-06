@@ -183,7 +183,7 @@ export function StoreTab({ store, run, fail }: Props) {
     setTimeout(() => setCopied(false), 1500)
   }
 
-  const receiptLines = useMemo(() => {
+  const sampleOrder = useMemo(() => {
     const q = preview(58_000, form)
     const order = OrderSchema.parse({
       id: '00000000-0000-4000-8000-000000000001', queue_code: 'A-001', business_day: '2026-11-09', customer_name: 'Contoh', order_type: 'TAKEAWAY', table_no: null,
@@ -194,9 +194,15 @@ export function StoreTab({ store, run, fail }: Props) {
       subtotal: 58_000, service_amount: q.service, tax_amount: q.tax, rounding_amount: q.rounding, total: q.total,
       status: 'COMPLETED', payment_method: 'CASH', cash_received: 100_000, created_at: '2026-11-09T05:00:00Z', paid_at: '2026-11-09T05:01:00Z',
     })
-    return previewReceipt(order, { name: form.name || 'Nama usaha', address: form.address, footer: form.footer, logo: config?.logo }, paper, tpl)
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- logoReady: muat ulang setelah piksel logo siap
-  }, [form, paper, config?.logo, logoReady, logoPct, tpl])
+    return order
+  }, [form])
+  const sampleStore = useMemo(() => ({ name: form.name || 'Nama usaha', address: form.address, footer: form.footer, logo: config?.logo }), [form.name, form.address, form.footer, config?.logo])
+  const tplLines = useMemo(
+    () => Object.fromEntries(RECEIPT_TEMPLATES.map((t) => [t.id, previewReceipt(sampleOrder, sampleStore, paper, t.id)])),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- logoReady/logoPct: bangun ulang setelah logo siap/diubah
+    [sampleOrder, sampleStore, paper, logoReady, logoPct],
+  )
+  const receiptLines = tplLines[tpl]
 
   const sample = 100_000
   const p = preview(sample, form)
@@ -340,16 +346,20 @@ export function StoreTab({ store, run, fail }: Props) {
                   </div>
                 </Row>
               )}
-              <Row label="Gaya struk" hint="Hanya untuk perangkat ini. Lihat hasilnya di pratinjau.">
-                <div className="grid gap-2 sm:grid-cols-2">
+              <Row label="Gaya struk" hint="Ketuk salah satu. Hanya untuk perangkat ini.">
+                <div className="-mx-1 flex snap-x gap-3 overflow-x-auto px-1 pb-2">
                   {RECEIPT_TEMPLATES.map((t) => (
                     <button
-                      key={t.id} type="button" aria-pressed={tpl === t.id}
+                      key={t.id} type="button" aria-pressed={tpl === t.id} aria-label={`Gaya ${t.label}`}
                       onClick={() => { setTpl(t.id); setReceiptTemplate(t.id) }}
-                      className={`rounded-lg border px-3 py-2 text-left transition-colors ${tpl === t.id ? 'border-foreground bg-foreground text-background' : 'hover:bg-muted'}`}
+                      className="group shrink-0 snap-start text-left"
                     >
-                      <span className="block text-sm font-medium">{t.label}</span>
-                      <span className={`block text-xs ${tpl === t.id ? 'text-background/70' : 'text-muted-foreground'}`}>{t.hint}</span>
+                      <div className={`h-60 w-40 overflow-hidden rounded-lg border-2 bg-muted/40 p-1.5 transition-colors ${tpl === t.id ? 'border-primary' : 'border-transparent group-hover:border-border'}`}>
+                        <div className="pointer-events-none w-[250%] origin-top-left scale-[0.4]">
+                          <ThermalPaper lines={tplLines[t.id]} chars={paper} logo={config?.logo} logoPct={logoPct} />
+                        </div>
+                      </div>
+                      <span className={`mt-1.5 block text-center text-sm ${tpl === t.id ? 'font-semibold' : ''}`}>{t.label}</span>
                     </button>
                   ))}
                 </div>
