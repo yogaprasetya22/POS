@@ -44,8 +44,12 @@ export const setLogoPct = (n: number) => save('pos_logo_pct', n)
 export const getBaudRate = () => num('pos_printer_baud', 9600, ...PRINTER_LIMITS.baud)
 export const setBaudRate = (n: number) => save('pos_printer_baud', n)
 /** Baris kosong sebelum pisau memotong; naikkan jika potongan mengenai teks terakhir. */
-export const getFeedBeforeCut = () => num('pos_printer_feed', 4, ...PRINTER_LIMITS.feed)
+export const getFeedBeforeCut = () => num('pos_printer_feed', 3, ...PRINTER_LIMITS.feed)
 export const setFeedBeforeCut = (n: number) => save('pos_printer_feed', n)
+/** Jarak antar baris dalam titik printer (bawaan printer ±30). Lebih kecil = struk lebih pendek, kertas lebih awet. */
+export const LINE_SPACINGS = [{ dots: 22, label: 'Rapat' }, { dots: 26, label: 'Sedang' }, { dots: 30, label: 'Longgar' }] as const
+export const getLineSpacing = () => num('pos_line_spacing', 22, 18, 40)
+export const setLineSpacing = (n: number) => save('pos_line_spacing', n)
 
 /** Gaya struk pelanggan (per perangkat). Semua memakai data yang sama, hanya tata letaknya beda. */
 export const RECEIPT_TEMPLATES = [
@@ -89,6 +93,11 @@ const where = (o: Order) => (o.order_type === 'DINE_IN' ? `Meja ${o.table_no}` :
 function encoder(columns: number) {
   // autoFlush:false supaya hasil bisa dibaca sebagai byte (kirim ke printer) maupun baris (pratinjau)
   return new ReceiptPrinterEncoder({ columns, language: 'esc-pos', autoFlush: false, feedBeforeCut: getFeedBeforeCut(), errors: 'relaxed' })
+}
+
+/** Mulai struk: reset printer lalu atur jarak antar baris (ESC 3 n, satuan titik) supaya struk lebih pendek & hemat kertas. */
+function start(columns: number) {
+  return encoder(columns).initialize().raw([0x1b, 0x33, getLineSpacing()])
 }
 
 /** Dua kolom: label di kiri (boleh membungkus), nilai rata kanan. */
@@ -138,7 +147,7 @@ const items = (e: ReceiptPrinterEncoder, columns: number, order: Order, unitPric
 const dateTime = (o: Order) => `${o.business_day}${o.paid_at ? ' ' + timeJakarta(o.paid_at) : ''}`
 
 function buildModern(order: Order, store: ReceiptStore, columns: number) {
-  const e = encoder(columns).initialize()
+  const e = start(columns)
   head(e, store, columns, true)
   e.line('='.repeat(columns))
   rows(e, columns, [['No. ' + order.queue_code, where(order)], [order.customer_name, order.paid_at ? timeJakarta(order.paid_at) : '']])
@@ -159,7 +168,7 @@ function buildModern(order: Order, store: ReceiptStore, columns: number) {
 }
 
 function buildMinimal(order: Order, store: ReceiptStore, columns: number) {
-  const e = encoder(columns).initialize()
+  const e = start(columns)
   head(e, store, columns)
   e.line(' ').align('center').line(`${order.queue_code} · ${where(order)}`).line(dateTime(order)).align('left').line(' ')
   items(e, columns, order, false)
@@ -177,7 +186,7 @@ function buildMinimal(order: Order, store: ReceiptStore, columns: number) {
 }
 
 function buildHemat(order: Order, store: ReceiptStore, columns: number) {
-  const e = encoder(columns).initialize()
+  const e = start(columns)
   const logo = logoAt(store.logo, Math.min(getLogoPct(), 60), columns)
   if (logo) e.align('center').image(logo, logo.width, logo.height, 'threshold')
   e.align('center').bold(true).line(store.name).bold(false).align('left')
@@ -199,7 +208,7 @@ function buildHemat(order: Order, store: ReceiptStore, columns: number) {
 }
 
 function buildAntrean(order: Order, store: ReceiptStore, columns: number) {
-  const e = encoder(columns).initialize()
+  const e = start(columns)
   head(e, store, columns)
   dash(e, columns)
   e.align('center').line('Nomor antrean').bold(true).size(2).line(order.queue_code).size(1).bold(false)
@@ -231,7 +240,7 @@ const tail = (e: ReceiptPrinterEncoder, columns: number, order: Order, label = '
 }
 
 function buildFaktur(order: Order, store: ReceiptStore, columns: number) {
-  const e = encoder(columns).initialize()
+  const e = start(columns)
   head(e, store, columns)
   e.line(' ').align('center').bold(true).line('NOTA PEMBAYARAN').bold(false).align('left')
   dash(e, columns)
@@ -247,7 +256,7 @@ function buildFaktur(order: Order, store: ReceiptStore, columns: number) {
 }
 
 function buildTebal(order: Order, store: ReceiptStore, columns: number) {
-  const e = encoder(columns).initialize()
+  const e = start(columns)
   head(e, store, columns, true)
   e.bold(true)
   e.line('#'.repeat(columns))
@@ -265,7 +274,7 @@ function buildTebal(order: Order, store: ReceiptStore, columns: number) {
 }
 
 function buildSapaan(order: Order, store: ReceiptStore, columns: number) {
-  const e = encoder(columns).initialize()
+  const e = start(columns)
   head(e, store, columns)
   e.line(' ').bold(true).line(`Halo, ${order.customer_name}!`.slice(0, columns)).bold(false)
   e.line('Ini pesananmu hari ini:')
@@ -316,7 +325,7 @@ const spaced = (t: string, columns: number) => (t.length * 2 - 1 <= columns ? t.
 const itemCount = (o: Order) => o.items.reduce((n, i) => n + i.qty, 0)
 
 function buildModernGelap(order: Order, store: ReceiptStore, columns: number) {
-  const e = encoder(columns).initialize()
+  const e = start(columns)
   const logo = logoAt(store.logo, getLogoPct(), columns)
   if (logo) e.align('center').image(logo, logo.width, logo.height, 'threshold')
   centerBar(e, columns, store.name)
@@ -340,7 +349,7 @@ function buildModernGelap(order: Order, store: ReceiptStore, columns: number) {
 }
 
 function buildModernRingkas(order: Order, store: ReceiptStore, columns: number) {
-  const e = encoder(columns).initialize()
+  const e = start(columns)
   head(e, store, columns, true)
   e.line('='.repeat(columns))
   rows(e, columns, [[order.queue_code + ' · ' + where(order), dateTime(order)]])
@@ -360,7 +369,7 @@ function buildModernRingkas(order: Order, store: ReceiptStore, columns: number) 
 }
 
 function buildTotalAtas(order: Order, store: ReceiptStore, columns: number) {
-  const e = encoder(columns).initialize()
+  const e = start(columns)
   head(e, store, columns)
   e.line(' ').align('center').bold(true).size(2).line(rupiah(order.total)).size(1).bold(false)
   e.line(order.payment_method ? `Dibayar ${PAYMENT_LABEL[order.payment_method]}` : 'Belum dibayar').line(dateTime(order)).line(' ').align('left')
@@ -380,7 +389,7 @@ function buildTotalAtas(order: Order, store: ReceiptStore, columns: number) {
 }
 
 function buildLunas(order: Order, store: ReceiptStore, columns: number) {
-  const e = encoder(columns).initialize()
+  const e = start(columns)
   head(e, store, columns, true)
   e.line('='.repeat(columns))
   rows(e, columns, [['No. ' + order.queue_code, where(order)], [order.customer_name, dateTime(order)]])
@@ -400,7 +409,7 @@ function buildLunas(order: Order, store: ReceiptStore, columns: number) {
 }
 
 function buildElegan(order: Order, store: ReceiptStore, columns: number) {
-  const e = encoder(columns).initialize()
+  const e = start(columns)
   const logo = logoAt(store.logo, getLogoPct(), columns)
   if (logo) e.align('center').image(logo, logo.width, logo.height, 'threshold')
   e.align('center').line(' ').bold(true).line(spaced(store.name, columns)).bold(false)
@@ -417,7 +426,7 @@ function buildElegan(order: Order, store: ReceiptStore, columns: number) {
 }
 
 function buildBistro(order: Order, store: ReceiptStore, columns: number) {
-  const e = encoder(columns).initialize()
+  const e = start(columns)
   head(e, store, columns, true)
   e.align('center').line('='.repeat(columns)).line(`Pesanan ${order.queue_code} · ${where(order)}`).line(dateTime(order)).line('='.repeat(columns))
   for (const i of order.items) {
@@ -433,7 +442,7 @@ function buildBistro(order: Order, store: ReceiptStore, columns: number) {
 }
 
 function buildKafe(order: Order, store: ReceiptStore, columns: number) {
-  const e = encoder(columns).initialize()
+  const e = start(columns)
   head(e, store, columns)
   e.line(' ')
   bar(e, columns, 'Pesanan ' + order.queue_code, where(order))
@@ -447,7 +456,7 @@ function buildKafe(order: Order, store: ReceiptStore, columns: number) {
 }
 
 function buildGarisTipis(order: Order, store: ReceiptStore, columns: number) {
-  const e = encoder(columns).initialize()
+  const e = start(columns)
   head(e, store, columns)
   e.line(' ')
   rows(e, columns, [[order.queue_code, dateTime(order)], [order.customer_name, where(order)]])
@@ -461,7 +470,7 @@ function buildGarisTipis(order: Order, store: ReceiptStore, columns: number) {
 }
 
 function buildToko(order: Order, store: ReceiptStore, columns: number) {
-  const e = encoder(columns).initialize()
+  const e = start(columns)
   head(e, store, columns)
   dash(e, columns)
   rows(e, columns, [['No. ' + order.queue_code, dateTime(order)], ['Pelanggan', order.customer_name]])
@@ -478,7 +487,7 @@ function buildToko(order: Order, store: ReceiptStore, columns: number) {
 }
 
 function buildAntreanGelap(order: Order, store: ReceiptStore, columns: number) {
-  const e = encoder(columns).initialize()
+  const e = start(columns)
   head(e, store, columns)
   e.line(' ')
   centerBar(e, columns, 'NOMOR ANTREAN')
@@ -493,7 +502,7 @@ function buildAntreanGelap(order: Order, store: ReceiptStore, columns: number) {
 }
 
 function buildGarisBawah(order: Order, store: ReceiptStore, columns: number) {
-  const e = encoder(columns).initialize()
+  const e = start(columns)
   head(e, store, columns, true)
   const title = (t: string) => e.line(' ').bold(true).underline(true).line(t).underline(false).bold(false)
   title('Pesanan')
@@ -508,7 +517,7 @@ function buildGarisBawah(order: Order, store: ReceiptStore, columns: number) {
 }
 
 function buildMewah(order: Order, store: ReceiptStore, columns: number) {
-  const e = encoder(columns).initialize()
+  const e = start(columns)
   const logo = logoAt(store.logo, getLogoPct(), columns)
   if (logo) e.align('center').image(logo, logo.width, logo.height, 'threshold')
   e.align('center').line('='.repeat(columns)).bold(true)
@@ -549,7 +558,7 @@ function buildReceipt(order: Order, store: ReceiptStore, columns: number, templa
   if (template === 'minimal') return buildMinimal(order, store, columns)
   if (template === 'hemat') return buildHemat(order, store, columns)
   if (template === 'antrean') return buildAntrean(order, store, columns)
-  const e = encoder(columns).initialize()
+  const e = start(columns)
   const logo = logoAt(store.logo, getLogoPct(), columns)
   if (logo) e.align('center').image(logo, logo.width, logo.height, 'threshold')
   e.align('center').bold(true).line(store.name).bold(false)
@@ -594,7 +603,7 @@ function buildReceipt(order: Order, store: ReceiptStore, columns: number, templa
 }
 
 function buildKitchenTicket(order: Order, columns: number) {
-  const e = encoder(columns).initialize()
+  const e = start(columns)
   e.align('center').bold(true).size(2).line(order.queue_code).size(1).bold(false)
   e.line(where(order)).line(order.customer_name)
   e.align('left')
@@ -611,7 +620,7 @@ function buildKitchenTicket(order: Order, columns: number) {
 
 /** Lembar uji kalibrasi: penggaris lebar, rata kanan, gaya huruf, aksen, dan pemotong. */
 function buildTestPage(columns: number, store?: ReceiptStore) {
-  const e = encoder(columns).initialize()
+  const e = start(columns)
   if (store) {
     const logo = logoAt(store.logo, getLogoPct(), columns)
     if (logo) e.align('center').image(logo, logo.width, logo.height, 'threshold')
@@ -641,7 +650,7 @@ export const widthLine = (key: string, n: number) => (key + ' ' + '1234567890'.r
 
 /** Lembar cek lebar: tiap baris berlabel, panjangnya pas 32/42/48 karakter. Dibuat selebar 48 agar tidak dibungkus encoder. */
 function buildWidthTest() {
-  const e = encoder(48).initialize()
+  const e = start(48)
   e.align('left').bold(true).line('CEK LEBAR KERTAS').bold(false)
   e.line('Pilih huruf baris terpanjang').line('yang masih utuh dalam 1 baris.').line(' ')
   for (const c of WIDTH_CHOICES) e.line(widthLine(c.key, c.chars)).line(' ')

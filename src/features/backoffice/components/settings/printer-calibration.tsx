@@ -5,7 +5,7 @@ import { Button } from '@shared/components/ui/button'
 import { Input } from '@shared/components/ui/input'
 import {
   BAUD_RATES, CHAR_WIDTHS, PRINTER_LIMITS, escposTestPage, getBaudRate, getFeedBeforeCut, previewTestPage,
-  sendToPrinter, setBaudRate, WIDTH_CHOICES, widthLine, escposWidthTest, detectPaperChars, forgetPrinter, hasWebSerialSupport, setFeedBeforeCut, setPaperChars, type ReceiptStore,
+  sendToPrinter, setBaudRate, WIDTH_CHOICES, widthLine, escposWidthTest, detectPaperChars, LINE_SPACINGS, getLineSpacing, setLineSpacing, forgetPrinter, hasWebSerialSupport, setFeedBeforeCut, setPaperChars, type ReceiptStore,
 } from '@shared/lib/print'
 
 const clamp = (n: number, [min, max]: readonly [number, number]) => Math.min(max, Math.max(min, Math.round(n) || min))
@@ -14,6 +14,7 @@ const clamp = (n: number, [min, max]: readonly [number, number]) => Math.min(max
 export function PrinterCalibration({ chars, onChars, store }: { chars: number; onChars: (n: number) => void; store?: ReceiptStore }) {
   const [baud, setBaud] = useState(getBaudRate())
   const [feed, setFeed] = useState(getFeedBeforeCut())
+  const [spacing, setSpacing] = useState(getLineSpacing())
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
@@ -92,6 +93,15 @@ export function PrinterCalibration({ chars, onChars, store }: { chars: number; o
           {BAUD_RATES.map((b) => <option key={b} value={b}>{b}</option>)}
         </select>
       </label>
+      <div className="space-y-1">
+        <span className="text-xs font-medium text-muted-foreground">Jarak antar baris (lebih rapat = kertas lebih awet)</span>
+        <div className="grid grid-cols-3 gap-2">
+          {LINE_SPACINGS.map((o) => (
+            <Button key={o.dots} type="button" variant={spacing === o.dots ? 'default' : 'outline'} className="h-11"
+              onClick={() => { setSpacing(o.dots); setLineSpacing(o.dots) }}>{o.label}</Button>
+          ))}
+        </div>
+      </div>
       <label className="block space-y-1">
         <span className="text-xs font-medium text-muted-foreground">Baris kosong sebelum potong ({PRINTER_LIMITS.feed[0]}–{PRINTER_LIMITS.feed[1]})</span>
         <Input
@@ -118,7 +128,8 @@ export function PrinterCalibration({ chars, onChars, store }: { chars: number; o
           <li>Penggaris terpotong atau membungkus: kurangi karakter per baris sampai utuh.</li>
           <li>Ada ruang kosong di kanan: naikkan karakter per baris.</li>
           <li>Tulisan acak atau tidak keluar: coba baud rate lain (umumnya 9600 atau 115200).</li>
-          <li>Pisau memotong tulisan terakhir: naikkan baris kosong sebelum potong.</li>
+          <li>Pisau/sobekan mengenai tulisan terakhir: naikkan baris kosong sebelum potong. Sisa kertas kosong terlalu panjang: turunkan.</li>
+          <li>Huruf saling menempel atas-bawah: pilih jarak baris Sedang atau Longgar.</li>
           <li>Huruf beraksen jadi tanda tanya: printer tidak punya codepage itu, abaikan atau hindari aksen.</li>
           <li>Cetakan pucat: atur kepadatan di printer (self-test atau tombol feed), bukan di aplikasi.</li>
         </ul>
