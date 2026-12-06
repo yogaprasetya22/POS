@@ -661,7 +661,7 @@ export const previewReceipt = (order: Order, store: ReceiptStore, width: number 
 export const previewKitchenTicket = (order: Order, width: number = getPaperChars()) => toPreview(buildKitchenTicket(order, width).encode('lines'))
 
 // --- Pengiriman ke printer ---
-type SerialPortLike = { open(o: { baudRate: number }): Promise<void>; close(): Promise<void>; writable: WritableStream<Uint8Array> | null; readable?: ReadableStream<Uint8Array> | null }
+type SerialPortLike = { forget?(): Promise<void>; open(o: { baudRate: number }): Promise<void>; close(): Promise<void>; writable: WritableStream<Uint8Array> | null; readable?: ReadableStream<Uint8Array> | null }
 type SerialLike = { getPorts(): Promise<SerialPortLike[]>; requestPort(): Promise<SerialPortLike> }
 
 export type PrintResult = { ok: true; via: 'serial' | 'rawbt' } | { ok: false; error: string }
@@ -725,7 +725,7 @@ export function serialError(e: unknown): string {
   if (name === 'NotFoundError' || /No port selected/i.test(msg)) return 'Pemilihan printer dibatalkan. Tekan lagi lalu pilih printer di daftar.'
   if (name === 'SecurityError') return 'Browser memblokir akses printer. Buka lewat https atau localhost, dan izinkan akses perangkat.'
   if (name === 'NetworkError' || /Failed to open/i.test(msg))
-    return 'Printer tidak bisa dibuka. Biasanya karena: (1) printer dipakai tab/aplikasi lain (tutup tab Rasco lain, RawBT, atau aplikasi printer), (2) printer mati atau kabel longgar (cabut-colok USB, nyalakan ulang printer), (3) di Linux: akun belum punya izin port (jalankan "sudo usermod -aG dialout $USER" lalu login ulang).'
+    return 'Printer tidak bisa dibuka. Biasanya karena: (1) printer dipakai tab/aplikasi lain (tutup tab Rasco lain, RawBT, atau aplikasi printer), (2) printer Bluetooth masih tersambung ke HP/perangkat lain (putuskan dulu, printer Bluetooth hanya bisa satu sambungan), atau printer mati/kabel longgar (nyalakan ulang printer), (3) masih gagal: tekan "Lupakan printer" lalu pasangkan ulang.'
   if (/disconnected|device has been lost/i.test(msg)) return 'Printer terputus saat mencetak. Periksa kabel, lalu cetak ulang.'
   return msg || 'Printer serial gagal'
 }
@@ -810,6 +810,17 @@ export async function detectPaperChars(): Promise<{ chars: number; model: string
     try { await port.close() } catch { /* sudah tertutup */ }
     return null
   }
+}
+
+/** Lupakan printer yang dipasangkan (mis. ganti printer Bluetooth atau sambungan macet), lalu pasangkan ulang. */
+export async function forgetPrinter(): Promise<boolean> {
+  const serial = (navigator as unknown as { serial?: SerialLike }).serial
+  if (!serial) return false
+  for (const p of await serial.getPorts()) {
+    try { await p.close() } catch { /* belum terbuka */ }
+    try { await p.forget?.() } catch { /* browser lama */ }
+  }
+  return true
 }
 
 export const hasPairedPrinter = async () => {

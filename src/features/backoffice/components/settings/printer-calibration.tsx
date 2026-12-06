@@ -5,7 +5,7 @@ import { Button } from '@shared/components/ui/button'
 import { Input } from '@shared/components/ui/input'
 import {
   BAUD_RATES, CHAR_WIDTHS, PRINTER_LIMITS, escposTestPage, getBaudRate, getFeedBeforeCut, previewTestPage,
-  sendToPrinter, setBaudRate, WIDTH_CHOICES, widthLine, escposWidthTest, detectPaperChars, setFeedBeforeCut, setPaperChars, type ReceiptStore,
+  sendToPrinter, setBaudRate, WIDTH_CHOICES, widthLine, escposWidthTest, detectPaperChars, forgetPrinter, hasWebSerialSupport, setFeedBeforeCut, setPaperChars, type ReceiptStore,
 } from '@shared/lib/print'
 
 const clamp = (n: number, [min, max]: readonly [number, number]) => Math.min(max, Math.max(min, Math.round(n) || min))
@@ -103,6 +103,11 @@ export function PrinterCalibration({ chars, onChars, store }: { chars: number; o
         <Button type="button" variant="outline" className="h-11" onClick={() => setShowTest((v) => !v)}>{showTest ? 'Tutup pratinjau' : 'Lihat lembar uji'}</Button>
         <Button type="button" className="h-11" disabled={busy} onClick={test}>{busy ? 'Mengirim…' : 'Cetak tes'}</Button>
       </div>
+      {hasWebSerialSupport() && (
+        <Button type="button" variant="ghost" className="h-9 w-full text-xs text-muted-foreground" onClick={async () => { await forgetPrinter(); setErr(''); setMsg('Printer dilupakan. Tekan "Cetak tes" lalu pilih printer lagi dari daftar.') }}>
+          Lupakan printer (pasangkan ulang)
+        </Button>
+      )}
       {msg && <p className="text-xs text-emerald-700">{msg}</p>}
       <ErrorAlert message={err} />
       {showTest && <ThermalPaper lines={previewTestPage(chars, store)} chars={chars} logo={store?.logo} />}
