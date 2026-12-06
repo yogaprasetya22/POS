@@ -46,6 +46,27 @@ export const setBaudRate = (n: number) => save('pos_printer_baud', n)
 export const getFeedBeforeCut = () => num('pos_printer_feed', 4, ...PRINTER_LIMITS.feed)
 export const setFeedBeforeCut = (n: number) => save('pos_printer_feed', n)
 
+/** Gaya struk pelanggan (per perangkat). Semua memakai data yang sama, hanya tata letaknya beda. */
+export const RECEIPT_TEMPLATES = [
+  { id: 'klasik', label: 'Klasik', hint: 'Garis putus-putus, rapi, paling umum' },
+  { id: 'modern', label: 'Modern', hint: 'Total besar di tengah, harga satuan' },
+  { id: 'minimal', label: 'Minimal', hint: 'Tanpa garis, banyak ruang kosong' },
+  { id: 'hemat', label: 'Hemat kertas', hint: 'Paling pendek, info dalam satu baris' },
+  { id: 'antrean', label: 'Antrean besar', hint: 'Nomor antrean besar untuk dipanggil' },
+] as const
+export type ReceiptTemplate = (typeof RECEIPT_TEMPLATES)[number]['id']
+export const getReceiptTemplate = (): ReceiptTemplate => {
+  try {
+    const v = localStorage.getItem('pos_receipt_template')
+    return RECEIPT_TEMPLATES.some((t) => t.id === v) ? (v as ReceiptTemplate) : 'klasik'
+  } catch {
+    return 'klasik'
+  }
+}
+export const setReceiptTemplate = (t: ReceiptTemplate) => {
+  try { localStorage.setItem('pos_receipt_template', t) } catch { /* penyimpanan tidak tersedia */ }
+}
+
 // --- ESC/POS lewat ReceiptPrinterEncoder (penerus esc-pos-encoder; MIT, teruji komunitas) ---
 const where = (o: Order) => (o.order_type === 'DINE_IN' ? `Meja ${o.table_no}` : 'Bawa pulang')
 
@@ -61,7 +82,129 @@ function rows(e: ReceiptPrinterEncoder, columns: number, data: [string, string][
 
 const dash = (e: ReceiptPrinterEncoder, columns: number) => e.line('-'.repeat(columns))
 
-function buildReceipt(order: Order, store: ReceiptStore, columns: number) {
+function moneyRows(order: Order): [string, string][] {
+  const money: [string, string][] = [['Subtotal', rupiah(order.subtotal || order.total + order.discount_amount)]]
+  if (order.discount_amount > 0) money.push([order.promo_name || 'Diskon', '-' + rupiah(order.discount_amount)])
+  if (order.voucher_discount > 0) money.push(['Voucher', '-' + rupiah(order.voucher_discount)])
+  if (order.points_discount > 0) money.push([`Poin (${order.points_redeemed})`, '-' + rupiah(order.points_discount)])
+  if (order.service_amount > 0) money.push(['Service', rupiah(order.service_amount)])
+  if (order.tax_amount > 0) money.push(['Pajak', rupiah(order.tax_amount)])
+  if (order.rounding_amount !== 0) money.push(['Pembulatan', (order.rounding_amount < 0 ? '-' : '') + rupiah(Math.abs(order.rounding_amount))])
+  return money
+}
+function payRows(order: Order): [string, string][] {
+  const pay: [string, string][] = []
+  if (order.payment_method) pay.push(['Bayar', PAYMENT_LABEL[order.payment_method]])
+  if (order.payment_method === 'CASH' && order.cash_received != null) {
+    pay.push(['Tunai', rupiah(order.cash_received)], ['Kembali', rupiah(order.cash_received - order.total)])
+  }
+  return pay
+}
+const head = (e: ReceiptPrinterEncoder, store: ReceiptStore, columns: number, big = false) => {
+  const logo = logoAt(store.logo, getLogoPct(), columns)
+  if (logo) e.align('center').image(logo, logo.width, logo.height, 'threshold')
+  e.align('center').bold(true)
+  if (big && store.name.length * 2 <= columns) e.size(2).line(store.name).size(1)
+  else e.line(store.name)
+  e.bold(false)
+  if (store.address) e.line(store.address)
+  e.align('left')
+}
+const items = (e: ReceiptPrinterEncoder, columns: number, order: Order, unitPrice: boolean) => {
+  for (const i of order.items) {
+    if (unitPrice) {
+      e.line(i.name)
+      rows(e, columns, [[`  ${i.qty} x ${rupiah(i.unit_price)}`, rupiah(i.subtotal)]])
+    } else rows(e, columns, [[`${i.qty}x ${i.name}`, rupiah(i.subtotal)]])
+    if (i.choices.length) e.line('  ' + i.choices.map((c) => c.option).join(', '))
+  }
+}
+const dateTime = (o: Order) => `${o.business_day}${o.paid_at ? ' ' + timeJakarta(o.paid_at) : ''}`
+
+function buildModern(order: Order, store: ReceiptStore, columns: number) {
+  const e = encoder(columns).initialize()
+  head(e, store, columns, true)
+  e.line('='.repeat(columns))
+  rows(e, columns, [['No. ' + order.queue_code, where(order)], [order.customer_name, order.paid_at ? timeJakarta(order.paid_at) : '']])
+  e.line(order.business_day)
+  e.line('='.repeat(columns))
+  items(e, columns, order, true)
+  dash(e, columns)
+  rows(e, columns, moneyRows(order))
+  e.line('='.repeat(columns))
+  e.align('center').line('TOTAL').bold(true).size(2).line(rupiah(order.total)).size(1).bold(false).align('left')
+  e.line('='.repeat(columns))
+  const pay = payRows(order)
+  if (pay.length) rows(e, columns, pay)
+  if (order.points_earned > 0) e.line(`Poin didapat: +${order.points_earned}`)
+  e.line(' ').align('center').line(store.footer || 'Terima kasih!')
+  return e.cut('partial')
+}
+
+function buildMinimal(order: Order, store: ReceiptStore, columns: number) {
+  const e = encoder(columns).initialize()
+  head(e, store, columns)
+  e.line(' ').align('center').line(`${order.queue_code} · ${where(order)}`).line(dateTime(order)).align('left').line(' ')
+  items(e, columns, order, false)
+  e.line(' ')
+  rows(e, columns, moneyRows(order))
+  e.bold(true)
+  rows(e, columns, [['Total', rupiah(order.total)]])
+  e.bold(false)
+  const pay = payRows(order)
+  if (pay.length) rows(e, columns, pay)
+  if (order.points_earned > 0) e.line(`Poin didapat: +${order.points_earned}`)
+  e.line(' ').align('center').line(store.footer || 'Terima kasih!')
+  return e.cut('partial')
+}
+
+function buildHemat(order: Order, store: ReceiptStore, columns: number) {
+  const e = encoder(columns).initialize()
+  const logo = logoAt(store.logo, Math.min(getLogoPct(), 60), columns)
+  if (logo) e.align('center').image(logo, logo.width, logo.height, 'threshold')
+  e.align('center').bold(true).line(store.name).bold(false).align('left')
+  e.line(`${order.queue_code} ${order.customer_name} · ${where(order)}`.slice(0, columns))
+  e.line(dateTime(order))
+  dash(e, columns)
+  items(e, columns, order, false)
+  dash(e, columns)
+  const money = moneyRows(order)
+  if (money.length > 1) rows(e, columns, money)
+  e.bold(true)
+  rows(e, columns, [['TOTAL', rupiah(order.total)]])
+  e.bold(false)
+  const pay = payRows(order)
+  if (pay.length) rows(e, columns, pay)
+  e.align('center').line(store.footer || 'Terima kasih!')
+  return e.cut('partial')
+}
+
+function buildAntrean(order: Order, store: ReceiptStore, columns: number) {
+  const e = encoder(columns).initialize()
+  head(e, store, columns)
+  dash(e, columns)
+  e.align('center').line('Nomor antrean').bold(true).size(2).line(order.queue_code).size(1).bold(false)
+  e.line(`${order.customer_name} · ${where(order)}`).line(dateTime(order)).align('left')
+  dash(e, columns)
+  items(e, columns, order, false)
+  dash(e, columns)
+  rows(e, columns, moneyRows(order))
+  e.bold(true)
+  rows(e, columns, [['TOTAL', rupiah(order.total)]])
+  e.bold(false)
+  const pay = payRows(order)
+  if (pay.length) rows(e, columns, pay)
+  if (order.points_earned > 0) e.line(`Poin didapat: +${order.points_earned}`)
+  dash(e, columns)
+  e.align('center').line('Tunggu nomor Anda dipanggil').line(store.footer || 'Terima kasih!')
+  return e.cut('partial')
+}
+
+function buildReceipt(order: Order, store: ReceiptStore, columns: number, template: ReceiptTemplate = getReceiptTemplate()) {
+  if (template === 'modern') return buildModern(order, store, columns)
+  if (template === 'minimal') return buildMinimal(order, store, columns)
+  if (template === 'hemat') return buildHemat(order, store, columns)
+  if (template === 'antrean') return buildAntrean(order, store, columns)
   const e = encoder(columns).initialize()
   const logo = logoAt(store.logo, getLogoPct(), columns)
   if (logo) e.align('center').image(logo, logo.width, logo.height, 'threshold')
@@ -122,8 +265,16 @@ function buildKitchenTicket(order: Order, columns: number) {
 }
 
 /** Lembar uji kalibrasi: penggaris lebar, rata kanan, gaya huruf, aksen, dan pemotong. */
-function buildTestPage(columns: number) {
+function buildTestPage(columns: number, store?: ReceiptStore) {
   const e = encoder(columns).initialize()
+  if (store) {
+    const logo = logoAt(store.logo, getLogoPct(), columns)
+    if (logo) e.align('center').image(logo, logo.width, logo.height, 'threshold')
+    e.align('center').bold(true).line(store.name).bold(false)
+    if (store.address) e.line(store.address)
+    e.align('left')
+    dash(e, columns)
+  }
   const ruler = (n: number) => Array.from({ length: n }, (_, i) => ((i + 1) % 10 === 0 ? String(((i + 1) / 10) % 10) : '.')).join('')
   e.align('center').bold(true).line('CETAK TES PRINTER').bold(false)
   e.line(`${columns} karakter per baris`).align('left')
@@ -139,15 +290,15 @@ function buildTestPage(columns: number) {
   e.align('center').line('Potong di bawah garis ini')
   return e.cut('partial')
 }
-export const escposTestPage = (width: number = getPaperChars()) => buildTestPage(width).encode()
-export const previewTestPage = (width: number = getPaperChars()) => toPreview(buildTestPage(width).encode('lines'))
+export const escposTestPage = (width: number = getPaperChars(), store?: ReceiptStore) => buildTestPage(width, store).encode()
+export const previewTestPage = (width: number = getPaperChars(), store?: ReceiptStore) => toPreview(buildTestPage(width, store).encode('lines'))
 
 /** Byte ESC/POS siap kirim ke printer. */
-export const escposReceipt = (order: Order, store: ReceiptStore, width: number = getPaperChars()) => buildReceipt(order, store, width).encode()
+export const escposReceipt = (order: Order, store: ReceiptStore, width: number = getPaperChars(), template?: ReceiptTemplate) => buildReceipt(order, store, width, template).encode()
 export const escposKitchenTicket = (order: Order, width: number = getPaperChars()) => buildKitchenTicket(order, width).encode()
 
 /** Pratinjau dari isi perintah yang sama persis dengan yang dikirim ke printer (dibangun ulang, bukan tiruan terpisah). */
-export const previewReceipt = (order: Order, store: ReceiptStore, width: number = getPaperChars()) => toPreview(buildReceipt(order, store, width).encode('lines'))
+export const previewReceipt = (order: Order, store: ReceiptStore, width: number = getPaperChars(), template?: ReceiptTemplate) => toPreview(buildReceipt(order, store, width, template).encode('lines'))
 export const previewKitchenTicket = (order: Order, width: number = getPaperChars()) => toPreview(buildKitchenTicket(order, width).encode('lines'))
 
 // --- Pengiriman ke printer ---

@@ -16,7 +16,7 @@ import { BuyerTemplatePicker, LogoPicker, StoreIdentity, ThemePicker } from './b
 import { CashFloatSettings } from './cash-float-settings'
 import { KitchenSettings } from './kitchen-settings'
 import { PrinterCalibration } from './printer-calibration'
-import { LOGO_SIZES, getLogoPct, getPaperChars, previewReceipt, setLogoPct, setPaperChars } from '@shared/lib/print'
+import { LOGO_SIZES, RECEIPT_TEMPLATES, getLogoPct, getPaperChars, getReceiptTemplate, previewReceipt, setLogoPct, setPaperChars, setReceiptTemplate } from '@shared/lib/print'
 import { loadLogo } from '@shared/lib/receipt-logo'
 import { useStoreConfig } from '@shared/lib/store-config'
 import { supabase } from '@shared/lib/supabase'
@@ -115,6 +115,7 @@ export function StoreTab({ store, run, fail }: Props) {
   const [savedMsg, setSavedMsg] = useState('')
   const [paper, setPaper] = useState<number>(getPaperChars())
   const [logoPct, setLogoPctState] = useState<number>(getLogoPct())
+  const [tpl, setTpl] = useState(getReceiptTemplate())
   const [pin, setPin] = useState('')
   const [copied, setCopied] = useState(false)
 
@@ -193,9 +194,9 @@ export function StoreTab({ store, run, fail }: Props) {
       subtotal: 58_000, service_amount: q.service, tax_amount: q.tax, rounding_amount: q.rounding, total: q.total,
       status: 'COMPLETED', payment_method: 'CASH', cash_received: 100_000, created_at: '2026-11-09T05:00:00Z', paid_at: '2026-11-09T05:01:00Z',
     })
-    return previewReceipt(order, { name: form.name || 'Nama usaha', address: form.address, footer: form.footer, logo: config?.logo }, paper)
+    return previewReceipt(order, { name: form.name || 'Nama usaha', address: form.address, footer: form.footer, logo: config?.logo }, paper, tpl)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- logoReady: muat ulang setelah piksel logo siap
-  }, [form, paper, config?.logo, logoReady, logoPct])
+  }, [form, paper, config?.logo, logoReady, logoPct, tpl])
 
   const sample = 100_000
   const p = preview(sample, form)
@@ -339,6 +340,20 @@ export function StoreTab({ store, run, fail }: Props) {
                   </div>
                 </Row>
               )}
+              <Row label="Gaya struk" hint="Hanya untuk perangkat ini. Lihat hasilnya di pratinjau.">
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {RECEIPT_TEMPLATES.map((t) => (
+                    <button
+                      key={t.id} type="button" aria-pressed={tpl === t.id}
+                      onClick={() => { setTpl(t.id); setReceiptTemplate(t.id) }}
+                      className={`rounded-lg border px-3 py-2 text-left transition-colors ${tpl === t.id ? 'border-foreground bg-foreground text-background' : 'hover:bg-muted'}`}
+                    >
+                      <span className="block text-sm font-medium">{t.label}</span>
+                      <span className={`block text-xs ${tpl === t.id ? 'text-background/70' : 'text-muted-foreground'}`}>{t.hint}</span>
+                    </button>
+                  ))}
+                </div>
+              </Row>
               <Row label="Lebar kertas printer" hint="Hanya untuk perangkat ini.">
                 <div className="grid grid-cols-2 gap-2">
                   {([32, 48] as const).map((n) => (
@@ -353,7 +368,7 @@ export function StoreTab({ store, run, fail }: Props) {
             <aside className="xl:sticky xl:top-4 xl:self-start">
               <ThermalPaper lines={receiptLines} chars={paper} logo={config?.logo} logoPct={logoPct} />
               <p className="mt-2 text-center text-xs text-muted-foreground">Pratinjau dari perintah printer yang sebenarnya (contoh isi)</p>
-              <PrinterCalibration chars={paper} onChars={setPaper} />
+              <PrinterCalibration chars={paper} onChars={setPaper} store={{ name: form.name || 'Nama usaha', address: form.address, footer: form.footer, logo: config?.logo }} />
             </aside>
           </div>
         </TabsContent>

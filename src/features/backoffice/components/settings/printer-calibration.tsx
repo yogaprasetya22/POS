@@ -5,13 +5,13 @@ import { Button } from '@shared/components/ui/button'
 import { Input } from '@shared/components/ui/input'
 import {
   BAUD_RATES, CHAR_WIDTHS, PRINTER_LIMITS, escposTestPage, getBaudRate, getFeedBeforeCut, previewTestPage,
-  sendToPrinter, setBaudRate, setFeedBeforeCut, setPaperChars,
+  sendToPrinter, setBaudRate, setFeedBeforeCut, setPaperChars, type ReceiptStore,
 } from '@shared/lib/print'
 
 const clamp = (n: number, [min, max]: readonly [number, number]) => Math.min(max, Math.max(min, Math.round(n) || min))
 
 /** Kalibrasi printer thermal untuk perangkat ini: lebar baris, baud rate, feed sebelum potong, dan cetak tes. */
-export function PrinterCalibration({ chars, onChars }: { chars: number; onChars: (n: number) => void }) {
+export function PrinterCalibration({ chars, onChars, store }: { chars: number; onChars: (n: number) => void; store?: ReceiptStore }) {
   const [baud, setBaud] = useState(getBaudRate())
   const [feed, setFeed] = useState(getFeedBeforeCut())
   const [msg, setMsg] = useState('')
@@ -28,7 +28,7 @@ export function PrinterCalibration({ chars, onChars }: { chars: number; onChars:
     setBusy(true)
     setMsg('')
     setErr('')
-    const r = await sendToPrinter(escposTestPage(chars))
+    const r = await sendToPrinter(escposTestPage(chars, store))
     setBusy(false)
     if (r.ok) setMsg('Lembar uji terkirim. Periksa hasil cetakannya.')
     else setErr(r.error)
@@ -69,7 +69,7 @@ export function PrinterCalibration({ chars, onChars }: { chars: number; onChars:
       </div>
       {msg && <p className="text-xs text-emerald-700">{msg}</p>}
       <ErrorAlert message={err} />
-      {showTest && <ThermalPaper lines={previewTestPage(chars)} chars={chars} />}
+      {showTest && <ThermalPaper lines={previewTestPage(chars, store)} chars={chars} logo={store?.logo} />}
 
       <details className="text-xs text-muted-foreground">
         <summary className="cursor-pointer font-medium text-foreground">Cara membaca hasil cetak</summary>

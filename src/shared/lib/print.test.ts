@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { OrderSchema } from '@shared/types/contracts'
-import { escposKitchenTicket, escposReceipt, escposTestPage, previewKitchenTicket, previewReceipt, previewTestPage } from './print'
+import { RECEIPT_TEMPLATES, escposKitchenTicket, escposReceipt, escposTestPage, previewKitchenTicket, previewReceipt, previewTestPage } from './print'
 import { previewToText } from './print-preview'
 
 const ID = '00000000-0000-4000-8000-000000000001'
@@ -106,4 +106,18 @@ describe('lembar uji kalibrasi', () => {
       for (const line of text.split('\n')) expect(line.length).toBeLessThanOrEqual(cols)
     }
   })
+})
+
+describe('gaya struk', () => {
+  for (const tpl of RECEIPT_TEMPLATES.map((t) => t.id)) {
+    it(`${tpl}: muat di 58 & 80 mm, memuat total dan antrean`, () => {
+      for (const w of [32, 48] as const) {
+        const lines = previewReceipt(order, store, w, tpl)
+        for (const l of lines) expect(l.text.length * l.scale).toBeLessThanOrEqual(w)
+        const t = previewToText(lines)
+        expect(t).toContain(order.queue_code)
+        expect(t.replace(/\s/g, '')).toContain('Rp' + order.total.toLocaleString('id-ID').replace(/\s/g, ''))
+      }
+    })
+  }
 })
