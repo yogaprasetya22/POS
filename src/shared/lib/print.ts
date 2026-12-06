@@ -678,6 +678,56 @@ export function isCapacitorNative(): boolean {
   return typeof window !== 'undefined' && Boolean((window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.())
 }
 
+// Satu antrean tulis: dua cetakan beruntun (struk + tiket dapur) tidak saling berebut port.
+let serialQueue: Promise<unknown> = Promise.resolve()
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+async function openPort(port: SerialPortLike) {
+  // port masih terbuka dari cetakan sebelumnya (tab ini) → pakai langsung
+  if (port.writable) return
+  try {
+    await port.open({ baudRate: getBaudRate() })
+  } catch (e) {
+    if (e instanceof Error && e.name === 'InvalidStateError') return // sudah terbuka
+    // sering terjadi sesaat setelah cabut-colok / cetakan sebelumnya baru ditutup: coba lagi sekali
+    await wait(400)
+    await port.open({ baudRate: getBaudRate() })
+  }
+}
+
+/** Kirim per potongan kecil: printer murah dengan buffer kecil sering membuang data (logo) bila dikirim sekaligus. */
+function writeSerial(port: SerialPortLike, data: Uint8Array) {
+  const job = serialQueue.then(async () => {
+    await openPort(port)
+    const w = port.writable!.getWriter()
+    try {
+      for (let i = 0; i < data.length; i += 512) {
+        await w.write(data.slice(i, i + 512))
+        if (data.length > 2048) await wait(15)
+      }
+      await w.ready
+    } finally {
+      w.releaseLock()
+    }
+    await wait(150)
+    try { await port.close() } catch { /* biarkan terbuka bila sedang dipakai */ }
+  })
+  serialQueue = job.catch(() => undefined)
+  return job
+}
+
+/** Pesan galat Web Serial dalam bahasa sehari-hari beserta langkah perbaikannya. */
+export function serialError(e: unknown): string {
+  const name = e instanceof Error ? e.name : ''
+  const msg = e instanceof Error ? e.message : String(e)
+  if (name === 'NotFoundError' || /No port selected/i.test(msg)) return 'Pemilihan printer dibatalkan. Tekan lagi lalu pilih printer di daftar.'
+  if (name === 'SecurityError') return 'Browser memblokir akses printer. Buka lewat https atau localhost, dan izinkan akses perangkat.'
+  if (name === 'NetworkError' || /Failed to open/i.test(msg))
+    return 'Printer tidak bisa dibuka. Biasanya karena: (1) printer dipakai tab/aplikasi lain (tutup tab Rasco lain, RawBT, atau aplikasi printer), (2) printer mati atau kabel longgar (cabut-colok USB, nyalakan ulang printer), (3) di Linux: akun belum punya izin port (jalankan "sudo usermod -aG dialout $USER" lalu login ulang).'
+  if (/disconnected|device has been lost/i.test(msg)) return 'Printer terputus saat mencetak. Periksa kabel, lalu cetak ulang.'
+  return msg || 'Printer serial gagal'
+}
+
 /** Kirim byte ESC/POS: Web Serial (Chrome/Edge desktop & Android) lalu RawBT (Android). Safari/iPad tidak mendukung keduanya. */
 export async function sendToPrinter(data: Uint8Array, opts: { auto?: boolean } = {}): Promise<PrintResult> {
   const serial = (navigator as unknown as { serial?: SerialLike }).serial
@@ -687,14 +737,10 @@ export async function sendToPrinter(data: Uint8Array, opts: { auto?: boolean } =
       // mode otomatis tanpa klik pengguna: hanya boleh memakai printer yang sudah dipasangkan
       if (!granted && opts.auto) return { ok: false, error: 'Printer belum dipasangkan. Tekan "Pasangkan printer" sekali.' }
       const port = granted ?? (await serial.requestPort())
-      await port.open({ baudRate: getBaudRate() })
-      const w = port.writable!.getWriter()
-      await w.write(data)
-      w.releaseLock()
-      await port.close()
+      await writeSerial(port, data)
       return { ok: true, via: 'serial' }
     } catch (e) {
-      return { ok: false, error: e instanceof Error ? e.message : 'Printer serial gagal' }
+      return { ok: false, error: serialError(e) }
     }
   }
   if (opts.auto) return { ok: false, error: 'Cetak otomatis butuh Chrome/Edge (Web Serial). Browser ini tidak mendukung.' }
@@ -721,7 +767,7 @@ export async function pairPrinter(): Promise<PrintResult> {
     await serial.requestPort()
     return { ok: true, via: 'serial' }
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : 'Pemasangan dibatalkan' }
+    return { ok: false, error: serialError(e) }
   }
 }
 
@@ -734,7 +780,7 @@ export async function detectPaperChars(): Promise<{ chars: number; model: string
   const port = serial && (await serial.getPorts())[0]
   if (!port) return null
   try {
-    await port.open({ baudRate: getBaudRate() })
+    await openPort(port)
     const w = port.writable!.getWriter()
     await w.write(new Uint8Array([0x1d, 0x49, 0x43]))
     w.releaseLock()
