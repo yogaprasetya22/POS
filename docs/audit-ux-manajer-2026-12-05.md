@@ -186,12 +186,13 @@ Diuji dengan **1.500 bahan tiruan** (disuntikkan ke halaman, tidak ditulis ke da
 | #12 Filter antrean dilipat ke tombol "Saring" | `ddf8aab` |
 | #14 Sakelar "Cetak tiket otomatis" | `ddf8aab` |
 | #15 Banner unduh aset offline disembunyikan | `ddf8aab` |
+| #13 Label kartu Laporan: boleh 2 baris, label dipendekkan | (commit ini) |
 
 ### ⏳ Belum dikerjakan
 | Temuan | Alasan |
 |---|---|
 | #7 Shift lupa ditutup berhari-hari (tutup otomatis / pengingat WA) | Menyentuh uang laci; perlu keputusan aturan (jam berapa, siapa yang dihitung) |
-| #13 Label kartu Laporan terpotong | Kecil, belum disentuh |
+
 | #16–17 Nomor WA & data contoh toko demo | Data, bukan kode: ganti dari Pengaturan / bersihkan data demo |
 | Bayar campuran (tunai + QRIS) | Perubahan besar di alur pembayaran & laporan |
 | Prioritas 3 (denah meja, ojol, laporan WA harian, daftar belanja otomatis, absensi, cetak iPhone) | Fitur baru, perlu dirancang terpisah |
