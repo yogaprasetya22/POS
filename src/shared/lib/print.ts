@@ -766,11 +766,17 @@ const NativePrinter = registerPlugin<{
   disconnect(): Promise<void>
 }>('RascoPrinter')
 export type BtPrinter = { name: string; address: string }
-export const getBtPrinter = (): BtPrinter | null => {
-  try { return JSON.parse(localStorage.getItem('pos_bt_printer') || 'null') } catch { return null }
+/** Peran printer: kasir (struk) dan dapur (tiket dapur). Dapur kosong = pakai printer kasir. */
+export type PrinterRole = 'kasir' | 'dapur'
+const btKey = (role: PrinterRole) => (role === 'kasir' ? 'pos_bt_printer' : 'pos_bt_printer_dapur')
+export const getBtPrinter = (role: PrinterRole = 'kasir', exact = false): BtPrinter | null => {
+  try {
+    const own = JSON.parse(localStorage.getItem(btKey(role)) || 'null')
+    return own ?? (exact || role === 'kasir' ? null : getBtPrinter('kasir'))
+  } catch { return null }
 }
-export const setBtPrinter = (p: BtPrinter | null) => {
-  try { if (p) localStorage.setItem('pos_bt_printer', JSON.stringify(p)); else localStorage.removeItem('pos_bt_printer') } catch { /* penyimpanan tidak tersedia */ }
+export const setBtPrinter = (p: BtPrinter | null, role: PrinterRole = 'kasir') => {
+  try { if (p) localStorage.setItem(btKey(role), JSON.stringify(p)); else localStorage.removeItem(btKey(role)) } catch { /* penyimpanan tidak tersedia */ }
 }
 /** Daftar perangkat Bluetooth yang sudah di-pair di HP (printer di atas). */
 export async function listBtPrinters(): Promise<BtDevice[]> {
@@ -783,9 +789,9 @@ const toBase64 = (data: Uint8Array) => {
   return btoa(bin)
 }
 let btQueue: Promise<unknown> = Promise.resolve()
-async function sendNative(data: Uint8Array): Promise<PrintResult> {
-  const p = getBtPrinter()
-  if (!p) return { ok: false, error: 'Printer belum dipilih. Buka Pengaturan → Struk → Printer Bluetooth, lalu pilih printer.' }
+async function sendNative(data: Uint8Array, role: PrinterRole): Promise<PrintResult> {
+  const p = getBtPrinter(role)
+  if (!p) return { ok: false, error: `Printer ${role} belum dipilih. Buka Pengaturan → Struk → Printer, lalu pilih printer.` }
   const job = btQueue.then(() => NativePrinter.print({ address: p.address, data: toBase64(data) }))
   btQueue = job.catch(() => undefined)
   try {
@@ -797,12 +803,47 @@ async function sendNative(data: Uint8Array): Promise<PrintResult> {
 }
 
 /** Kirim byte ESC/POS: Web Serial (Chrome/Edge desktop & Android) lalu RawBT (Android). Safari/iPad tidak mendukung keduanya. */
-export async function sendToPrinter(data: Uint8Array, opts: { auto?: boolean } = {}): Promise<PrintResult> {
-  if (isCapacitorNative()) return sendNative(data)
+/** Setelah pembayaran: cetak otomatis struk (printer kasir) dan/atau tiket (printer dapur). Per perangkat. */
+export const getAfterPay = () => {
+  try { return { struk: localStorage.getItem('pos_after_pay_struk') === '1', dapur: localStorage.getItem('pos_after_pay_dapur') === '1' } } catch { return { struk: false, dapur: false } }
+}
+export const setAfterPay = (k: 'struk' | 'dapur', v: boolean) => {
+  try { localStorage.setItem(`pos_after_pay_${k}`, v ? '1' : '0') } catch { /* penyimpanan tidak tersedia */ }
+}
+export const hasSerialPort = async (role: PrinterRole) => {
+  const serial = (navigator as unknown as { serial?: SerialLike }).serial
+  if (!serial) return false
+  try { return localStorage.getItem(`pos_serial_port_${role}`) !== null && (await serial.getPorts()).length > 0 } catch { return false }
+}
+
+// Web Serial: port per peran disimpan sebagai urutan di getPorts() (stabil di perangkat yang sama)
+const portKey = (role: PrinterRole) => `pos_serial_port_${role}`
+async function portFor(serial: SerialLike, role: PrinterRole): Promise<SerialPortLike | undefined> {
+  const ports = await serial.getPorts()
+  const idx = (r: PrinterRole) => { try { const v = localStorage.getItem(portKey(r)); return v === null ? -1 : Number(v) } catch { return -1 } }
+  return ports[idx(role)] ?? (role === 'dapur' ? ports[idx('kasir')] : undefined) ?? ports[0]
+}
+/** Pilih port Web Serial untuk satu peran (wajib dari klik). */
+export async function choosePrinterPort(role: PrinterRole): Promise<PrintResult> {
+  const serial = (navigator as unknown as { serial?: SerialLike }).serial
+  if (!serial) return { ok: false, error: 'Browser ini tidak mendukung Web Serial. Pakai Chrome/Edge.' }
+  try {
+    const port = await serial.requestPort()
+    const i = (await serial.getPorts()).indexOf(port)
+    try { localStorage.setItem(portKey(role), String(Math.max(0, i))) } catch { /* penyimpanan tidak tersedia */ }
+    return { ok: true, via: 'serial' }
+  } catch (e) {
+    return { ok: false, error: serialError(e) }
+  }
+}
+
+export async function sendToPrinter(data: Uint8Array, opts: { auto?: boolean; role?: PrinterRole } = {}): Promise<PrintResult> {
+  const role = opts.role ?? 'kasir'
+  if (isCapacitorNative()) return sendNative(data, role)
   const serial = (navigator as unknown as { serial?: SerialLike }).serial
   if (serial) {
     try {
-      const granted = (await serial.getPorts())[0]
+      const granted = await portFor(serial, role)
       // mode otomatis tanpa klik pengguna: hanya boleh memakai printer yang sudah dipasangkan
       if (!granted && opts.auto) return { ok: false, error: 'Printer belum dipasangkan. Tekan "Pasangkan printer" sekali.' }
       const port = granted ?? (await serial.requestPort())
@@ -830,7 +871,7 @@ export async function sendToPrinter(data: Uint8Array, opts: { auto?: boolean } =
 
 /** Pasangkan printer sekali (wajib dari klik). Setelahnya cetak otomatis jalan tanpa dialog. */
 export async function pairPrinter(): Promise<PrintResult> {
-  if (isCapacitorNative()) return getBtPrinter() ? { ok: true, via: 'bluetooth' } : { ok: false, error: 'Pilih printer di Pengaturan → Struk → Printer Bluetooth.' }
+  if (isCapacitorNative()) return getBtPrinter('dapur') ? { ok: true, via: 'bluetooth' } : { ok: false, error: 'Pilih printer di Pengaturan → Struk → Printer Bluetooth.' }
   const serial = (navigator as unknown as { serial?: SerialLike }).serial
   if (!serial) return { ok: false, error: 'Browser ini tidak mendukung Web Serial. Pakai Chrome/Edge di komputer atau Android.' }
   try {
@@ -893,7 +934,7 @@ export async function forgetPrinter(): Promise<boolean> {
 }
 
 export const hasPairedPrinter = async () => {
-  if (isCapacitorNative()) return !!getBtPrinter()
+  if (isCapacitorNative()) return !!getBtPrinter('dapur')
   const serial = (navigator as unknown as { serial?: SerialLike }).serial
   return !!serial && (await serial.getPorts()).length > 0
 }

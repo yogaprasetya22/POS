@@ -41,7 +41,7 @@ export function useAutoPrint(orders: Order[], ready: boolean) {
 
   const print = useCallback((o: Order) => {
     chain.current = chain.current.then(async () => {
-      const res = await sendToPrinter(escposKitchenTicket(o), { auto: true })
+      const res = await sendToPrinter(escposKitchenTicket(o), { auto: true, role: 'dapur' })
       if (res.ok) {
         setError('')
         setPrinted((n) => n + 1)

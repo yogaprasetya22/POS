@@ -20,6 +20,8 @@ import com.getcapacitor.annotation.PermissionCallback;
 
 import java.io.IOException;
 import java.io.OutputStream;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -38,8 +40,8 @@ import java.util.concurrent.Executors;
 public class RascoPrinterPlugin extends Plugin {
     private static final UUID SPP = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
     private final ExecutorService io = Executors.newSingleThreadExecutor();
-    private BluetoothSocket socket;
-    private String socketAddress;
+    // satu sambungan per printer (kasir & dapur bisa beda printer)
+    private final Map<String, BluetoothSocket> sockets = new HashMap<>();
 
     private String alias() {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? "bluetooth" : "legacy";
@@ -85,8 +87,9 @@ public class RascoPrinterPlugin extends Plugin {
 
     @SuppressLint("MissingPermission")
     private OutputStream connect(String address) throws IOException {
-        if (socket != null && socket.isConnected() && address.equals(socketAddress)) return socket.getOutputStream();
-        closeQuietly();
+        BluetoothSocket open = sockets.get(address);
+        if (open != null && open.isConnected()) return open.getOutputStream();
+        closeQuietly(address);
         BluetoothAdapter a = BluetoothAdapter.getDefaultAdapter();
         if (a == null || !a.isEnabled()) throw new IOException("Bluetooth HP mati. Nyalakan Bluetooth dulu.");
         a.cancelDiscovery();
@@ -100,8 +103,7 @@ public class RascoPrinterPlugin extends Plugin {
             s = d.createInsecureRfcommSocketToServiceRecord(SPP);
             s.connect();
         }
-        socket = s;
-        socketAddress = address;
+        sockets.put(address, s);
         return s.getOutputStream();
     }
 
@@ -127,12 +129,12 @@ public class RascoPrinterPlugin extends Plugin {
                     write(address, data);
                 } catch (IOException e) {
                     // sambungan lama putus (printer dimatikan/di luar jangkauan): sambung ulang sekali
-                    closeQuietly();
+                    closeQuietly(address);
                     write(address, data);
                 }
                 call.resolve();
             } catch (Exception e) {
-                closeQuietly();
+                closeQuietly(address);
                 call.reject("Printer tidak tersambung. Pastikan printer menyala, dekat, dan tidak sedang tersambung ke HP lain. (" + e.getMessage() + ")");
             }
         });
@@ -140,18 +142,22 @@ public class RascoPrinterPlugin extends Plugin {
 
     @PluginMethod
     public void disconnect(PluginCall call) {
-        io.execute(() -> { closeQuietly(); call.resolve(); });
+        io.execute(() -> { closeAll(); call.resolve(); });
     }
 
-    private void closeQuietly() {
-        if (socket != null) { try { socket.close(); } catch (IOException ignored) { } }
-        socket = null;
-        socketAddress = null;
+    private void closeQuietly(String address) {
+        BluetoothSocket s = sockets.remove(address);
+        if (s != null) { try { s.close(); } catch (IOException ignored) { } }
+    }
+
+    private void closeAll() {
+        for (BluetoothSocket s : sockets.values()) { try { s.close(); } catch (IOException ignored) { } }
+        sockets.clear();
     }
 
     @Override
     protected void handleOnDestroy() {
-        closeQuietly();
+        closeAll();
         io.shutdown();
     }
 }

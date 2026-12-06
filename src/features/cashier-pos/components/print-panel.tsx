@@ -20,7 +20,7 @@ export function PrintPanel({ order, store, onClose }: { order: Order; store: Rec
 
   const send = async () => {
     setBusy(true)
-    const r = await sendToPrinter(kind === 'receipt' ? escposReceipt(order, store, chars) : escposKitchenTicket(order, chars))
+    const r = await sendToPrinter(kind === 'receipt' ? escposReceipt(order, store, chars) : escposKitchenTicket(order, chars), { role: kind === 'receipt' ? 'kasir' : 'dapur' })
     setBusy(false)
     setError(r.ok ? '' : r.error)
     if (r.ok) {

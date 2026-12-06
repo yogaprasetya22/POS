@@ -1,9 +1,10 @@
-import { CheckCircle2, Printer, Receipt as ReceiptIcon } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { ChefHat, CheckCircle2, Printer, Receipt as ReceiptIcon } from 'lucide-react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { toast } from 'sonner'
 import { Button } from '@shared/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@shared/components/ui/dialog'
 import { Separator } from '@shared/components/ui/separator'
-import { printReceiptInBrowser, type ReceiptStore } from '@shared/lib/print'
+import { escposKitchenTicket, escposReceipt, getAfterPay, printReceiptInBrowser, sendToPrinter, type ReceiptStore } from '@shared/lib/print'
 import { rupiah, timeJakarta } from '@shared/lib/utils'
 import { PAYMENT_LABEL, type Order } from '@shared/types/contracts'
 import { PrintPanel } from './print-panel'
@@ -23,6 +24,31 @@ export function Receipt({ order, store, onClose }: { order: Order; store: Receip
   const count = order.items.reduce((n, i) => n + i.qty, 0)
 
   const [previewOpen, setPreviewOpen] = useState(false)
+  const [kitchenBusy, setKitchenBusy] = useState(false)
+  const autoDone = useRef<string | null>(null)
+
+  const toKitchen = async (auto = false) => {
+    setKitchenBusy(true)
+    const r = await sendToPrinter(escposKitchenTicket(order), { role: 'dapur', auto })
+    setKitchenBusy(false)
+    if (r.ok) toast.success('Tiket dikirim ke dapur')
+    else toast.error(r.error)
+  }
+
+  // cetak otomatis sekali per pesanan: struk → printer kasir, tiket → printer dapur (urut, bukan bersamaan)
+  useEffect(() => {
+    if (autoDone.current === order.id) return
+    autoDone.current = order.id
+    const after = getAfterPay()
+    void (async () => {
+      if (after.struk) {
+        const r = await sendToPrinter(escposReceipt(order, store), { role: 'kasir', auto: true })
+        if (!r.ok) toast.error(`Struk: ${r.error}`)
+      }
+      if (after.dapur) await toKitchen(true)
+    })()
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- hanya saat pesanan berganti
+  }, [order.id])
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -88,8 +114,11 @@ export function Receipt({ order, store, onClose }: { order: Order; store: Receip
           <Button variant="outline" size="lg" className="h-12 px-2 text-sm" onClick={() => setPreviewOpen(true)}>
             <Printer /> Cetak struk
           </Button>
-          <Button variant="outline" size="lg" className="h-12 px-2 text-sm" onClick={() => printReceiptInBrowser(order, store)} title="Cetak lewat printer biasa / simpan PDF">
-            <ReceiptIcon /> Cetak via browser
+          <Button variant="outline" size="lg" className="h-12 px-2 text-sm" disabled={kitchenBusy} onClick={() => toKitchen()}>
+            <ChefHat /> {kitchenBusy ? 'Mengirim…' : 'Kirim ke dapur'}
+          </Button>
+          <Button variant="ghost" size="sm" className="col-span-2 h-9 text-xs text-muted-foreground" onClick={() => printReceiptInBrowser(order, store)} title="Cetak lewat printer biasa / simpan PDF">
+            <ReceiptIcon /> Cetak via browser / PDF
           </Button>
           <Button size="lg" className="col-span-2 h-12 text-base font-bold" onClick={onClose}>Selesai · Pesanan baru</Button>
         </div>
